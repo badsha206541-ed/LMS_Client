@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/* -------------------------------------------------
+   CHRONICLE DARK THEME VARIABLES
+   ------------------------------------------------- */
+:root {
+  --font-size: 16px;
+  --font-family-sans: 'Inter', sans-serif;
+
+  /* Light mode (soft, muted, Chronicle-like) */
+  --background: #f7f9fb;
+  --foreground: #0c0f14;
+
+  --card: #ffffff;
+  --card-foreground: #0c0f14;
+
+  --popover: #ffffff;
+  --popover-foreground: #0c0f14;
+
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e2e8f0;
+  --secondary-foreground: #1e293b;
+
+  --accent: #f0f4f8;
+  --accent-foreground: #1e293b;
+
+  --muted: #e5e7eb;
+  --muted-foreground: #6b7280;
+
+  --border: #d0d6dd;
+
+  --input: #ffffff;
+  --input-background: #f7f9fb;
+
+  --switch-background: #cbd5e1;
+
+  --radius: 0.75rem;
+
+  /* Sidebars */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0c0f14;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #f0f4f8;
+  --sidebar-accent-foreground: #1e293b;
+
+  --sidebar-border: #d0d6dd;
+  --sidebar-ring: #3b82f6;
+}
+
+body {
+  font-family: var(--font-family-sans);
+}
+
+/* -------------------------------------------------
+   DARK MODE — Pure Chronicle
+   ------------------------------------------------- */
+.dark {
+  --background: #0c0f14;               /* Deep charcoal */
+  --foreground: #e2e8f0;               /* Soft gray text */
+
+  --card: #151a21;                     /* Dark panel */
+  --card-foreground: #e8ecf2;
+
+  --popover: #151a21;
+  --popover-foreground: #e8ecf2;
+
+  --primary: #3b82f6;                  /* Chronicle blue */
+  --primary-foreground: #ffffff;
+
+  --secondary: #1b222b;
+  --secondary-foreground: #d1d5db;
+
+  --accent: #1f272f;                   /* Elevated surface */
+  --accent-foreground: #f8fafc;
+
+  --muted: #2a323c;
+  --muted-foreground: #94a3b8;
+
+  --border: #2a323c;
+
+  --input: #1c232b;                    /* Chronicle input */
+  --input-background: #1c232b;
+
+  --switch-background: #2a323c;
+}
+
+/* -------------------------------------------------
+   Tailwind theme mapping
+   ------------------------------------------------- */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: #ef4444;
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-background);
+  --color-switch-background: var(--switch-background);
+  --radius-lg: var(--radius);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* -------------------------------------------------
+   Base reset
+   ------------------------------------------------- */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer base {
+  :where(:not(:has([class*=' text-']), :not(:has([class^='text-'])))) {
+    h1 { font-size: var(--text-2xl); font-weight: 600; }
+    h2 { font-size: var(--text-xl); font-weight: 600; }
+    h3 { font-size: var(--text-lg); font-weight: 500; }
+    h4 { font-size: var(--text-base); font-weight: 500; }
+  }
+}
+
+html {
+  font-size: var(--font-size);
+}
