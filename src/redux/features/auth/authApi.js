@@ -1,0 +1,39 @@
+// src/redux/api/authApi.js
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { axiosBaseQuery } from "../axiosBaseQuery";
+
+export const authApi = createApi({
+  reducerPath: "authApi",
+  baseQuery: axiosBaseQuery({ baseUrl: "/api" }),
+  endpoints: (builder) => ({
+    login: builder.mutation({
+      query: (data) => ({
+        url: "/auth/login",
+        method: "POST",
+        data,
+      }),
+    }),
+    register: builder.mutation({
+      query: (data) => ({
+        url: "/auth/register",
+        method: "POST",
+        data,
+      }),
+    }),
+    me: builder.query({
+      query: () => ({
+        url: "/auth/me",
+        method: "GET",
+      }),
+    }),
+    logout: builder.mutation({
+      query: () => ({
+        url: "/auth/logout",
+        method: "POST",
+      }),
+    }),
+  }),
+});
+
+export const { useLoginMutation, useRegisterMutation, useMeQuery, useLogoutMutation } =
+  authApi;

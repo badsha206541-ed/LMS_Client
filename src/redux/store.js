@@ -1,14 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import authSlice from "./features/authSlice";
-import { combineReducers } from "@reduxjs/toolkit";
+import rootReducer from "./rootReducer";
 
-const rootReducer = combineReducers({
-  auth: authSlice,
-  alerts: alertSlice,
-});
+import { authApi, booksApi, usersApi, issueApi } from "./features/index";
 
-const store = configureStore({
+export const store = configureStore({
   reducer: rootReducer,
+ 
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware()
+      .concat(authApi.middleware)
+      .concat(booksApi.middleware)
+      .concat(usersApi.middleware)
+      .concat(issueApi.middleware)
 });
-
-export default store;

@@ -5,7 +5,7 @@ import { BooksPage } from '../../pages/BooksPage';
 import { BorrowedBooksPage } from '../../pages/BorrowedBooksPage';
 import { UsersPage } from '../../pages/UsersPage';
 import { NotificationsPage } from '../../pages/Notificationspage';
-// import { SettingsPage } from '../../pages/';
+import { SettingsPage } from '../../pages/SettingsPage';
 // import { ReportsPage } from './ReportsPage';
 
 export function AdminDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
