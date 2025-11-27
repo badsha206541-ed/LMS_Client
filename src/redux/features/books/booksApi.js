@@ -40,8 +40,6 @@ export const booksApi = createApi({
   }),
 });
 
-// Dev Enviroent
-
 export const {
   useGetBooksQuery,
   useAddBookMutation,
