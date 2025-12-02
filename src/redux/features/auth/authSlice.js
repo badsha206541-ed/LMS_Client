@@ -1,8 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
+  status: null,
   user: null,      
-  token: null
+  token: null, 
 };
 
 const authSlice = createSlice({
@@ -10,10 +11,12 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setCredentials: (state, action) => {
-      state.user = action.payload.user;
-      state.token = action.payload.token;
+      state.status = true;
+      state.user = action.payload;
+      state.token = action.payload?.token;
     },
     logout: (state) => {
+      state.status = false;
       state.user = null;
       state.token = null;
     },

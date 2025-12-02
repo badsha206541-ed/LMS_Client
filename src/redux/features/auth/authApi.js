@@ -4,7 +4,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 
 export const authApi = createApi({
   reducerPath: "authApi",
-  baseQuery: axiosBaseQuery({ baseUrl: "/api" }),
+  baseQuery: axiosBaseQuery({ baseUrl: "http://localhost:8090/api" }),
   endpoints: (builder) => ({
     login: builder.mutation({
       query: (data) => ({

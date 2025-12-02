@@ -1,58 +1,43 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import { useAppSelector } from "./redux/hooks";
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Route,
+  Navigate,
+  
+} from "react-router-dom";
+
+import Layout from "./layout/Layout";
+import ProtectedRoute from "./components/common/ProtectedRoute";
 
 import LoginPage from "./components/login/Login";
-import {AdminDashboard} from "./components/admin/AdminDashbooard";
-// import LibrarianDashboard from "./components/librarian/LibrarianDashboard";
+import AdminDashboard from "./components/admin/AdminDashbooard";
 import MemberDashboard from "./components/member/MemberDashboard";
 
-export default function App() {
-  const { user, token } = useAppSelector((state) => state.auth);
+export const router = createBrowserRouter(
+  createRoutesFromElements(
+    <>
+      <Route path="/" element={<Layout />}>
+        {/* Public Route */}
+        <Route path="login" element={<LoginPage />} />
 
-  const role = user?.role || "admin";
+        {/* Admin Routes */}
+        <Route element={<ProtectedRoute requiredRoles={["admin"]} />}>
+          <Route path="admin" element={<AdminDashboard />} />
+        </Route>
 
-  const ProtectedRoute = ({ children, allow }) => {
-    if (!token) return <Navigate to="/login" />;
-    if (!allow.includes(role)) return <Navigate to="/login" />;
-    return children;
-  };
+        {/* Member Routes */}
+        <Route element={<ProtectedRoute requiredRoles={["member"]} />}>
+          <Route path="member" element={<MemberDashboard />} />
+        </Route>
 
-  return (
-    <Routes>
-      <Route path="/" element={<LoginPage />} />
+        {/* Librarian Routes */}
+       
 
-      {/* Admin Routes */}
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allow={["admin"]}>
-            <AdminDashboard />
-          </ProtectedRoute>
-        }
-      />
+        {/* Catch-all */}
+        <Route path="*" element={<Navigate to="/login" />} />
 
-      {/* Librarian Routes */}
-      {/* <Route
-        path="/librarian"
-        element={
-          <ProtectedRoute allow={["librarian"]}>
-            <LibrarianDashboard />
-          </ProtectedRoute>
-        }
-      /> */}
-
-      {/* Member Routes */}
-      {/* <Route
-        path="/member"
-        element={
-          <ProtectedRoute allow={["member"]}>
-            <MemberDashboard />
-          </ProtectedRoute>
-        }
-      /> */}
-
-      {/* Default */}
-      <Route path="*" element={<Navigate to="/login" />} />
-    </Routes>
-  );
-}
+        {/* </Route> */}
+      </Route>
+    </>
+  )
+);

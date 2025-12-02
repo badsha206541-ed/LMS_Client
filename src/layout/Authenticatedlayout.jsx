@@ -1,0 +1,14 @@
+import { Navigate, Outlet } from "react-router-dom";
+import { useAppSelector } from "../redux/hooks";
+
+export default function ProtectedRoute({ requiredRoles }) {
+  const { user, token } = useAppSelector((state) => state.auth);
+
+  if (!token) return <Navigate to="/login" />;
+
+  if (requiredRoles && !requiredRoles.includes(user?.role)) {
+    return <Navigate to="/login" />;
+  }
+
+  return <Outlet />;
+}

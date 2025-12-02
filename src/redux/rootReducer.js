@@ -1,6 +1,6 @@
 import { combineReducers } from "@reduxjs/toolkit";
 
-import {authReducer, booksReducer, usersReducer, issueReducer, uiReducer, loaderReducer} from "./features/index.js";
+import {authReducer, booksReducer, usersReducer, issueReducer, uiReducer, loaderReducer, themeSlice} from "./features/index.js";
 
 import {authApi, booksApi, usersApi, issueApi} from "./features/index.js";
 
@@ -11,6 +11,7 @@ export default combineReducers({
   issue: issueReducer,
   ui: uiReducer,
   loader: loaderReducer,
+  theme: themeSlice,
 
   // API reducers
   [authApi.reducerPath]: authApi.reducer,

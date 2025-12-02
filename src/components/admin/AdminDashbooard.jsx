@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sidebar } from './AdminSideBar';
 import { Dashboard } from '../../pages/Dashboard';
 import { BooksPage } from '../../pages/BooksPage';
@@ -8,8 +8,13 @@ import { NotificationsPage } from '../../pages/Notificationspage';
 import { SettingsPage } from '../../pages/SettingsPage';
 // import { ReportsPage } from './ReportsPage';
 
-export function AdminDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
+export default function AdminDashboard() {
+  const { isDarkMode, toggleTheme } = useOutletContext();
   const [currentPage, setCurrentPage] = useState('dashboard');
+
+  useEffect(() => {
+    console.log("Called")
+  }, []);
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
@@ -28,7 +33,7 @@ export function AdminDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
         {currentPage === 'settings' && (
           <SettingsPage 
             isDarkMode={isDarkMode} 
-            toggleDarkMode={toggleDarkMode} 
+            toggleDarkMode={toggleTheme} 
           />
         )}
       </main>
