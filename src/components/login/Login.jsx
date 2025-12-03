@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Label, Input } from "../ui/index";
-import { BookOpen, Moon, Sun } from "lucide-react";
+import { BookOpen, Moon, Sun, Eye, EyeOff } from "lucide-react";
 import { useLoginMutation } from "../../redux/features/auth/authApi";
 import { setCredentials } from "../../redux/features/auth/authSlice";
 import { useNavigate, useOutletContext } from "react-router-dom";
@@ -11,10 +11,12 @@ import { Mail, Lock } from "lucide-react";
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [login] = useLoginMutation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const {toggleTheme} = useOutletContext();
+  const { toggleTheme } = useOutletContext();
   const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
 
   const handleSubmit = async (e) => {
@@ -23,11 +25,18 @@ function Login() {
     try {
       const res = await login({ identifier: email, password }).unwrap();
       dispatch(setCredentials(res));
+
       if (res.role === "ADMIN") navigate("/admin");
-      if (res.role === "librarian") navigate("/librarian");
-      if (res.role === "member") navigate("/member");
+      if (res.role === "LIBRARIAN") navigate("/librarian");
+      if (res.role === "MEMBER") navigate("/member");
     } catch (err) {
       console.error("Login failed:", err);
+
+      if (err?.status === 401 || err?.data?.message === "Invalid credentials") {
+        setErrorMessage("Invalid email or password");
+      } else {
+        setErrorMessage("Something went wrong. Try again.");
+      }
     } finally {
       dispatch(hideLoader());
     }
@@ -63,6 +72,9 @@ function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {errorMessage && (
+              <p className="text-red-600 text-sm text-center">{errorMessage}</p>
+            )}
             <div>
               <Label
                 htmlFor="identifier"
@@ -94,19 +106,29 @@ function Login() {
               >
                 Password
               </Label>
+
               <div className="relative">
                 <Lock
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
                   size={18}
                 />
+
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 pl-12 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600"
+                  className="mt-1 pl-12 pr-12 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600"
                   required
                 />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
 

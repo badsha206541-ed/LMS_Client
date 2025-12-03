@@ -14,14 +14,11 @@ export default function AdminDashboard() {
   
   const [currentPage, setCurrentPage] = useState('dashboard');
 
- const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
-
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar 
         currentPage={currentPage}
         onNavigate={setCurrentPage}
-        // onLogout={onLogout}
       />
       <main className="flex-1 overflow-auto">
         {currentPage === 'dashboard' && <Dashboard />}

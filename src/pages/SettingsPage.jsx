@@ -1,10 +1,11 @@
 import { Moon, Sun, Bell, Lock, User, Database } from 'lucide-react';
 import { Button, Switch, Label, Input } from '../components/ui/index.js';
 import { useOutletContext } from 'react-router-dom';
+import { useAppSelector } from '../redux/hooks.js';
 export function SettingsPage() {
   const { toggleTheme } = useOutletContext();
-  const isDarkMode = localStorage.getItem('theme') === 'dark';
-  
+  const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
+
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="mb-8">
