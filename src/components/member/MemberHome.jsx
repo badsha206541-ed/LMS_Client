@@ -3,7 +3,7 @@ import { Input } from '../ui/Input';
 import { Avatar, AvatarFallback } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
-
+import { useAppSelector } from '../../redux/hooks';
 const currentlyBorrowed = [
   { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', dueDate: '2025-11-25', daysLeft: 8 },
   { id: 2, title: '1984', author: 'George Orwell', dueDate: '2025-11-22', daysLeft: 5 },
@@ -17,11 +17,14 @@ const recommendedBooks = [
 ];
 
 export function MemberHome() {
+  const user = useAppSelector((state) => state.auth.user);
+    const name = user?.name || "User";
+    const avatarName = name.split(' ').map(n => n[0]).join('');
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-gray-900 dark:text-white mb-1">Welcome back, John!</h1>
+          <h1 className="text-gray-900 dark:text-white mb-1">Welcome back, {name}!</h1>
           <p className="text-gray-500 dark:text-gray-400">Discover your next great read</p>
         </div>
 
@@ -39,7 +42,7 @@ export function MemberHome() {
           </button>
 
           <Avatar>
-            <AvatarFallback className="bg-purple-600 text-white">JS</AvatarFallback>
+            <AvatarFallback className="bg-purple-600 text-white">{avatarName}</AvatarFallback>
           </Avatar>
         </div>
       </div>

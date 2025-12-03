@@ -44,7 +44,6 @@ export function Dashboard() {
   const user = useAppSelector((state) => state.auth.user);
   const name = user?.name || "User";
   const avatarName = name.split(' ').map(n => n[0]).join('');
-  console.log(avatarName)
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       {/* Header */}

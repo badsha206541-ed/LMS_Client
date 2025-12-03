@@ -31,6 +31,10 @@ export const router = createBrowserRouter(
         </Route>
 
         {/* Librarian Routes */}
+        <Route element={<ProtectedRoute requiredRoles={["librarian"]} />}>
+
+          {/* <Route path="member" element={<MemberDashboard />} /> */}
+        </Route>
        
 
         {/* Catch-all */}
