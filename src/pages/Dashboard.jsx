@@ -2,6 +2,7 @@ import { BookOpen, Users, AlertCircle, TrendingUp, Search, Bell, User } from 'lu
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Input } from '../components/ui/Input';
 import { Avatar, AvatarFallback } from '../components/ui/Avatar';
+import { useAppSelector } from '../redux/hooks';
 
 const borrowerActivityData = [
   { name: 'Jan', value: 45 },
@@ -40,12 +41,16 @@ const dueWeekList = [
 ];
 
 export function Dashboard() {
+  const user = useAppSelector((state) => state.auth.user);
+  const name = user?.name || "User";
+  const avatarName = name.split(' ').map(n => n[0]).join('');
+  console.log(avatarName)
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-gray-900 dark:text-white mb-1">Hello, John!</h1>
+          <h1 className="text-gray-900 dark:text-white mb-1">Hello, {name}!</h1>
           <p className="text-gray-500 dark:text-gray-400">Welcome back to your dashboard</p>
         </div>
         <div className="flex items-center gap-4">
@@ -60,7 +65,7 @@ export function Dashboard() {
             <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" />
           </button>
           <Avatar>
-            <AvatarFallback className="bg-blue-600 text-white">JD</AvatarFallback>
+            <AvatarFallback className="bg-blue-600 text-white">{avatarName}</AvatarFallback>
           </Avatar>
         </div>
       </div>

@@ -3,9 +3,8 @@ import { Button, Label, Input } from "../ui/index";
 import { BookOpen, Moon, Sun } from "lucide-react";
 import { useLoginMutation } from "../../redux/features/auth/authApi";
 import { setCredentials } from "../../redux/features/auth/authSlice";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
-import { toggleTheme } from "../../redux/features/theme/themeSlice";
 import { showLoader, hideLoader } from "../../redux/features/alert/loaderSlice";
 import { Mail, Lock } from "lucide-react";
 
@@ -15,8 +14,8 @@ function Login() {
   const [login] = useLoginMutation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const theme = useAppSelector((state) => state.theme.mode);
-  const isDarkMode = theme === "dark";
+  const {toggleTheme} = useOutletContext();
+  const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,7 +39,7 @@ function Login() {
         variant="ghost"
         size="icon"
         className="absolute top-4 right-4"
-        onClick={() => dispatch(toggleTheme())}
+        onClick={toggleTheme}
       >
         {isDarkMode ? (
           <Sun className="h-5 w-5" />

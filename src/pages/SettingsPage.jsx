@@ -1,8 +1,10 @@
 import { Moon, Sun, Bell, Lock, User, Database } from 'lucide-react';
 import { Button, Switch, Label, Input } from '../components/ui/index.js';
-
-
-export function SettingsPage({ isDarkMode, toggleDarkMode }) {
+import { useOutletContext } from 'react-router-dom';
+export function SettingsPage() {
+  const { toggleTheme } = useOutletContext();
+  const isDarkMode = localStorage.getItem('theme') === 'dark';
+  
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="mb-8">
@@ -27,7 +29,7 @@ export function SettingsPage({ isDarkMode, toggleDarkMode }) {
                 <Label className="text-gray-900 dark:text-white">Dark Mode</Label>
                 <p className="text-gray-500 dark:text-gray-400">Toggle dark mode theme</p>
               </div>
-              <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} />
+              <Switch checked={isDarkMode} onCheckedChange={toggleTheme} />
             </div>
           </div>
         </div>

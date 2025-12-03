@@ -21,7 +21,7 @@ export const router = createBrowserRouter(
         <Route path="login" element={<LoginPage />} />
 
         {/* Admin Routes */}
-        <Route element={<ProtectedRoute requiredRoles={["admin"]} />}>
+        <Route element={<ProtectedRoute authentication={true} requiredRoles={["admin"]} />}>
           <Route path="admin" element={<AdminDashboard />} />
         </Route>
 

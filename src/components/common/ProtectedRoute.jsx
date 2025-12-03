@@ -1,10 +1,9 @@
 import { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate,  Outlet} from "react-router-dom";
 import { logout } from "../../redux/features/auth/authSlice";
-
+import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice.js";
 export default function ProtectedRoute({
-  children,
   requiredRoles = ["member"], 
 }) {
   const navigate = useNavigate();
@@ -12,6 +11,11 @@ export default function ProtectedRoute({
 
   const authStatus = useSelector((state) => state.auth.status);
   const user = useSelector((state) => state.auth.user);
+
+   const themeActions = {
+    toggleTheme: () => dispatch(toggleTheme()),
+    setTheme: (value) => dispatch(setTheme(value))
+  };
 
   useEffect(() => {
     if (!authStatus) {
@@ -34,5 +38,5 @@ export default function ProtectedRoute({
 
   }, [authStatus, requiredRoles, user, dispatch, navigate]);
 
-  return <>{children}</>;
+  return <Outlet context={themeActions}/>;
 }

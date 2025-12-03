@@ -2,28 +2,31 @@ import { Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 import AuthenticatedLayout from "./AuthenticatedLayout.jsx";
 import Loader from "../components/common/Loader.jsx";
-import { useAppSelector } from "../redux/hooks.js";
-import { toggleTheme } from "../redux/features/theme/themeSlice";
+import { useAppSelector, useAppDispatch } from "../redux/hooks.js";
 import { useEffect } from "react";
+import { toggleTheme, setTheme } from "../redux/features/theme/themeSlice.js";
 
 function Layout() {
-  const theme = useAppSelector((state) => state.theme.mode);
+  const dispatch = useAppDispatch(); 
+  const {mode} = useAppSelector((state) => state.theme)
+  const { isLoading } = useAppSelector((state) => state.loader);
 
-  const { isLoading } = useSelector((state) => state.loader);
-  console.log(isLoading);
-  const authStatus = useSelector((state) => state.auth.status);
+   const themeActions = {
+    toggleTheme: () => dispatch(toggleTheme()),
+    setTheme: (value) => dispatch(setTheme(value))
+  };
 
   useEffect(() => {
-    if (theme === "dark") {
+    if (mode === "dark") {
       document.documentElement.classList.add("dark");
     } else {
       document.documentElement.classList.remove("dark");
     }
-  }, [theme]);
+  }, [mode]);
 
   return (
     <>
-      {authStatus ? <AuthenticatedLayout /> : <Outlet />}
+      <Outlet context={themeActions}/>
       {isLoading && <Loader />}
     </>
   );
