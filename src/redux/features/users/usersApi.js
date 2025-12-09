@@ -1,9 +1,27 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+
+import { axiosBaseQuery } from "../axiosBaseQuery";
 
 export const usersApi = createApi({
   reducerPath: "usersApi",
-  baseQuery: fetchBaseQuery({ baseUrl: "/api" }),
+  baseQuery: axiosBaseQuery({
+    baseUrl: "http://localhost:8090/api",
+    prepareHeaders: (headers = {}, { getState }) => {
+      const token = getState().auth?.token;
+      const newHeaders = { ...headers };
+
+      if (token) newHeaders.Authorization = `Bearer ${token}`;
+      return newHeaders;
+    },
+  }),
+
   endpoints: (builder) => ({
+    getAllUsers: builder.query({
+      query: () => ({
+        url: "/users",
+        method: "GET",
+      }),
+    }),
     getMembers: builder.query({
       query: () => "/users/members",
     }),
@@ -21,6 +39,7 @@ export const usersApi = createApi({
 });
 
 export const {
+  useGetAllUsersQuery,
   useGetMembersQuery,
   useGetLibrariansQuery,
   useAddUserMutation,
