@@ -1,7 +1,9 @@
 import { BookOpen, Home, Library, BookMarked, History, Settings, LogOut, UserCircle } from 'lucide-react';
 import { Badge } from '../ui/Badge';
-
-export function Sidebar({ currentPage, onNavigate, onLogout }) {
+import { useAppDispatch } from '../../redux/hooks';
+import { logout } from '../../redux/features/auth/authSlice';
+import { persistor } from "../../redux/store";
+export function Sidebar({ currentPage, onNavigate }) {
   const menuItems = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'browse', label: 'Browse Books', icon: Library },
@@ -9,6 +11,18 @@ export function Sidebar({ currentPage, onNavigate, onLogout }) {
     { id: 'history', label: 'History', icon: History },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
+
+  const dispatch = useAppDispatch();
+  
+    const handleLogout = async () => {
+          dispatch(logout());
+          try {
+              await persistor.purge();
+              console.log("Persisted state cleared successfully!");
+          } catch (error) {
+              console.error("Error purging persisted state:", error);
+          }
+      };
 
   return (
     <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col transition-colors">
@@ -63,7 +77,7 @@ export function Sidebar({ currentPage, onNavigate, onLogout }) {
 
       <div className="p-4 border-t border-gray-200 dark:border-gray-700">
         <button
-          onClick={onLogout}
+          onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
         >
           <LogOut className="w-5 h-5" />

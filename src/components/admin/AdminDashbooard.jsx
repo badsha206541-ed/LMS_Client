@@ -18,7 +18,7 @@ export default function AdminDashboard() {
       <main className="flex-1 overflow-auto">
         {currentPage === "dashboard" && <Dashboard />}
         {currentPage === "books" && <BooksPage />}
-        {/* {currentPage === 'borrowed' && <BorrowedBooksPage />} */}
+        {currentPage === 'borrowed' && <BorrowedBooksPage />}
         {currentPage === "users" && <UsersPage />}
         {/* {currentPage === 'reports' && <ReportsPage />} */}
         {/* {currentPage === 'notifications' && <NotificationsPage />} */}

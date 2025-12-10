@@ -16,7 +16,6 @@ function MemberDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
       <Sidebar 
         currentPage={currentPage} 
         onNavigate={setCurrentPage}
-        onLogout={onLogout}
       />
       <main className="flex-1 overflow-auto">
         {currentPage === 'home' && <MemberHome />}

@@ -45,6 +45,12 @@ export const booksApi = createApi({
       }),
       invalidatesTags: ["Books"],
     }),
+    borrowedBooks: builder.query({
+      query: () => ({
+        url: "/transactions/borrowed-books",
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -53,4 +59,5 @@ export const {
   useAddBookMutation,
   useUpdateBookMutation,
   useDeleteBookMutation,
+  useBorrowedBooksQuery,
 } = booksApi;

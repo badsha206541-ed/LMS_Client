@@ -25,7 +25,26 @@ export const dashboardApi = createApi({
         method: "GET",
       }),
     }),
+    getMemberStats: builder.query({
+      query: (id) => ({
+        url: `/member/${id}/overview`,
+        method: "GET",
+      }),
+    }),
+    
+    getCurrentlyBorrowed: builder.query({
+      query: (id) => ({
+        url: `/member/${id}/mybooks`,
+        method: "GET",
+      }),
+    }),
+    getRecommendedBooks: builder.query({
+      query: (id) => ({
+        url: `/member/${id}/recommendedbooks`,
+        method: "GET",
+      }),
+    }),
   }),
 });
-export const { useGetDashboardStatsQuery, useGetDueSoonListQuery } =
+export const { useGetDashboardStatsQuery, useGetDueSoonListQuery, useGetMemberStatsQuery, useGetCurrentlyBorrowedQuery, useGetRecommendedBooksQuery } =
   dashboardApi;

@@ -4,6 +4,7 @@ import { Avatar, AvatarFallback } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { useAppSelector } from '../../redux/hooks';
+import { useGetMemberStatsQuery, useGetCurrentlyBorrowedQuery, useGetRecommendedBooksQuery } from '../../redux/features/dashboard/dashboardApi';
 const currentlyBorrowed = [
   { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', dueDate: '2025-11-25', daysLeft: 8 },
   { id: 2, title: '1984', author: 'George Orwell', dueDate: '2025-11-22', daysLeft: 5 },
@@ -17,7 +18,12 @@ const recommendedBooks = [
 ];
 
 export function MemberHome() {
+
   const user = useAppSelector((state) => state.auth.user);
+  const {data} = useGetMemberStatsQuery(user?.userId);
+  const {data: currentlyBorrowed = []} = useGetCurrentlyBorrowedQuery(user?.userId);
+
+  const {data: recommendedBooks = []} = useGetRecommendedBooksQuery(user?.userId);
     const name = user?.name || "User";
     const avatarName = name.split(' ').map(n => n[0]).join('');
   return (
@@ -56,7 +62,7 @@ export function MemberHome() {
             </div>
             <span className="text-gray-500 dark:text-gray-400">Currently Borrowed</span>
           </div>
-          <p className="text-gray-900 dark:text-white">2 books</p>
+          <p className="text-gray-900 dark:text-white">{data?.currentlyBorrowed} books</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
@@ -66,7 +72,7 @@ export function MemberHome() {
             </div>
             <span className="text-gray-500 dark:text-gray-400">Due Soon</span>
           </div>
-          <p className="text-gray-900 dark:text-white">1 book</p>
+          <p className="text-gray-900 dark:text-white">{data?.dueSoon} books</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
@@ -76,7 +82,7 @@ export function MemberHome() {
             </div>
             <span className="text-gray-500 dark:text-gray-400">Books Read</span>
           </div>
-          <p className="text-gray-900 dark:text-white">24 books</p>
+          <p className="text-gray-900 dark:text-white">{data?.booksRead} books</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
@@ -100,7 +106,7 @@ export function MemberHome() {
 
           <div className="space-y-4">
             {currentlyBorrowed.map((book) => (
-              <div key={book.id} className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              <div key={book.bookId} className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                 <div className="flex items-start justify-between mb-3">
                   <div>
                     <p className="text-gray-900 dark:text-white mb-1">{book.title}</p>
@@ -110,7 +116,7 @@ export function MemberHome() {
                   <Badge
                     variant="secondary"
                     className={
-                      book.daysLeft <= 5
+                      book.daysLeft <= 7
                         ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
                         : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                     }
@@ -148,7 +154,7 @@ export function MemberHome() {
                 <p className="text-gray-500 dark:text-gray-400 mb-2">{book.author}</p>
 
                 <Badge variant="secondary" className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                  {book.category}
+                  {book.genre}
                 </Badge>
               </div>
             ))}
