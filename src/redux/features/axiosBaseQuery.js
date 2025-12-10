@@ -4,13 +4,11 @@ export const axiosBaseQuery =
   async ({ url, method, data, params }, { getState }) => {
     try {
       let headers = {};
-      console.log("Base URL:", baseUrl);
-      console.log("prepareHeaders function:", prepareHeaders);
 
       if (prepareHeaders) {
         headers = await prepareHeaders(headers, { getState });
       }
-      console.log("Final headers:", headers);
+    
 
       const result = await axios({
         url: baseUrl + url,

@@ -10,14 +10,17 @@ export default function ProtectedRoute({ requiredRoles = ["member"] }) {
 
   const authStatus = useSelector((state) => state.auth.status);
   const user = useSelector((state) => state.auth.user);
-
+const isRehydrated = useSelector((state) => state._persist.rehydrated);
   const themeActions = {
     toggleTheme: () => dispatch(toggleTheme()),
     setTheme: (v) => dispatch(setTheme(v)),
   };
 
-  // WAIT until redux-persist is done
+  
   useEffect(() => {
+        if (!isRehydrated) {
+            return;
+        }
 
     if (!authStatus) {
       dispatch(logout());
@@ -32,7 +35,11 @@ export default function ProtectedRoute({ requiredRoles = ["member"] }) {
       navigate("/");
     }
 
-  }, [ authStatus, requiredRoles, user, dispatch, navigate]);
+  }, [isRehydrated, authStatus, requiredRoles, user, dispatch, navigate]);
+
+  if (!isRehydrated) {
+        return <div>Loading user session...</div>;
+    }
 
   return <Outlet context={themeActions} />;
 }

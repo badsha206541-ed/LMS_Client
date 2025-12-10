@@ -1,80 +1,27 @@
-# Dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# Vite / Build output
-dist/
-build/
-.cache/
-.vite/
-vite.config.ts.timestamp-*
-vite.config.js.timestamp-*
-
-# Runtime data
+# Logs
+logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-
-# Local env files
-.env
+lerna-debug.log*
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*.local
+
+node_modules
+dist
+dist-ssr
+*.local
 
 # Editor directories and files
-.vscode/
-.idea/
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
-*.sw*
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Optional log files
-logs
-*.log
-
-# Coverage (if using Jest or similar)
-/coverage
-
-# Temporary and cache files
-*.tmp
-*.temp
-*.cache
-*.DS_Store
-*.swp
-*.swo
-
-# Build artifacts
-*.tsbuildinfo
-
-# Storybook
-.storybook-out
-storybook-static/
-
-# ESLint cache
-.eslintcache
-
-# Prettier cache
-.prettier-cache
-
-# TypeScript
-*.tsbuildinfo
-
-# Mac system files
-.DS_Store
-
-# Yarn Berry Cache
-.yarn/*
-!/.yarn/cache
-!/.yarn/releases
-!/.yarn/plugins
-!/.yarn/sdks
-!/.yarn/versions
+*.sw?
+Test.jsx
