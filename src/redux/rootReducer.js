@@ -4,8 +4,16 @@ import {authReducer, booksReducer, usersReducer, issueReducer, uiReducer, loader
 
 import {authApi, booksApi, usersApi, issueApi} from "./features/index.js";
 
+import storage from "redux-persist/lib/storage";
+import { persistReducer } from "redux-persist";
+
+const authPersistConfig = {
+  key: "root",
+  storage,
+whitelist: ["auth", "theme"],
+};
 export default combineReducers({
-  auth: authReducer,
+  auth: persistReducer(authPersistConfig, authReducer),
   books: booksReducer,
   users: usersReducer,
   issue: issueReducer,

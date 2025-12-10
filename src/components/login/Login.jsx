@@ -24,11 +24,20 @@ function Login() {
     dispatch(showLoader());
     try {
       const res = await login({ identifier: email, password }).unwrap();
+      if (!res.role) return;
       dispatch(setCredentials(res));
-
-      if (res.role === "ADMIN") navigate("/admin");
-      if (res.role === "LIBRARIAN") navigate("/librarian");
-      if (res.role === "MEMBER") navigate("/member");
+      switch (res.role) {
+        case "ADMIN":
+          console.log("Navigating to admin");
+          navigate("/admin");
+          break;
+        case "LIBRARIAN":
+          navigate("/librarian");
+          break;
+        case "MEMBER":
+          navigate("/member");
+          break;
+      }
     } catch (err) {
       console.error("Login failed:", err);
 
