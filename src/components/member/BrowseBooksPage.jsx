@@ -3,6 +3,7 @@ import { Search, Filter, BookOpen } from 'lucide-react';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
+import { useGetAllBooksQuery } from '../../redux/features/books/booksApi';
 
 const books = [
   { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', category: 'Fiction', available: true, rating: 4.5 },
@@ -17,6 +18,9 @@ const books = [
 
 export function BrowseBooksPage() {
   const [searchQuery, setSearchQuery] = useState('');
+
+  const {data: books = []} = useGetAllBooksQuery();
+  console.log(books);
 
   const filteredBooks = books.filter(
     (book) =>
@@ -58,7 +62,7 @@ export function BrowseBooksPage() {
             </div>
             <div className="mb-2">
               <Badge variant="secondary" className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 mb-2">
-                {book.category}
+                {book.genre}
               </Badge>
               <h3 className="text-gray-900 dark:text-white mb-1 line-clamp-2">{book.title}</h3>
               <p className="text-gray-500 dark:text-gray-400">{book.author}</p>
@@ -66,24 +70,24 @@ export function BrowseBooksPage() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-1">
                 <span className="text-yellow-500">★</span>
-                <span className="text-gray-600 dark:text-gray-400">{book.rating}</span>
+                <span className="text-gray-600 dark:text-gray-400">{(Math.random() * (5 - 3) + 3).toFixed(1)}</span>
               </div>
               <Badge
                 variant="secondary"
                 className={
-                  book.available
+                  book.availableCopies > 0
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
                     : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
                 }
               >
-                {book.available ? 'Available' : 'Borrowed'}
+                {book.availableCopies > 0 ? 'Available' : 'Borrowed'}
               </Badge>
             </div>
             <Button
               className="w-full bg-blue-600 hover:bg-blue-700"
-              disabled={!book.available}
+              disabled={book.availableCopies === 0}
             >
-              {book.available ? 'Request' : 'Waitlist'}
+              {book.availableCopies > 0 ? 'Request' : 'Waitlist'}
             </Button>
           </div>
         ))}

@@ -1,5 +1,7 @@
 import { BookOpen } from 'lucide-react';
 import { Badge } from '../ui/Badge';
+import { useAppSelector } from '../../redux/hooks';
+import { useBorrowedHistoryQuery } from '../../redux/features/books/booksApi';
 
 const history = [
   {
@@ -37,6 +39,10 @@ const history = [
 ];
 
 export function HistoryPage() {
+
+  const user = useAppSelector((state) => state.auth.user);
+  const {data: borrowedHistory = []} = useBorrowedHistoryQuery(user.userId);
+  console.log(borrowedHistory);
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="mb-8">
@@ -56,8 +62,8 @@ export function HistoryPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-            {history.map((record) => (
-              <tr key={record.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+            {borrowedHistory.map((record) => (
+              <tr key={record.transactionId} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center flex-shrink-0">
@@ -67,15 +73,17 @@ export function HistoryPage() {
                   </div>
                 </td>
                 <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{record.author}</td>
-                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{record.borrowedDate}</td>
-                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{record.returnedDate}</td>
+                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{record.borrowedAt}</td>
+                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{record.returnedAt || 'Return Pending'}</td>
                 <td className="px-6 py-4">
                   <Badge
                     variant="secondary"
                     className={
-                      record.status === 'Returned'
+                      record.status === 'RETURNED'
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                        : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                        : record.status === 'BORROWED'
+                        ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                        : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400'
                     }
                   >
                     {record.status}

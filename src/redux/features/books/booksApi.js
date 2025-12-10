@@ -51,6 +51,18 @@ export const booksApi = createApi({
         method: "GET",
       }),
     }),
+    myBooks: builder.query({
+      query: (id) => ({
+        url: `/dashboard/member/${id}/mybooks`,
+        method: "GET",
+      }),
+    }),
+    borrowedHistory: builder.query({
+      query: (id) => ({
+        url: `/dashboard/member/${id}/history`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 
@@ -60,4 +72,6 @@ export const {
   useUpdateBookMutation,
   useDeleteBookMutation,
   useBorrowedBooksQuery,
+  useMyBooksQuery,
+  useBorrowedHistoryQuery,
 } = booksApi;

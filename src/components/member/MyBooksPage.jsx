@@ -1,6 +1,8 @@
 import { BookOpen, Clock } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
+import { useAppSelector } from '../../redux/hooks';
+import { useMyBooksQuery } from '../../redux/features/books/booksApi';
 
 const myBooks = [
   {
@@ -22,6 +24,10 @@ const myBooks = [
 ];
 
 export function MyBooksPage() {
+
+  const user = useAppSelector((state) => state.auth.user);
+  const {data: myBooks = []} = useMyBooksQuery(user.userId);
+
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="mb-8">
@@ -36,7 +42,7 @@ export function MyBooksPage() {
         
         myBooks.map((book) => (
           <div
-            key={book.id}
+            key={book.bookId}
             className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors"
           >
             <div className="flex gap-6">
@@ -50,7 +56,7 @@ export function MyBooksPage() {
                 <div className="space-y-2 mb-4">
                   <div className="flex justify-between text-gray-600 dark:text-gray-400">
                     <span>Borrowed:</span>
-                    <span>{book.borrowedDate}</span>
+                    <span>{book.borrowedAt}</span>
                   </div>
                   <div className="flex justify-between text-gray-600 dark:text-gray-400">
                     <span>Due date:</span>
@@ -76,8 +82,8 @@ export function MyBooksPage() {
                   <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
                     Renew
                   </Button>
-                  <Button variant="outline" className="flex-1 border-gray-200 dark:border-gray-700">
-                    Details
+                  <Button variant="outline" className="flex-1 bg-teal-500 hover:bg-teal-600 border-gray-200 dark:border-gray-700">
+                    Return
                   </Button>
                 </div>
               </div>

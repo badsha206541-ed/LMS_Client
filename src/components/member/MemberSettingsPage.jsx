@@ -4,12 +4,12 @@ import { Button } from '../ui/Button';
 import { Switch } from '../ui/Switch';
 import { Label } from '../ui/Label';
 import { Input } from '../ui/Input';
+import { useOutletContext } from 'react-router-dom';
+import { useAppSelector } from '../../redux/hooks';
 
 export function MemberSettingsPage() {
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  const toggleDarkMode = () => setIsDarkMode(!isDarkMode);
-
+ const { toggleTheme } = useOutletContext();
+  const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="mb-8">
@@ -34,7 +34,7 @@ export function MemberSettingsPage() {
                 <Label className="text-gray-900 dark:text-white">Dark Mode</Label>
                 <p className="text-gray-500 dark:text-gray-400">Toggle dark mode theme</p>
               </div>
-              <Switch checked={isDarkMode} onCheckedChange={toggleDarkMode} />
+              <Switch checked={isDarkMode} onCheckedChange={toggleTheme} />
             </div>
           </div>
         </div>

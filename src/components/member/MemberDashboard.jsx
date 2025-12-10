@@ -8,7 +8,7 @@ import { MemberSettingsPage } from '../member/MemberSettingsPage';
 
 
 
-function MemberDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
+function MemberDashboard({}) {
   const [currentPage, setCurrentPage] = useState('home');
 
   return (
@@ -22,7 +22,7 @@ function MemberDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
         {currentPage === 'browse' && <BrowseBooksPage />}
         {currentPage === 'my-books' && <MyBooksPage />}
         {currentPage === 'history' && <HistoryPage />}
-        {currentPage === 'settings' && <MemberSettingsPage isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />}
+        {currentPage === 'settings' && <MemberSettingsPage />}
       </main>
     </div>
   );
