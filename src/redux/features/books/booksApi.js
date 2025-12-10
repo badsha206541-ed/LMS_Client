@@ -4,10 +4,18 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 
 export const booksApi = createApi({
   reducerPath: "booksApi",
-  baseQuery: axiosBaseQuery({ baseUrl: "/api" }),
-  tagTypes: ["Books"],
+  baseQuery: axiosBaseQuery({
+    baseUrl: "http://localhost:8090/api",
+    prepareHeaders: (headers = {}, { getState }) => {
+      const token = getState().auth?.token;
+      const newHeaders = { ...headers };
+
+      if (token) newHeaders.Authorization = `Bearer ${token}`;
+      return newHeaders;
+    },
+  }),
   endpoints: (builder) => ({
-    getBooks: builder.query({
+    getAllBooks: builder.query({
       query: () => ({
         url: "/books",
         method: "GET",
@@ -41,7 +49,7 @@ export const booksApi = createApi({
 });
 
 export const {
-  useGetBooksQuery,
+  useGetAllBooksQuery,
   useAddBookMutation,
   useUpdateBookMutation,
   useDeleteBookMutation,

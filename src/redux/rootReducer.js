@@ -1,8 +1,22 @@
 import { combineReducers } from "@reduxjs/toolkit";
 
-import {authReducer, booksReducer, usersReducer, issueReducer, uiReducer, loaderReducer, themeSlice} from "./features/index.js";
+import {
+  authReducer,
+  booksReducer,
+  usersReducer,
+  issueReducer,
+  uiReducer,
+  loaderReducer,
+  themeSlice,
+} from "./features/index.js";
 
-import {authApi, booksApi, usersApi, issueApi} from "./features/index.js";
+import {
+  authApi,
+  booksApi,
+  usersApi,
+  issueApi,
+  dashboardApi,
+} from "./features/index.js";
 
 import storage from "redux-persist/lib/storage";
 import { persistReducer } from "redux-persist";
@@ -26,4 +40,5 @@ export default combineReducers({
   [booksApi.reducerPath]: booksApi.reducer,
   [usersApi.reducerPath]: usersApi.reducer,
   [issueApi.reducerPath]: issueApi.reducer,
+  [dashboardApi.reducerPath]: dashboardApi.reducer,
 });
