@@ -12,10 +12,6 @@ import { useAppSelector } from "../../redux/hooks";
 export default function AdminDashboard() {
   const [currentPage, setCurrentPage] = useState("dashboard");
 
-  useEffect(() => {
-    console.log("AdminDashboard mounted");
-  }, []);
-
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar currentPage={currentPage} onNavigate={setCurrentPage} />

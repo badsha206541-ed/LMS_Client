@@ -1,6 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
 import rootReducer from "./rootReducer";
-import { persistStore } from "redux-persist";
 
 import {
   authApi,
@@ -12,17 +11,10 @@ import {
 
 export const store = configureStore({
   reducer: rootReducer,
-
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: false, // required for redux-persist
-    })
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware()
       .concat(authApi.middleware)
       .concat(booksApi.middleware)
       .concat(usersApi.middleware)
       .concat(issueApi.middleware)
       .concat(dashboardApi.middleware),
 });
-
-
-export const persistor = persistStore(store);

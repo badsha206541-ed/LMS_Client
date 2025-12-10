@@ -18,16 +18,9 @@ import {
   dashboardApi,
 } from "./features/index.js";
 
-import storage from "redux-persist/lib/storage";
-import { persistReducer } from "redux-persist";
 
-const authPersistConfig = {
-  key: "root",
-  storage,
-whitelist: ["auth", "theme"],
-};
 export default combineReducers({
-  auth: persistReducer(authPersistConfig, authReducer),
+  auth: authReducer,
   books: booksReducer,
   users: usersReducer,
   issue: issueReducer,
