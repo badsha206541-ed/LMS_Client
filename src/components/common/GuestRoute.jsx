@@ -1,58 +1,52 @@
 import { useEffect } from "react";
-import { useSelector } from "react-redux";
+import { useAppSelector, useAppDispatch } from "../../redux/hooks";
 import { useNavigate, Outlet } from "react-router-dom";
-import { useAppDispatch } from "../../redux/hooks";
-import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice.js";
-// Assume the default landing path after login is /admin or /member
-// You might want to calculate the correct landing path based on user role.
+import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
+
 const getDashboardPath = (role) => {
-    switch (role.toLowerCase()) {
-        case 'admin':
-            return '/admin';
-        case 'member':
-            return '/member';
-        case 'librarian':
-            // Assuming a librarian path exists
-            return '/librarian-dashboard'; 
-        default:
-            return '/'; // Fallback
-    }
-}
+  switch (role?.toLowerCase()) {
+    case "admin":
+      return "/admin";
+    case "member":
+      return "/member";
+    case "librarian":
+      return "/librarian";
+    default:
+      return "/";
+  }
+};
 
 export default function GuestRoute() {
-    const navigate = useNavigate();
-    const dispatch = useAppDispatch();
-    
-    // Get the persisted state
-    const authStatus = useSelector((state) => state.auth.status);
-    const user = useSelector((state) => state.auth.user);
-    const isRehydrated = useSelector((state) => state._persist.rehydrated);
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
-    const themeActions = {
-        toggleTheme: () => dispatch(toggleTheme()),
-        setTheme: (v) => dispatch(setTheme(v)),
-      };
+  const authStatus = useAppSelector((state) => state.auth.status);
+  const twoFAVerified = useAppSelector((state) => state.auth.twoFAVerified);
+  const user = useAppSelector((state) => state.auth.user);
+  const isRehydrated = useAppSelector((state) => state._persist.rehydrated);
 
-    useEffect(() => {
-        // Wait for persistence to finish loading the state
-        if (!isRehydrated) {
-            return;
-        }
+  const themeActions = {
+    toggleTheme: () => dispatch(toggleTheme()),
+    setTheme: (v) => dispatch(setTheme(v)),
+  };
 
-        // If the user is logged in (authStatus is true), redirect them
-        if (authStatus) {
-            const dashboardPath = getDashboardPath(user?.role || 'member'); 
-            navigate(dashboardPath, { replace: true });
-        }
-        
-        // If not logged in, the component renders its children (the login page)
-    }, [isRehydrated, authStatus, user, navigate]);
+  useEffect(() => {
+    if (!isRehydrated) return;
 
-    // Show nothing or a loading spinner while the state is being checked
-    if (!isRehydrated || authStatus) {
-        return <div>Redirecting...</div>; 
+    if (authStatus) {
+      if (!twoFAVerified) {
+        navigate("/2fa", { replace: true });
+        return;
+      }
+
+      const dashboardPath = getDashboardPath(user?.role);
+      navigate(dashboardPath, { replace: true });
     }
-    
-    // If not authenticated and rehydration is done, render the child route
-    return <Outlet context={themeActions} />;
+  }, [isRehydrated, authStatus, twoFAVerified, user, navigate]);
+
+  if (!isRehydrated || (authStatus && !twoFAVerified)) {
+    return <div>Redirecting...</div>;
+  }
+
+  return <Outlet context={themeActions} />;
 }
