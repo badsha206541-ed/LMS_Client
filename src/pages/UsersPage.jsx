@@ -15,6 +15,7 @@ import {
 import { useGetAllUsersQuery } from "../redux/features/users/usersApi";
 import { AddUserDialog } from "./AddUserDialog";
 import { toast } from "sonner";
+import UserShimmer from "../components/common/Shimmer";
 
 export function UsersPage() {
   const { data: allUsers = [], isLoading } = useGetAllUsersQuery();
@@ -120,7 +121,9 @@ export function UsersPage() {
             </thead>
 
             <tbody className="divide-y">
-              {filteredUsers.length === 0 ? (
+              {isLoading ? (
+                <UserShimmer row={5} col={6} />
+              ) : filteredUsers.length === 0 ? (
                 <tr>
                   <td
                     colSpan="6"

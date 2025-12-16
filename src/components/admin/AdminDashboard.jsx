@@ -6,7 +6,7 @@ import { BorrowedBooksPage } from "../../pages/BorrowedBooksPage";
 import { UsersPage } from "../../pages/UsersPage";
 import { NotificationsPage } from "../../pages/Notificationspage";
 import { SettingsPage } from "../../pages/SettingsPage";
-// import { ReportsPage } from './ReportsPage';
+import { ReportsPage } from "./ReportsPage";
 import { useAppSelector } from "../../redux/hooks";
 
 export default function AdminDashboard() {
@@ -18,10 +18,10 @@ export default function AdminDashboard() {
       <main className="flex-1 overflow-auto">
         {currentPage === "dashboard" && <Dashboard />}
         {currentPage === "books" && <BooksPage />}
-        {currentPage === 'borrowed' && <BorrowedBooksPage />}
+        {currentPage === "borrowed" && <BorrowedBooksPage />}
         {currentPage === "users" && <UsersPage />}
-        {/* {currentPage === 'reports' && <ReportsPage />} */}
-        {/* {currentPage === 'notifications' && <NotificationsPage />} */}
+        {currentPage === "reports" && <ReportsPage />}
+        {currentPage === "notifications" && <NotificationsPage />}
         {currentPage === "settings" && <SettingsPage />}
       </main>
     </div>
