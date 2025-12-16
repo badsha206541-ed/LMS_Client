@@ -1,18 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
-import { setCredentials, logout } from "../redux/features/auth/authSlice";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import { setAuthenticated, logout } from "../redux/features/auth/authSlice";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
 import { Shield, Moon, Sun } from "lucide-react";
+import { useVerifyOtpMutation } from "../redux/features/auth/authApi";
 
 export function TwoFactorAuth() {
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const { toggleTheme } = useOutletContext();
   const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
+  const { identifier } = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const userRole = useAppSelector((state) => state.auth.user?.role);
+  const [verifyOtp] = useVerifyOtpMutation();
   const handleChange = (index, value) => {
     if (value.length > 1) return;
     const newCode = [...code];
@@ -32,25 +34,30 @@ export function TwoFactorAuth() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const enteredCode = code.join("");
+    const otp = code.join("");
 
-    if (enteredCode.length !== 6) return;
+    if (otp.length !== 6) return;
 
-    // Here, you can verify the code with backend API if needed
-    // For now, we just mark 2FA as verified in Redux
-    dispatch(
-      setCredentials({
-        user: { role: userRole }, // Keep role for routing
-        token,
-        twoFARequired: false,
-        twoFAVerified: true,
-      })
-    );
+    try {
+      const res = await verifyOtp({
+        identifier,
+        otp,
+      }).unwrap();
 
-    // Navigate to proper dashboard
-    navigate(`/${userRole.toLowerCase()}`, { replace: true });
+      const { token, ...resWithOutToken } = res;
+      dispatch(
+        setAuthenticated({
+          token: token,
+          user: resWithOutToken,
+        })
+      );
+
+      navigate(`/${res.role.toLowerCase()}`, { replace: true });
+    } catch (err) {
+      console.error("OTP verification failed", err);
+    }
   };
 
   const handleBack = () => {
@@ -58,6 +65,12 @@ export function TwoFactorAuth() {
     dispatch(logout());
     navigate("/login", { replace: true });
   };
+
+  useEffect(() => {
+    if (!identifier) {
+      navigate("/login", { replace: true });
+    }
+  }, [identifier]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4 transition-colors">

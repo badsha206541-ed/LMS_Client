@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Label, Input } from "../ui/index";
 import { BookOpen, Moon, Sun, Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useLoginMutation } from "../../redux/features/auth/authApi";
-import { setCredentials } from "../../redux/features/auth/authSlice";
+import { setLoginPending2FA } from "../../redux/features/auth/authSlice";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { showLoader, hideLoader } from "../../redux/features/alert/loaderSlice";
@@ -34,15 +34,13 @@ export default function Login() {
 
       // Update auth state with 2FA info
       dispatch(
-        setCredentials({
-          user: res,
-          token: res.token,
-          twoFARequired: res.twoFARequired || false,
+        setLoginPending2FA({
+          identifier: res?.identifier,
         })
       );
 
       // If 2FA required, go to 2FA page
-      if (res.twoFARequired) {
+      if (res.identifier) {
         navigate("/2fa", { replace: true });
         return;
       }

@@ -25,10 +25,10 @@ import { EditBookDialog } from "./EditBookDialog";
 import { BookDetailsDialog } from "./BookDetailsDialog";
 import { BookFilterDialog } from "./BookFilterDialog";
 import { toast } from "sonner";
+import BooksTableSkeleton from "../components/common/Shimmer";
 
 export function BooksPage() {
   const { data: books = [], isLoading } = useGetAllBooksQuery();
-
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -157,65 +157,72 @@ export function BooksPage() {
             </thead>
 
             <tbody className="divide-y">
-              {filteredBooks.map((book) => (
-                <tr key={book.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4">{book.title}</td>
-                  <td className="px-6 py-4">{book.author}</td>
-                  <td className="px-6 py-4">{book.isbn}</td>
+              {isLoading ? (
+                <BooksTableSkeleton rows={6} cols={7} />
+              ) : (
+                filteredBooks.map((book) => (
+                  <tr
+                    key={book.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  >
+                    <td className="px-6 py-4">{book.title}</td>
+                    <td className="px-6 py-4">{book.author}</td>
+                    <td className="px-6 py-4">{book.isbn}</td>
 
-                  <td className="px-6 py-4">
-                    <Badge className="bg-blue-100 text-blue-700">
-                      {book.category}
-                    </Badge>
-                  </td>
+                    <td className="px-6 py-4">
+                      <Badge className="bg-blue-100 text-blue-700">
+                        {book.category}
+                      </Badge>
+                    </td>
 
-                  <td className="px-6 py-4">
-                    <Badge
-                      className={
-                        book.availableCopies > 0
-                          ? "bg-green-100 text-green-700"
-                          : "bg-yellow-100 text-yellow-700"
-                      }
-                    >
-                      {book.availableCopies > 0 ? "Available" : "Borrowed"}
-                    </Badge>
-                  </td>
+                    <td className="px-6 py-4">
+                      <Badge
+                        className={
+                          book.availableCopies > 0
+                            ? "bg-green-100 text-green-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        }
+                      >
+                        {book.availableCopies > 0 ? "Available" : "Borrowed"}
+                      </Badge>
+                    </td>
 
-                  <td className="px-6 py-4">{book.totalCopies}</td>
+                    <td className="px-6 py-4">{book.totalCopies}</td>
 
-                  <td className="px-6 py-4">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <MoreVertical className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
+                    <td className="px-6 py-4">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreVertical className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
 
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => handleViewDetails(book)}
-                        >
-                          <Eye className="w-4 h-4 mr-2" />
-                          View
-                        </DropdownMenuItem>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => handleViewDetails(book)}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </DropdownMenuItem>
 
-                        <DropdownMenuItem onClick={() => handleEdit(book)}>
-                          <Edit className="w-4 h-4 mr-2" />
-                          Edit
-                        </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleEdit(book)}>
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </DropdownMenuItem>
 
-                        <DropdownMenuItem
-                          className="text-red-600"
-                          onClick={() => handleDeleteBook(book.id)}
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Delete
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </td>
-                </tr>
-              ))}
+                          <DropdownMenuItem
+                            className="text-red-600"
+                            onClick={() => handleDeleteBook(book.id)}
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

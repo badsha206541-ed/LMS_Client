@@ -19,7 +19,7 @@ export function SettingsPage() {
         {/* Appearance */}
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
           <div className="flex items-center gap-3 mb-4">
-            {isDarkMode ? (
+            {!isDarkMode ? (
               <Moon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
             ) : (
               <Sun className="w-5 h-5 text-gray-700 dark:text-gray-300" />
@@ -36,7 +36,7 @@ export function SettingsPage() {
                   Toggle dark mode theme
                 </p>
               </div>
-              <Switch checked={isDarkMode} onCheckedChange={toggleTheme} />
+              <Switch checked={!isDarkMode} onCheckedChange={toggleTheme} />
             </div>
           </div>
         </div>

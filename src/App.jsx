@@ -24,11 +24,12 @@ export const router = createBrowserRouter(
       <Route element={<GuestRoute />}>
         <Route path="login" element={<LoginPage />} />
         <Route path="2fa" element={<TwoFactorAuth />} />
-        <Route path="admin" element={<AdminDashboard />} />
       </Route>
 
       {/* Admin Routes */}
-      <Route element={<ProtectedRoute requiredRoles={["admin"]} />}></Route>
+      <Route element={<ProtectedRoute requiredRoles={["admin"]} />}>
+        <Route path="admin" element={<AdminDashboard />} />
+      </Route>
 
       {/* Member Routes */}
       <Route element={<ProtectedRoute requiredRoles={["member"]} />}>

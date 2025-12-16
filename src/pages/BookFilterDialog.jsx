@@ -6,8 +6,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "../components/ui/dialog";
-import { Button } from "../components/ui/button";
-import { Label } from "../components/ui/label";
+import { Button } from "../components/ui/Button";
+import { Label } from "../components/ui/Label";
 import { Checkbox } from "../components/ui/checkbox";
 
 export function BookFilterDialog({
