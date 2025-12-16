@@ -1,4 +1,4 @@
-import {} from "react";
+import { useState } from "react";
 import { Button, Label, Input } from "../ui/index";
 import { BookOpen, Moon, Sun, Eye, EyeOff, Mail, Lock } from "lucide-react";
 import { useLoginMutation } from "../../redux/features/auth/authApi";
@@ -27,7 +27,7 @@ export default function Login() {
     try {
       const res = await login({ identifier: email, password }).unwrap();
 
-      if (!res?.role) {
+      if (!res?.identifier) {
         setErrorMessage("Invalid response from server");
         return;
       }
@@ -83,7 +83,7 @@ export default function Login() {
         onClick={toggleTheme}
       >
         {isDarkMode ? (
-          <Sun className="h-5 w-5" />
+          <Sun className="h-6 w-6" />
         ) : (
           <Moon className="h-5 w-5" />
         )}
@@ -159,7 +159,7 @@ export default function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {!showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>

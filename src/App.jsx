@@ -14,20 +14,21 @@ import { TwoFactorAuth } from "./pages/TwoFactorAuth";
 import AdminDashboard from "./components/admin/AdminDashboard";
 import MemberDashboard from "./components/member/MemberDashboard";
 import { LibrarianDashboard } from "./components/librarian/LibrarianDashboard";
-import { GlobalErrorPage } from "./pages/GlobalErrorPage";
+import RouterErrorPage from "./RouterErrorPage";
 export const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route path="/" element={<Layout />} errorElement=<GlobalErrorPage />>
+    <Route path="/" element={<Layout />} errorElement={<RouterErrorPage />}>
+      {/* Default Route */}
+      <Route index element={<Navigate to="/login" replace />} />
       {/* Public Routes */}
       <Route element={<GuestRoute />}>
         <Route path="login" element={<LoginPage />} />
         <Route path="2fa" element={<TwoFactorAuth />} />
+        <Route path="admin" element={<AdminDashboard />} />
       </Route>
 
       {/* Admin Routes */}
-      <Route element={<ProtectedRoute requiredRoles={["admin"]} />}>
-        <Route path="admin" element={<AdminDashboard />} />
-      </Route>
+      <Route element={<ProtectedRoute requiredRoles={["admin"]} />}></Route>
 
       {/* Member Routes */}
       <Route element={<ProtectedRoute requiredRoles={["member"]} />}>

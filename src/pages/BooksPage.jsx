@@ -34,14 +34,12 @@ export function BooksPage() {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [showFilterDialog, setShowFilterDialog] = useState(false);
-  const [selectedBook, setSelectedBook] = useState < any > null;
+  const [selectedBook, setSelectedBook] = useState("");
 
   const [filters, setFilters] = useState({
     categories: [],
     statuses: [],
   });
-
-  /* ---------------- handlers ---------------- */
 
   const handleEdit = (book) => {
     setSelectedBook(book);
