@@ -1,45 +1,54 @@
 import { useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useAppSelector, useAppDispatch } from "../../redux/hooks";
 import { useNavigate, Outlet } from "react-router-dom";
 import { logout } from "../../redux/features/auth/authSlice";
 import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
 
 export default function ProtectedRoute({ requiredRoles = ["member"] }) {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const authStatus = useSelector((state) => state.auth.status);
-  const user = useSelector((state) => state.auth.user);
-const isRehydrated = useSelector((state) => state._persist.rehydrated);
+  const authStatus = useAppSelector((state) => state.auth.status);
+  const user = useAppSelector((state) => state.auth.user);
+  const twoFAVerified = useAppSelector((state) => state.auth.twoFAVerified);
+  const isRehydrated = useAppSelector((state) => state._persist.rehydrated);
+
   const themeActions = {
     toggleTheme: () => dispatch(toggleTheme()),
     setTheme: (v) => dispatch(setTheme(v)),
   };
 
-  
   useEffect(() => {
-        if (!isRehydrated) {
-            return;
-        }
+    if (!isRehydrated) return;
 
     if (!authStatus) {
       dispatch(logout());
-      navigate("/login");
+      navigate("/login", { replace: true });
       return;
     }
 
-    const userRole = user.role.toLowerCase();
-    const hasPermission = requiredRoles.includes(userRole);
-
-    if (!hasPermission) {
-      navigate("/");
+    if (!twoFAVerified) {
+      navigate("/2fa", { replace: true });
+      return;
     }
 
-  }, [isRehydrated, authStatus, requiredRoles, user, dispatch, navigate]);
+    const userRole = user?.role?.toLowerCase() || "";
+    if (!requiredRoles.includes(userRole)) {
+      navigate("/", { replace: true });
+    }
+  }, [
+    isRehydrated,
+    authStatus,
+    twoFAVerified,
+    user,
+    requiredRoles,
+    dispatch,
+    navigate,
+  ]);
 
   if (!isRehydrated) {
-        return <div>Loading user session...</div>;
-    }
+    return <div>Loading user session...</div>;
+  }
 
   return <Outlet context={themeActions} />;
 }

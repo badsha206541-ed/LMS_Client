@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Search, Plus, Filter, MoreVertical } from "lucide-react";
+
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
@@ -11,55 +13,61 @@ import {
 } from "../components/ui/Dropdown-Menu";
 
 import { useGetAllUsersQuery } from "../redux/features/users/usersApi";
-
-const users = [
-  {
-    id: 1,
-    name: "John Smith",
-    email: "john.smith@email.com",
-    memberSince: "2024-01-15",
-    borrowed: 3,
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Emma Johnson",
-    email: "emma.j@email.com",
-    memberSince: "2024-03-22",
-    borrowed: 1,
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Michael Brown",
-    email: "mbrown@email.com",
-    memberSince: "2023-11-08",
-    borrowed: 2,
-    status: "Suspended",
-  },
-  {
-    id: 4,
-    name: "Sarah Davis",
-    email: "sarah.d@email.com",
-    memberSince: "2024-05-10",
-    borrowed: 0,
-    status: "Active",
-  },
-  {
-    id: 5,
-    name: "James Wilson",
-    email: "jwilson@email.com",
-    memberSince: "2024-02-18",
-    borrowed: 4,
-    status: "Active",
-  },
-];
+import { AddUserDialog } from "./AddUserDialog";
+import { toast } from "sonner";
+import UserShimmer from "../components/common/Shimmer";
 
 export function UsersPage() {
-  const { data: allUsers, isLoading, error } = useGetAllUsersQuery();
-  console.log(allUsers);
+  const { data: allUsers = [], isLoading } = useGetAllUsersQuery();
+
+  const [users, setUsers] = useState([]);
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  /* Sync API data to local state */
+  if (users.length === 0 && allUsers.length > 0) {
+    setUsers(allUsers);
+  }
+
+  /* ---------------- handlers ---------------- */
+
+  const handleAddUser = (newUser) => {
+    setUsers([...users, newUser]);
+    toast.success("User added successfully");
+  };
+
+  const handleDeleteUser = (userId) => {
+    setUsers(users.filter((user) => user.id !== userId));
+    toast.success("User deleted successfully");
+  };
+
+  const handleToggleStatus = (userId) => {
+    setUsers(
+      users.map((user) =>
+        user.id === userId
+          ? {
+              ...user,
+              status: user.status === "Active" ? "Suspended" : "Active",
+            }
+          : user
+      )
+    );
+    toast.success("User status updated");
+  };
+
+  /* ---------------- filtering ---------------- */
+
+  const filteredUsers = users.filter(
+    (user) =>
+      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  /* ---------------- UI ---------------- */
+
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+      {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">Users</h1>
@@ -67,59 +75,65 @@ export function UsersPage() {
             Manage library members
           </p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-700">
+
+        <Button
+          className="bg-blue-600 hover:bg-blue-700"
+          onClick={() => setShowAddDialog(true)}
+        >
           <Plus className="w-4 h-4 mr-2" />
           Add User
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-4">
+      {/* Search */}
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="p-6 border-b">
+          <div className="flex gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
                 placeholder="Search users by name or email..."
-                className="pl-10 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
               />
             </div>
-            <Button
-              variant="outline"
-              className="border-gray-200 dark:border-gray-700"
-            >
+
+            <Button variant="outline">
               <Filter className="w-4 h-4 mr-2" />
               Filter
             </Button>
           </div>
         </div>
 
+        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700">
+            <thead className="bg-gray-50 dark:bg-gray-900/50 border-b">
               <tr>
-                <th className="px-6 py-3 text-left text-gray-700 dark:text-gray-300">
-                  User
-                </th>
-                <th className="px-6 py-3 text-left text-gray-700 dark:text-gray-300">
-                  Email
-                </th>
-                <th className="px-6 py-3 text-left text-gray-700 dark:text-gray-300">
-                  Member Since
-                </th>
-                <th className="px-6 py-3 text-left text-gray-700 dark:text-gray-300">
-                  Books Borrowed
-                </th>
-                <th className="px-6 py-3 text-left text-gray-700 dark:text-gray-300">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-gray-700 dark:text-gray-300"></th>
+                <th className="px-6 py-3 text-left">User</th>
+                <th className="px-6 py-3 text-left">Email</th>
+                <th className="px-6 py-3 text-left">Member Since</th>
+                <th className="px-6 py-3 text-left">Books Borrowed</th>
+                <th className="px-6 py-3 text-left">Status</th>
+                <th className="px-6 py-3 text-left"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {users.length < 0 ? (
-                <h1> No User Found</h1>
+
+            <tbody className="divide-y">
+              {isLoading ? (
+                <UserShimmer row={5} col={6} />
+              ) : filteredUsers.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="px-6 py-6 text-center text-gray-500"
+                  >
+                    No users found
+                  </td>
+                </tr>
               ) : (
-                users.map((user) => (
+                filteredUsers.map((user) => (
                   <tr
                     key={user.id}
                     className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -127,7 +141,7 @@ export function UsersPage() {
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <Avatar>
-                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                          <AvatarFallback className="bg-blue-100 text-blue-700">
                             {user.name
                               .split(" ")
                               .map((n) => n[0])
@@ -139,27 +153,27 @@ export function UsersPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
-                      {user.email}
-                    </td>
-                    <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
+
+                    <td className="px-6 py-4 text-gray-600">{user.email}</td>
+
+                    <td className="px-6 py-4 text-gray-600">
                       {user.memberSince}
                     </td>
-                    <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
-                      {user.borrowed}
-                    </td>
+
+                    <td className="px-6 py-4 text-gray-600">{user.borrowed}</td>
+
                     <td className="px-6 py-4">
                       <Badge
-                        variant="secondary"
                         className={
                           user.status === "Active"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                            : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700"
                         }
                       >
                         {user.status}
                       </Badge>
                     </td>
+
                     <td className="px-6 py-4">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -167,20 +181,22 @@ export function UsersPage() {
                             <MoreVertical className="w-4 h-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="bg-white dark:bg-gray-800"
-                        >
-                          <DropdownMenuItem className="dark:hover:bg-gray-700">
-                            View Profile
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="dark:hover:bg-gray-700">
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="dark:hover:bg-gray-700">
+
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem>View Profile</DropdownMenuItem>
+
+                          <DropdownMenuItem>Edit</DropdownMenuItem>
+
+                          <DropdownMenuItem
+                            onClick={() => handleToggleStatus(user.id)}
+                          >
                             {user.status === "Active" ? "Suspend" : "Activate"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-600 dark:hover:bg-gray-700">
+
+                          <DropdownMenuItem
+                            className="text-red-600"
+                            onClick={() => handleDeleteUser(user.id)}
+                          >
                             Delete
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -193,6 +209,13 @@ export function UsersPage() {
           </table>
         </div>
       </div>
+
+      {/* Dialog */}
+      <AddUserDialog
+        open={showAddDialog}
+        onOpenChange={setShowAddDialog}
+        onAddUser={handleAddUser}
+      />
     </div>
   );
 }
