@@ -6,6 +6,7 @@ import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { Shield, Moon, Sun } from "lucide-react";
 import { useVerifyOtpMutation } from "../redux/features/auth/authApi";
+import { showAlert } from "../redux/features/alert/alertSlice";
 
 export function TwoFactorAuth() {
   const [code, setCode] = useState(["", "", "", "", "", ""]);
@@ -46,6 +47,7 @@ export function TwoFactorAuth() {
         otp,
       }).unwrap();
 
+      dispatch(showAlert({ message: "Otp successfully verified", type: "success" }));
       const { token, ...resWithOutToken } = res;
       dispatch(
         setAuthenticated({
@@ -56,6 +58,7 @@ export function TwoFactorAuth() {
 
       navigate(`/${res.role.toLowerCase()}`, { replace: true });
     } catch (err) {
+       dispatch(showAlert({ message: "Otp verification failed", type: "error" }));
       console.error("OTP verification failed", err);
     }
   };

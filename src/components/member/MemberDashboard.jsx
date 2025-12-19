@@ -1,24 +1,30 @@
-import { useState } from "react";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
-import { MemberHome } from "./MemberHome";
-import { BrowseBooksPage } from "./BrowseBooksPage";
-import { MyBooksPage } from "./MyBooksPage";
-import { HistoryPage } from "../member/HistoryPage";
-import { MemberSettingsPage } from "../member/MemberSettingsPage";
+import { useState } from "react";
+import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
+import { useAppDispatch } from "../../redux/hooks";
 
-function MemberDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
-  const [currentPage, setCurrentPage] = useState("home");
+function MemberDashboard({ onLogout }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useAppDispatch();
 
-  const handleNavigate = (page) => {
-    setCurrentPage(page);
+
+  const handleNavigate = (path) => {
+    navigate(path);
     setIsMobileMenuOpen(false);
   };
+
+   const themeActions = {
+      toggleTheme: () => dispatch(toggleTheme()),
+      setTheme: (v) => dispatch(setTheme(v)),
+    };
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar
-        currentPage={currentPage}
+        currentPath={location.pathname}
         onNavigate={handleNavigate}
         onLogout={onLogout}
         isMobileMenuOpen={isMobileMenuOpen}
@@ -26,29 +32,7 @@ function MemberDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
       />
 
       <main className="flex-1 overflow-auto">
-        {currentPage === "home" && (
-          <MemberHome onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "browse" && (
-          <BrowseBooksPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "my-books" && (
-          <MyBooksPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "history" && (
-          <HistoryPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "settings" && (
-          <MemberSettingsPage
-            isDarkMode={isDarkMode}
-            toggleDarkMode={toggleDarkMode}
-            onMenuClick={() => setIsMobileMenuOpen(true)}
-          />
-        )}
+        <Outlet  context={themeActions}/>
       </main>
     </div>
   );

@@ -3,7 +3,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 export const dashboardApi = createApi({
   reducerPath: "dashboardApi",
   baseQuery: axiosBaseQuery({
-    baseUrl: "http://localhost:8090/api/dashboard",
+    baseUrl: "http://localhost:8090/api",
     prepareHeaders: (headers, { getState }) => {
       const token = getState().auth.token;
       if (token) {
@@ -15,19 +15,19 @@ export const dashboardApi = createApi({
   endpoints: (builder) => ({
     getDashboardStats: builder.query({
       query: () => ({
-        url: "/admin/overview",
+        url: "/admin/dashboard/overview",
         method: "GET",
       }),
     }),
     getDueSoonList: builder.query({
       query: () => ({
-        url: "/admin/due-soon",
+        url: "/admin/dashboard/due-soon",
         method: "GET",
       }),
     }),
     getMemberStats: builder.query({
       query: (id) => ({
-        url: `/member/${id}/overview`,
+        url: `/member/dashboard/${id}/overview`,
         method: "GET",
       }),
     }),
@@ -40,7 +40,7 @@ export const dashboardApi = createApi({
     }),
     getRecommendedBooks: builder.query({
       query: (id) => ({
-        url: `/member/${id}/recommendedbooks`,
+        url: `/member/dashboard/${id}/recommendedbooks`,
         method: "GET",
       }),
     }),

@@ -17,51 +17,20 @@ import {
   useGetCurrentlyBorrowedQuery,
   useGetRecommendedBooksQuery,
 } from "../../redux/features/dashboard/dashboardApi";
-const currentlyBorrowed = [
-  {
-    id: 1,
-    title: "The Great Gatsby",
-    author: "F. Scott Fitzgerald",
-    dueDate: "2025-11-25",
-    daysLeft: 8,
-  },
-  {
-    id: 2,
-    title: "1984",
-    author: "George Orwell",
-    dueDate: "2025-11-22",
-    daysLeft: 5,
-  },
-];
-
-const recommendedBooks = [
-  {
-    id: 1,
-    title: "To Kill a Mockingbird",
-    author: "Harper Lee",
-    category: "Fiction",
-  },
-  {
-    id: 2,
-    title: "Pride and Prejudice",
-    author: "Jane Austen",
-    category: "Romance",
-  },
-  { id: 3, title: "The Hobbit", author: "J.R.R. Tolkien", category: "Fantasy" },
-  {
-    id: 4,
-    title: "The Catcher in the Rye",
-    author: "J.D. Salinger",
-    category: "Fiction",
-  },
-];
+import { useRenewBooksMutation } from "../../redux/features/books/booksApi";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 export function MemberHome() {
   const user = useAppSelector((state) => state.auth.user);
   const { data } = useGetMemberStatsQuery(user?.userId);
-  const { data: currentlyBorrowed = [] } = useGetCurrentlyBorrowedQuery(
+  const [renewingBookId, setRenewingBookId] = useState(null);
+
+  const { data: currentlyBorrowedBooks = [] } = useGetCurrentlyBorrowedQuery(
     user?.userId
   );
+  const navigate = useNavigate();
+  const [renewBooks, { isLoading, isSuccess }] = useRenewBooksMutation();
 
   const { data: recommendedBooks = [] } = useGetRecommendedBooksQuery(
     user?.userId
@@ -71,6 +40,18 @@ export function MemberHome() {
     .split(" ")
     .map((n) => n[0])
     .join("");
+
+  const handleRenew = async (bookId) => {
+    try {
+      setRenewingBookId(bookId);
+      await renewBooks({ userId: user.userId, bookId }).unwrap();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setRenewingBookId(null);
+    }
+  };
+
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="flex items-center justify-between mb-8">
@@ -84,13 +65,13 @@ export function MemberHome() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="relative">
+          {/* <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               placeholder="Search books..."
               className="pl-10 w-64 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
             />
-          </div>
+          </div> */}
 
           <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
             <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" />
@@ -155,20 +136,21 @@ export function MemberHome() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className={`grid grid-cols-2 gap-6`}>
         {/* Borrowed */}
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-gray-900 dark:text-white">
-              Currently Borrowed
-            </h3>
-            <button className="text-blue-600 dark:text-blue-400 hover:underline">
+            <h3 className="text-gray-900 dark:text-white">Due Soon Books</h3>
+            <button
+              className="text-blue-600 curs dark:text-blue-400 hover:underline"
+              onClick={() => navigate("my-books")}
+            >
               View all
             </button>
           </div>
 
           <div className="space-y-4">
-            {currentlyBorrowed.map((book) => (
+            {currentlyBorrowedBooks?.map((book) => (
               <div
                 key={book.bookId}
                 className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
@@ -199,8 +181,26 @@ export function MemberHome() {
                   <span className="text-gray-500 dark:text-gray-400">
                     Due: {book.dueDate}
                   </span>
-                  <Button size="sm" variant="outline">
-                    Renew
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleRenew(book.bookId)}
+                    disabled={
+                      book.dueStatus === "RENEWED" ||
+                      renewingBookId === book.bookId
+                    }
+                    className={
+                      book.dueStatus === "RENEWED" ||
+                      renewingBookId === book.bookId
+                        ? "cursor-not-allowed opacity-60"
+                        : "cursor-pointer"
+                    }
+                  >
+                    {renewingBookId === book.bookId
+                      ? "Renewing..."
+                      : book.dueStatus === "RENEWED"
+                      ? "Renewed"
+                      : "Renew"}
                   </Button>
                 </div>
               </div>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Search, Filter, BookOpen } from "lucide-react";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
+import { Input } from "../ui/Input";
+import { Button } from "../ui/Button";
+import { Badge } from "../ui/Badge";
 import { BookDetailsDialog } from "../../pages/BookDetailsDialog";
 import { BookFilterDialog } from "../../pages/BookFilterDialog";
 import { useGetAllBooksQuery } from '../../redux/features/books/booksApi';

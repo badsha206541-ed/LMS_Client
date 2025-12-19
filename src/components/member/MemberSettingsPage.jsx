@@ -40,7 +40,7 @@ export function MemberSettingsPage() {
                   Toggle dark mode theme
                 </p>
               </div>
-              <Switch checked={!isDarkMode} onCheckedChange={toggleDarkMode} />
+              <Switch checked={!isDarkMode} onCheckedChange={toggleTheme} />
             </div>
           </div>
         </div>

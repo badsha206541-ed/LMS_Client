@@ -16,18 +16,15 @@ export const usersApi = createApi({
   }),
 
   endpoints: (builder) => ({
+    // correct
     getAllUsers: builder.query({
       query: () => ({
         url: "/users",
         method: "GET",
       }),
     }),
-    getMembers: builder.query({
-      query: () => "/users/members",
-    }),
-    getLibrarians: builder.query({
-      query: () => "/users/librarians",
-    }),
+
+      // correct
     addUser: builder.mutation({
       query: (body) => ({
         url: "/users",
@@ -35,6 +32,16 @@ export const usersApi = createApi({
         body,
       }),
     }),
+
+    // extra
+    getMembers: builder.query({
+      query: () => "/users/members",
+    }),
+    getLibrarians: builder.query({
+      query: () => "/users/librarians",
+    }),
+
+    // extra
   }),
 });
 

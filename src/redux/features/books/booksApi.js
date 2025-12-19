@@ -30,6 +30,9 @@ export const booksApi = createApi({
       }),
       invalidatesTags: ["Books"],
     }),
+    returnBook: builder.mutation({
+      
+    }),
     updateBook: builder.mutation({
       query: ({ id, ...data }) => ({
         url: `/books/${id}`,
@@ -53,13 +56,22 @@ export const booksApi = createApi({
     }),
     myBooks: builder.query({
       query: (id) => ({
-        url: `/dashboard/member/${id}/mybooks`,
+        url: `/member/${id}/mybooks`,
         method: "GET",
       }),
     }),
+    renewBooks : builder.mutation({
+      query: (data) =>(
+        {
+          url: "/transactions/renew",
+          method: "POST", 
+          data
+        }
+      )
+    }),
     borrowedHistory: builder.query({
       query: (id) => ({
-        url: `/dashboard/member/${id}/history`,
+        url: `/member/sidebar/${id}/history`,
         method: "GET",
       }),
     }),
@@ -74,4 +86,5 @@ export const {
   useBorrowedBooksQuery,
   useMyBooksQuery,
   useBorrowedHistoryQuery,
+  useRenewBooksMutation
 } = booksApi;

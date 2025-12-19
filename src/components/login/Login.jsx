@@ -6,6 +6,7 @@ import { setLoginPending2FA } from "../../redux/features/auth/authSlice";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { showLoader, hideLoader } from "../../redux/features/alert/loaderSlice";
+import { showAlert } from "../../redux/features/alert/alertSlice";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -13,7 +14,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const [login] = useLoginMutation();
+  const [login, isLoading,  error] = useLoginMutation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { toggleTheme } = useOutletContext();
@@ -22,10 +23,11 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage("");
-    dispatch(showLoader());
+   
 
     try {
       const res = await login({ identifier: email, password }).unwrap();
+      console.log(error)
 
       if (!res?.identifier) {
         setErrorMessage("Invalid response from server");
@@ -41,6 +43,7 @@ export default function Login() {
 
       // If 2FA required, go to 2FA page
       if (res.identifier) {
+         dispatch(showAlert({ message: "Otp Send Successfully to your email", type: "success" }));
         navigate("/2fa", { replace: true });
         return;
       }
@@ -60,7 +63,7 @@ export default function Login() {
           navigate("/", { replace: true });
       }
     } catch (err) {
-      console.error("Login failed:", err);
+       dispatch(showAlert({ message: err, type: "error" }));
       if (err?.status === 401 || err?.data?.message === "Invalid credentials") {
         setErrorMessage("Invalid email or password");
       } else {

@@ -5,7 +5,6 @@ import Loader from "../components/common/Loader.jsx";
 import { useAppSelector, useAppDispatch } from "../redux/hooks.js";
 import { useEffect } from "react";
 import { toggleTheme, setTheme } from "../redux/features/theme/themeSlice.js";
-
 function Layout() {
   const dispatch = useAppDispatch(); 
   const {mode} = useAppSelector((state) => state.theme)

@@ -1,46 +1,23 @@
 import { useState } from "react";
 import { BookOpen, Clock } from "lucide-react";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
+import { Button } from "../ui/Button";
+import { Badge } from "../ui/Badge";
 import { BookDetailsDialog } from "../../pages/BookDetailsDialog";
 import { useAppSelector } from '../../redux/hooks';
 import { useMyBooksQuery } from '../../redux/features/books/booksApi';
 
-const myBooks = [
-  {
-    id: 1,
-    title: "The Great Gatsby",
-    author: "F. Scott Fitzgerald",
-    isbn: "978-0-7432-7356-5",
-    category: "Fiction",
-    borrowedDate: "2025-11-11",
-    dueDate: "2025-11-25",
-    daysLeft: 8,
-  },
-  {
-    id: 2,
-    title: "1984",
-    author: "George Orwell",
-    isbn: "978-0-452-28423-4",
-    category: "Fiction",
-    borrowedDate: "2025-11-08",
-    dueDate: "2025-11-22",
-    daysLeft: 5,
-  },
-];
 
 export function MyBooksPage() {
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [selectedBook, setSelectedBook] = useState(null);
+  const user = useAppSelector((state) => state.auth?.user);
+  const {data: myBooks = []} = useMyBooksQuery(user?.userId);
+
 
   const handleViewDetails = (book) => {
     setSelectedBook(book);
     setShowDetailsDialog(true);
   };
-
-
-  const user = useAppSelector((state) => state.auth.user);
-  const {data: myBooks = []} = useMyBooksQuery(user.userId);
 
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
@@ -57,7 +34,7 @@ export function MyBooksPage() {
         {myBooks.length <= 0 ? (
           <h1>No Books are there</h1>
         ) : (
-          myBooks.map((book) => (
+          myBooks.length > 0 && myBooks.map((book) => (
             <div
               key={book.id}
               className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors"

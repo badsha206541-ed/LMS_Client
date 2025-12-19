@@ -9,36 +9,34 @@ import {
   UserCircle,
   X,
 } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
 
 import { Badge } from "../ui/Badge";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
 
-export function Sidebar({
-  currentPage,
-  onNavigate,
-  isMobileMenuOpen,
-  setIsMobileMenuOpen,
-}) {
+export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
     dispatch(logout());
     try {
       await persistor.purge();
-      console.log("Persisted state cleared successfully!");
+      console.log("Persisted state cleared successfully!"); 
+      navigate("/login", { replace: true });
     } catch (error) {
       console.error("Error purging persisted state:", error);
     }
   };
 
   const menuItems = [
-    { id: "home", label: "Home", icon: Home },
-    { id: "browse", label: "Browse Books", icon: Library },
-    { id: "my-books", label: "My Books", icon: BookMarked, badge: 2 },
-    { id: "history", label: "History", icon: History },
-    { id: "settings", label: "Settings", icon: Settings },
+    { to: "/member", label: "Home", icon: Home, end: true },
+    { to: "/member/browse", label: "Browse Books", icon: Library },
+    { to: "/member/my-books", label: "My Books", icon: BookMarked, badge: 2 },
+    { to: "/member/history", label: "History", icon: History },
+    { to: "/member/settings", label: "Settings", icon: Settings },
   ];
 
   return (
@@ -51,7 +49,6 @@ export function Sidebar({
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-50
@@ -65,7 +62,7 @@ export function Sidebar({
           }
         `}
       >
-        {/* Mobile Close Button */}
+        {/* Mobile Close */}
         <button
           onClick={() => setIsMobileMenuOpen(false)}
           className="lg:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -97,27 +94,30 @@ export function Sidebar({
           <ul className="space-y-1">
             {menuItems.map((item) => {
               const Icon = item.icon;
-              const isActive = currentPage === item.id;
 
               return (
-                <li key={item.id}>
-                  <button
-                    onClick={() => onNavigate(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
-                      isActive
-                        ? "bg-blue-600 text-white"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    }`}
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
+                        isActive
+                          ? "bg-blue-600 text-white"
+                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      }`
+                    }
                   >
                     <Icon className="w-5 h-5 flex-shrink-0" />
                     <span className="flex-1 text-left">{item.label}</span>
 
                     {item.badge && (
-                      <Badge className="bg-red-600 hover:bg-red-600 text-white px-1.5 py-0 min-w-5 h-5 flex items-center justify-center">
+                      <Badge className="bg-red-600 text-white px-1.5 py-0 min-w-5 h-5 flex items-center justify-center">
                         {item.badge}
                       </Badge>
                     )}
-                  </button>
+                  </NavLink>
                 </li>
               );
             })}

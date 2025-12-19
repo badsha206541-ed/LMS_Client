@@ -8,6 +8,7 @@ import {
   uiReducer,
   loaderReducer,
   themeSlice,
+ alertReducer
 } from "./features/index.js";
 
 import {
@@ -27,6 +28,7 @@ export default combineReducers({
   ui: uiReducer,
   loader: loaderReducer,
   theme: themeSlice,
+  alert: alertReducer,
 
   // API reducers
   [authApi.reducerPath]: authApi.reducer,
