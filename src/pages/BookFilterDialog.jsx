@@ -18,26 +18,31 @@ export function BookFilterDialog({
 }) {
   const [filters, setFilters] = useState(currentFilters);
 
-  const categories = [
-    "Fiction",
-    "Non-Fiction",
-    "Science",
-    "Technology",
-    "History",
-    "Biography",
-    "Fantasy",
-    "Romance",
-    "Mystery",
+  const genres = [
+    "FICTION",
+    "NON_FICTION",
+    "MYSTERY",
+    "THRILLER",
+    "ROMANCE",
+    "FANTASY",
+    "SCIENCE_FICTION",
+    "BIOGRAPHY",
+    "HISTORY",
+    "SELF_HELP",
+    "CHILDREN",
+    "EDUCATION",
+    "COMICS",
+    "POETRY",
   ];
 
   const statuses = ["Available", "Borrowed"];
 
-  const handleCategoryToggle = (category) => {
+  const handleGenreToggle = (genre) => {
     setFilters((prev) => ({
       ...prev,
-      categories: prev.categories.includes(category)
-        ? prev.categories.filter((c) => c !== category)
-        : [...prev.categories, category],
+      genres: prev.genres.includes(genre)
+        ? prev.genres.filter((g) => g !== genre)
+        : [...prev.genres, genre],
     }));
   };
 
@@ -51,12 +56,13 @@ export function BookFilterDialog({
   };
 
   const handleApply = () => {
+    console.log("filters" + filters.genres)
     onApplyFilter(filters);
     onOpenChange(false);
   };
 
   const handleReset = () => {
-    const resetFilters = { categories: [], statuses: [] };
+    const resetFilters = { genres: [], statuses: [] };
     setFilters(resetFilters);
     onApplyFilter(resetFilters);
   };
@@ -71,29 +77,32 @@ export function BookFilterDialog({
         </DialogHeader>
 
         <div className="py-4 space-y-6">
+          {/* Genre */}
           <div>
             <Label className="text-gray-700 dark:text-gray-300 mb-3 block">
-              Category
+              Genre
             </Label>
             <div className="space-y-3 max-h-48 overflow-y-auto">
-              {categories.map((category) => (
-                <div key={category} className="flex items-center space-x-2">
+              {genres.map((genre) => (
+                <div key={genre} className="flex items-center space-x-2">
                   <Checkbox
-                    id={`category-${category}`}
-                    checked={filters.categories.includes(category)}
-                    onCheckedChange={() => handleCategoryToggle(category)}
+                    id={`genre-${genre}`}
+                    checked={filters.genres.includes(genre)}
+                    onCheckedChange={() => handleGenreToggle(genre)}
+                    className="border-cyan-100"
                   />
                   <label
-                    htmlFor={`category-${category}`}
+                    htmlFor={`genre-${genre}`}
                     className="text-gray-900 dark:text-white cursor-pointer"
                   >
-                    {category}
+                    {genre}
                   </label>
                 </div>
               ))}
             </div>
           </div>
 
+          {/* Status */}
           <div>
             <Label className="text-gray-700 dark:text-gray-300 mb-3 block">
               Status
@@ -105,6 +114,7 @@ export function BookFilterDialog({
                     id={`status-${status}`}
                     checked={filters.statuses.includes(status)}
                     onCheckedChange={() => handleStatusToggle(status)}
+                    className="border-cyan-100"
                   />
                   <label
                     htmlFor={`status-${status}`}

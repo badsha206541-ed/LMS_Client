@@ -15,22 +15,24 @@ import { Badge } from "../ui/Badge";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
+import { useState } from "react";
 
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const handleLogout = async () => {
+    const confirmLogout = async () => {
     dispatch(logout());
     try {
       await persistor.purge();
-      console.log("Persisted state cleared successfully!"); 
       navigate("/login", { replace: true });
     } catch (error) {
       console.error("Error purging persisted state:", error);
+    } finally {
+      setShowLogoutModal(false);
     }
   };
-
   const menuItems = [
     { to: "/member", label: "Home", icon: Home, end: true },
     { to: "/member/browse", label: "Browse Books", icon: Library },
@@ -127,7 +129,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
         {/* Logout */}
         <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <button
-            onClick={handleLogout}
+            onClick={()=> setShowLogoutModal(true)}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
           >
             <LogOut className="w-5 h-5" />
@@ -135,6 +137,36 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
           </button>
         </div>
       </aside>
+
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-[90%] max-w-sm shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Confirm Logout
+            </h3>
+
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+              Are you sure you want to logout?
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowLogoutModal(false)}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={confirmLogout}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

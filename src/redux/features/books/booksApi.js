@@ -14,6 +14,7 @@ export const booksApi = createApi({
       return newHeaders;
     },
   }),
+   tagTypes: ["Books", "Borrowed"],
   endpoints: (builder) => ({
     getAllBooks: builder.query({
       query: () => ({
@@ -30,9 +31,24 @@ export const booksApi = createApi({
       }),
       invalidatesTags: ["Books"],
     }),
-    returnBook: builder.mutation({
-      
+    returnBook: builder.mutation({}),
+
+    searchBooks: builder.query({
+      query: (keyword) => ({
+        url: `/books/search`,
+        method: "GET",
+        params: { keyword },
+      }),
     }),
+
+    filterBooksByGenre: builder.query({
+      query: (genre) => ({
+        url: `/books/filter/genre`,
+        method: "GET",
+        params: { genre },
+      }),
+    }),
+
     updateBook: builder.mutation({
       query: ({ id, ...data }) => ({
         url: `/books/${id}`,
@@ -60,20 +76,29 @@ export const booksApi = createApi({
         method: "GET",
       }),
     }),
-    renewBooks : builder.mutation({
-      query: (data) =>(
-        {
-          url: "/transactions/renew",
-          method: "POST", 
-          data
-        }
-      )
+    renewBooks: builder.mutation({
+      query: (data) => ({
+        url: "/transactions/renew",
+        method: "POST",
+        data,
+      }),
     }),
     borrowedHistory: builder.query({
       query: (id) => ({
         url: `/member/sidebar/${id}/history`,
         method: "GET",
       }),
+    }),
+    borrowBook: builder.mutation({
+      query: ({ userId, bookId }) => ({
+        url: "/transactions/borrow",
+        method: "POST",
+        data: {
+          userId,
+          bookId,
+        },
+      }),
+      invalidatesTags: ["Books", "Borrowed"],
     }),
   }),
 });
@@ -86,5 +111,8 @@ export const {
   useBorrowedBooksQuery,
   useMyBooksQuery,
   useBorrowedHistoryQuery,
-  useRenewBooksMutation
+  useRenewBooksMutation,
+  useSearchBooksQuery,
+  useFilterBooksByGenreQuery,
+  useBorrowBookMutation
 } = booksApi;

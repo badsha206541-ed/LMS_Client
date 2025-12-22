@@ -4,9 +4,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../components/ui/dialog";
-import { Badge } from "../components/ui/badge";
-import { Button } from "../components/ui/button";
-import { BookOpen, Calendar, Hash, Building, Clock } from "lucide-react";
+import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { BookOpen, Calendar, Hash, Building, Clock, Star } from "lucide-react";
 
 export function BookDetailsDialog({
   open,
@@ -15,6 +15,7 @@ export function BookDetailsDialog({
   userRole = "member",
 }) {
   if (!book) return null;
+  const rating = +(Math.random() * (5 - 3) + 3).toFixed(1);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -41,12 +42,12 @@ export function BookDetailsDialog({
 
               <div className="flex gap-2 mb-4">
                 <Badge className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                  {book.category}
+                  {book.genre}
                 </Badge>
 
                 <Badge
                   className={
-                    book.status === "Available" || book.available
+                    book.availableCopies > 0 === "Available" || book.available
                       ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                       : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400"
                   }
@@ -54,15 +55,21 @@ export function BookDetailsDialog({
                   {book.status || (book.available ? "Available" : "Borrowed")}
                 </Badge>
               </div>
-
-              {book.rating && (
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-yellow-500">★★★★★</span>
-                  <span className="text-gray-600 dark:text-gray-400">
-                    {book.rating}/5.0
-                  </span>
-                </div>
-              )}
+              <div className="flex items-center gap-1 mb-4">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <Star
+                    key={i}
+                    className={`w-4 h-4 transition-transform duration-200
+    hover:scale-125
+    hover:drop-shadow-[0_0_6px_rgba(250,204,21,0.8)] ${
+      rating >= i ? "fill-yellow-500 text-yellow-500" : "text-gray-300"
+    }`}
+                  />
+                ))}
+                <span className="ml-1 text-gray-600 dark:text-gray-400">
+                  {rating}/5.0
+                </span>
+              </div>
             </div>
           </div>
 

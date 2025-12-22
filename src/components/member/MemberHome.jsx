@@ -20,11 +20,12 @@ import {
 import { useRenewBooksMutation } from "../../redux/features/books/booksApi";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-
+;;
 export function MemberHome() {
   const user = useAppSelector((state) => state.auth.user);
   const { data } = useGetMemberStatsQuery(user?.userId);
   const [renewingBookId, setRenewingBookId] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(2);
 
   const { data: currentlyBorrowedBooks = [] } = useGetCurrentlyBorrowedQuery(
     user?.userId
@@ -32,9 +33,18 @@ export function MemberHome() {
   const navigate = useNavigate();
   const [renewBooks, { isLoading, isSuccess }] = useRenewBooksMutation();
 
-  const { data: recommendedBooks = [] } = useGetRecommendedBooksQuery(
+  const { data : books=[]} = useGetRecommendedBooksQuery(
     user?.userId
   );
+
+  const recommendedBooks = [...books]
+  .slice(0, visibleCount)
+   .reverse()           // latest first
+
+  const handleViewMore = () => {
+  setVisibleCount((prev) => prev + 2);
+};
+
   const name = user?.name || "User";
   const avatarName = name
     .split(" ")
@@ -214,9 +224,14 @@ export function MemberHome() {
             <h3 className="text-gray-900 dark:text-white">
               Recommended for You
             </h3>
-            <button className="text-blue-600 dark:text-blue-400 hover:underline">
-              See more
-            </button>
+            {visibleCount < books.length && (
+  <button
+    className="text-blue-600 dark:text-blue-400 hover:underline"
+    onClick={handleViewMore}
+  >
+    View more
+  </button>
+)}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
