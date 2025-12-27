@@ -7,10 +7,11 @@ import {
   Settings,
   LogOut,
   UserCircle,
+  Bell,
   X,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
-
+import { motion } from "framer-motion";
 import { Badge } from "../ui/Badge";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
@@ -20,9 +21,9 @@ import { useState } from "react";
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-    const confirmLogout = async () => {
+  const confirmLogout = async () => {
     dispatch(logout());
     try {
       await persistor.purge();
@@ -38,6 +39,12 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
     { to: "/member/browse", label: "Browse Books", icon: Library },
     { to: "/member/my-books", label: "My Books", icon: BookMarked, badge: 2 },
     { to: "/member/history", label: "History", icon: History },
+    {
+      to: "/member/notifications",
+      label: "Notifications",
+      icon: Bell,
+      badge: 3,
+    },
     { to: "/member/settings", label: "Settings", icon: Settings },
   ];
 
@@ -94,11 +101,16 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
         {/* Navigation */}
         <nav className="flex-1 p-4 overflow-y-auto">
           <ul className="space-y-1">
-            {menuItems.map((item) => {
+            {menuItems.map((item, index) => {
               const Icon = item.icon;
 
               return (
-                <li key={item.to}>
+                <motion.li
+                  key={item.to}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.2, duration: 0.5 }}
+                >
                   <NavLink
                     to={item.to}
                     end={item.end}
@@ -120,7 +132,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
                       </Badge>
                     )}
                   </NavLink>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
@@ -129,7 +141,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
         {/* Logout */}
         <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <button
-            onClick={()=> setShowLogoutModal(true)}
+            onClick={() => setShowLogoutModal(true)}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
           >
             <LogOut className="w-5 h-5" />
