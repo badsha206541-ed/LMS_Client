@@ -79,7 +79,7 @@ export function MyBooksPage() {
                   <div className="flex gap-2">
                     <Button
                       className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-90 disabled:cursor-not-allowed disabled:pointer-events-auto
-                      disabled:bg-white disabled:border disabled:border-black disabled:text-black text-white rounded-md px-4 py-2"
+                      disabled:bg-gray-200 disabled:text-gray-500 text-white rounded-md px-4 py-2"
                       disabled={book.dueStatus === "RENEWED"}
                     >
                       {book.dueStatus === "RENEWED" ? "Renewed" : "Renew"}

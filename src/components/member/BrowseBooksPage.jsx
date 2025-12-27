@@ -22,7 +22,8 @@ export function BrowseBooksPage() {
   const [selectedBook, setSelectedBook] = useState(null);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const [borrowBook, { isLoading: isBorrowing }] = useBorrowBookMutation();
+  const [borrowBook] = useBorrowBookMutation();
+  const [borrowingBookId, setBorrowingBookId] = useState(null);
 
   const [filters, setFilters] = useState({
     genres: [],
@@ -95,9 +96,10 @@ export function BrowseBooksPage() {
   };
 
   const handleBorrow = async (book) => {
+    if (!user?.userId) return;
+
     try {
-      if (!user?.userId) return;
-      dispatch(showLoader());
+      setBorrowingBookId(book.id);
 
       await borrowBook({
         userId: user.userId,
@@ -106,7 +108,7 @@ export function BrowseBooksPage() {
     } catch (error) {
       console.error("Borrow failed:", error);
     } finally {
-      dispatch(hideLoader());
+      setBorrowingBookId(null);
     }
   };
 
@@ -164,7 +166,7 @@ export function BrowseBooksPage() {
               key={book.id}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700
                          hover:shadow-lg hover:scale-105 transition cursor-pointer flex flex-col"
-              onClick={() => handleViewDetails(book)}
+              onClick={() => (borrowingBookId ? null : handleViewDetails(book))}
             >
               <div className="aspect-[2/3] bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg mb-4 flex items-center justify-center">
                 <BookOpen className="w-12 h-12 text-white" />
@@ -193,21 +195,18 @@ export function BrowseBooksPage() {
               </div>
 
               <Button
-                disabled={book.availableCopies === 0 || isBorrowing}
+                disabled={
+                  book.availableCopies === 0 || borrowingBookId === book.id
+                }
                 onClick={(e) => {
-                  e.stopPropagation(); // ⛔ prevent opening details dialog
+                  e.stopPropagation();
                   handleBorrow(book);
                 }}
-                className="
-    w-full mt-auto
-    bg-blue-600 hover:bg-blue-700
-    disabled:bg-gray-200
-    disabled:text-gray-500
-    disabled:cursor-not-allowed
-    disabled:opacity-70
-  "
+                className="w-full mt-auto bg-blue-600 hover:bg-blue-700
+             disabled:bg-gray-200 disabled:text-gray-500
+             disabled:cursor-not-allowed"
               >
-                {isBorrowing
+                {borrowingBookId === book.id
                   ? "Requesting..."
                   : book.availableCopies > 0
                   ? "Request"
