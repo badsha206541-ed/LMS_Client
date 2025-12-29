@@ -195,7 +195,7 @@ export function BrowseBooksPage() {
               <Button
                 disabled={book.availableCopies === 0 || isBorrowing}
                 onClick={(e) => {
-                  e.stopPropagation(); // ⛔ prevent opening details dialog
+                  e.stopPropagation();
                   handleBorrow(book);
                 }}
                 className="
@@ -204,6 +204,7 @@ export function BrowseBooksPage() {
     disabled:bg-gray-200
     disabled:text-gray-500
     disabled:cursor-not-allowed
+    disabled:pointer-events-auto
     disabled:opacity-70
   "
               >

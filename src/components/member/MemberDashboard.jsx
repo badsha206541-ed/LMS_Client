@@ -10,16 +10,15 @@ function MemberDashboard({ onLogout }) {
   const location = useLocation();
   const dispatch = useAppDispatch();
 
-
   const handleNavigate = (path) => {
     navigate(path);
     setIsMobileMenuOpen(false);
   };
 
-   const themeActions = {
-      toggleTheme: () => dispatch(toggleTheme()),
-      setTheme: (v) => dispatch(setTheme(v)),
-    };
+  const themeActions = {
+    toggleTheme: () => dispatch(toggleTheme()),
+    setTheme: (v) => dispatch(setTheme(v)),
+  };
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
@@ -32,7 +31,26 @@ function MemberDashboard({ onLogout }) {
       />
 
       <main className="flex-1 overflow-auto">
-        <Outlet  context={themeActions}/>
+        <button
+          onClick={() => setIsMobileMenuOpen(true)}
+          className="lg:hidden p-2 m-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <svg
+            className="w-6 h-6 text-gray-700 dark:text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
+
+        <Outlet context={themeActions} />
       </main>
     </div>
   );
