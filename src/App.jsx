@@ -25,13 +25,12 @@ import { Dashboard } from "./pages/Dashboard";
 import { BooksPage } from "./pages/BooksPage";
 import { BorrowedBooksPage } from "./pages/BorrowedBooksPage";
 import { UsersPage } from "./pages/UsersPage";
-import { NotificationsPage } from "./pages/Notificationspage";
+import { NotificationsPage } from "./pages/NotificationsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ReportsPage } from "./components/admin/ReportsPage";
-import { GlobalAlert} from "./components/common/GlobalAlert";
+import { GlobalAlert } from "./components/common/GlobalAlert";
 export const router = createBrowserRouter(
   createRoutesFromElements(
-    
     <Route path="/" element={<Layout />} errorElement={<RouterErrorPage />}>
       {/* Default Route */}
       <Route index element={<Navigate to="/login" replace />} />
@@ -60,6 +59,7 @@ export const router = createBrowserRouter(
           <Route index element={<MemberHome />} />
           <Route path="browse" element={<BrowseBooksPage />} />
           <Route path="my-books" element={<MyBooksPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<MemberSettingsPage />} />
         </Route>

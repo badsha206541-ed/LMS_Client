@@ -29,10 +29,7 @@ export function MyBooksPage() {
 
       {/* Books Grid */}
       <div className="grid grid-cols-2 gap-6">
-        {myBooks.length <= 0 ? (
-          <h1>No Books are there</h1>
-        ) : (
-          myBooks.length > 0 &&
+        {myBooks.length > 0 &&
           myBooks.map((book) => (
             <div
               key={book.id}
@@ -79,7 +76,7 @@ export function MyBooksPage() {
                   <div className="flex gap-2">
                     <Button
                       className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-90 disabled:cursor-not-allowed disabled:pointer-events-auto
-                      disabled:bg-white disabled:border disabled:border-black disabled:text-black text-white rounded-md px-4 py-2"
+                      disabled:bg-gray-200 disabled:text-gray-500 text-white rounded-md px-4 py-2"
                       disabled={book.dueStatus === "RENEWED"}
                     >
                       {book.dueStatus === "RENEWED" ? "Renewed" : "Renew"}
@@ -100,8 +97,7 @@ export function MyBooksPage() {
                 </div>
               </div>
             </div>
-          ))
-        )}
+          ))}
       </div>
 
       {/* Empty State */}
@@ -114,7 +110,10 @@ export function MyBooksPage() {
           <p className="text-gray-500 dark:text-gray-400 mb-4">
             Start exploring our collection
           </p>
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button
+            className="bg-blue-600 hover:bg-blue-700"
+            navigate="/member/browse"
+          >
             Browse Books
           </Button>
         </div>

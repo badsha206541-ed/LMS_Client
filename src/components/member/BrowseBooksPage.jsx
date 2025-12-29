@@ -7,7 +7,7 @@ import { BookDetailsDialog } from "../../pages/BookDetailsDialog";
 import { BookFilterDialog } from "../../pages/BookFilterDialog";
 import { showLoader, hideLoader } from "../../redux/features/alert/loaderSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
-
+import { motion } from "framer-motion";
 import {
   useGetAllBooksQuery,
   useSearchBooksQuery,
@@ -22,7 +22,8 @@ export function BrowseBooksPage() {
   const [selectedBook, setSelectedBook] = useState(null);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const [borrowBook, { isLoading: isBorrowing }] = useBorrowBookMutation();
+  const [borrowBook] = useBorrowBookMutation();
+  const [borrowingBookId, setBorrowingBookId] = useState(null);
 
   const [filters, setFilters] = useState({
     genres: [],
@@ -95,9 +96,10 @@ export function BrowseBooksPage() {
   };
 
   const handleBorrow = async (book) => {
+    if (!user?.userId) return;
+
     try {
-      if (!user?.userId) return;
-      dispatch(showLoader());
+      setBorrowingBookId(book.id);
 
       await borrowBook({
         userId: user.userId,
@@ -106,7 +108,7 @@ export function BrowseBooksPage() {
     } catch (error) {
       console.error("Borrow failed:", error);
     } finally {
-      dispatch(hideLoader());
+      setBorrowingBookId(null);
     }
   };
 
@@ -116,10 +118,16 @@ export function BrowseBooksPage() {
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-gray-900 dark:text-white mb-1">Browse Books</h1>
-        <p className="text-gray-500 dark:text-gray-400">
-          Explore our collection
-        </p>
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <h1 className="text-gray-900 dark:text-white mb-1">Browse Books</h1>
+          <p className="text-gray-500 dark:text-gray-400">
+            Explore our collection
+          </p>
+        </motion.div>
       </div>
 
       {/* Search + Filter */}
@@ -148,6 +156,7 @@ export function BrowseBooksPage() {
           )}
         </Button>
       </div>
+
       {/* {isLoading && (
         <p className="text-gray-500">Loading books...</p>
       )} */}
@@ -158,13 +167,26 @@ export function BrowseBooksPage() {
           No books found.
         </p>
       ) : (
-        <div className="grid grid-cols-4 gap-6">
+        <motion.div
+          className="grid grid-cols-4 gap-6"
+          initial="hidden"
+          animate="visible"
+          variants={{
+            visible: { transition: { staggerChildren: 0.1 } },
+          }}
+        >
           {filteredBooks.map((book) => (
-            <div
+            <motion.div
               key={book.id}
               className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700
-                         hover:shadow-lg hover:scale-105 transition cursor-pointer flex flex-col"
-              onClick={() => handleViewDetails(book)}
+                 hover:shadow-lg hover:scale-105 transition cursor-pointer flex flex-col"
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                visible: { opacity: 1, y: 0 },
+              }}
+              whileHover={{ scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 100, damping: 10 }}
+              onClick={() => (borrowingBookId ? null : handleViewDetails(book))}
             >
               <div className="aspect-[2/3] bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg mb-4 flex items-center justify-center">
                 <BookOpen className="w-12 h-12 text-white" />
@@ -193,7 +215,9 @@ export function BrowseBooksPage() {
               </div>
 
               <Button
-                disabled={book.availableCopies === 0 || isBorrowing}
+                disabled={
+                  book.availableCopies === 0 || borrowingBookId === book.id
+                }
                 onClick={(e) => {
                   e.stopPropagation();
                   handleBorrow(book);
@@ -208,15 +232,15 @@ export function BrowseBooksPage() {
     disabled:opacity-70
   "
               >
-                {isBorrowing
+                {borrowingBookId === book.id
                   ? "Requesting..."
                   : book.availableCopies > 0
                   ? "Request"
                   : "Waitlist"}
               </Button>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
 
       {/* Dialogs */}

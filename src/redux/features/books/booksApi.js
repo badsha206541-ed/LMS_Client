@@ -14,7 +14,7 @@ export const booksApi = createApi({
       return newHeaders;
     },
   }),
-   tagTypes: ["Books", "Borrowed"],
+  tagTypes: ["Books", "Borrowed"],
   endpoints: (builder) => ({
     getAllBooks: builder.query({
       query: () => ({
@@ -93,12 +93,28 @@ export const booksApi = createApi({
       query: ({ userId, bookId }) => ({
         url: "/transactions/borrow",
         method: "POST",
-        data: {
-          userId,
-          bookId,
-        },
+        data: { userId, bookId },
       }),
-      invalidatesTags: ["Books", "Borrowed"],
+
+      async onQueryStarted({ bookId }, { dispatch, queryFulfilled }) {
+        // Optimistically update getAllBooks cache
+        const patchResult = dispatch(
+          booksApi.util.updateQueryData("getAllBooks", undefined, (draft) => {
+            const book = draft?.find((b) => b.id === bookId);
+            if (book && book.availableCopies > 0) {
+              book.availableCopies -= 1;
+            }
+          })
+        );
+
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo(); // rollback on failure
+        }
+      },
+
+      invalidatesTags: ["Borrowed"],
     }),
   }),
 });
@@ -114,5 +130,5 @@ export const {
   useRenewBooksMutation,
   useSearchBooksQuery,
   useFilterBooksByGenreQuery,
-  useBorrowBookMutation
+  useBorrowBookMutation,
 } = booksApi;
