@@ -34,10 +34,28 @@ export const dashboardApi = createApi({
         method: "GET",
       }),
     }),
-    
+    getLibrarianStats: builder.query({
+      query: (id) => ({
+        url: `/librarian/dashboard/overview`,
+        method: "GET",
+      }),
+    }),
+
+    getTodayActivity: builder.query({
+      query: () => ({
+        url: `/librarian/dashboard/today-activity`,
+        method: "GET",
+      }),
+    }),
     getCurrentlyBorrowed: builder.query({
       query: (id) => ({
         url: `/member/${id}/mybooks`,
+        method: "GET",
+      }),
+    }),
+    getPendingReturns: builder.query({
+      query: (id) => ({
+        url: `/librarian/dashboard/pending-returns`,
         method: "GET",
       }),
     }),
@@ -49,5 +67,5 @@ export const dashboardApi = createApi({
     }),
   }),
 });
-export const { useGetDashboardStatsQuery, useGetDueSoonListQuery, useGetMemberStatsQuery, useGetCurrentlyBorrowedQuery, useGetRecommendedBooksQuery } =
+export const { useGetDashboardStatsQuery, useGetDueSoonListQuery, useGetMemberStatsQuery, useGetCurrentlyBorrowedQuery, useGetRecommendedBooksQuery, useGetLibrarianStatsQuery, useGetTodayActivityQuery , useGetPendingReturnsQuery} =
   dashboardApi;

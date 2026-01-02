@@ -30,6 +30,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { UsersPage } from "./pages/UsersPage";
 import { NotificationsPage } from "./pages/Notificationspage.jsx";
 import { ReportsPage } from "./components/admin/ReportsPage";
+import { ManageBooks } from "./pages/ManageBooks.jsx";
 import { GlobalAlert } from "./components/common/GlobalAlert";
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -71,7 +72,7 @@ export const router = createBrowserRouter(
       <Route element={<ProtectedRoute requiredRoles={["librarian"]} />}>
         <Route path="librarian" element={<LibrarianDashboard />}>
           <Route index element={<LibrarianHome />} />
-          <Route path="books" element={<BooksPage />} />
+          <Route path="books" element={<ManageBooks />} />
           <Route path="borrowed" element={<BorrowedBooksPage />} />
           <Route path="members" element={<MembersPage />} />
           <Route path="issue-return" element={<IssueReturnPage />} />

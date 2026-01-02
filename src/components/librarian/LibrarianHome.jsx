@@ -10,6 +10,10 @@ import { Input } from "../ui/Input";
 import { Avatar, AvatarFallback } from "../ui/Avatar";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
+import { useAppSelector } from "../../redux/hooks";
+import { useGetLibrarianStatsQuery, useGetTodayActivityQuery, useGetPendingReturnsQuery } from "../../redux/features/dashboard/dashboardApi";
+import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
+import { useNavigate } from "react-router-dom";
 
 const todayActivity = [
   {
@@ -64,13 +68,29 @@ const pendingReturns = [
 ];
 
 export function LibrarianHome() {
+   const user = useAppSelector((state) => state.auth.user);
+    const { data } = useGetLibrarianStatsQuery(user?.userId);
+
+    const { data: todayActivityData = [] } = useGetTodayActivityQuery();
+
+    const { data: pendingReturnsData = [] } = useGetPendingReturnsQuery();
+console.log("Pending Returns Data:", pendingReturnsData);
+    const navigate = useNavigate();
+
+    const { unreadCount, hasUnread } = useUnreadNotifications();
+    
+    const name = user?.name || "User";
+  const avatarName = name
+    .split(" ")
+    .map((n) => n[0])
+    .join("");
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">
-            Good Morning, Sarah!
+            Good Morning, {user?.name}!
           </h1>
           <p className="text-gray-500 dark:text-gray-400">
             Here's what's happening today
@@ -84,12 +104,18 @@ export function LibrarianHome() {
               className="pl-10 w-64 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
             />
           </div>
-          <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+          <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" onClick={()=> 
+navigate("/librarian/notifications")}>
             <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+            {hasUnread && (
+                <Badge className="relative -top-8 -right-3 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] bg-red-600 text-white rounded-full">
+                  {unreadCount}
+                </Badge>
+              )}
           </button>
-          <Avatar>
+          <Avatar onClick={()=> navigate("/librarian/settings")} className="cursor-pointer">
             <AvatarFallback className="bg-green-600 text-white">
-              SD
+              {avatarName}
             </AvatarFallback>
           </Avatar>
         </div>
@@ -106,7 +132,7 @@ export function LibrarianHome() {
               Today Issued
             </span>
           </div>
-          <p className="text-gray-900 dark:text-white">12</p>
+          <p className="text-gray-900 dark:text-white">{data?.todayIssued || ""}</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
@@ -118,7 +144,7 @@ export function LibrarianHome() {
               Today Returned
             </span>
           </div>
-          <p className="text-gray-900 dark:text-white">8</p>
+          <p className="text-gray-900 dark:text-white">{data?.todayReturned || ""}</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
@@ -128,7 +154,7 @@ export function LibrarianHome() {
             </div>
             <span className="text-gray-500 dark:text-gray-400">Due Today</span>
           </div>
-          <p className="text-gray-900 dark:text-white">15</p>
+          <p className="text-gray-900 dark:text-white">{data?.dueToday}</p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
@@ -140,7 +166,7 @@ export function LibrarianHome() {
               Active Members
             </span>
           </div>
-          <p className="text-gray-900 dark:text-white">209</p>
+          <p className="text-gray-900 dark:text-white">{data?.activeMembers || ""}</p>
         </div>
       </div>
 
@@ -198,12 +224,12 @@ export function LibrarianHome() {
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-gray-900 dark:text-white">Pending Returns</h3>
-            <button className="text-blue-600 dark:text-blue-400 hover:underline">
+            <button className="text-blue-600 dark:text-blue-400 hover:underline" onClick={()=> navigate("/librarian/borrowed")}>
               See all
             </button>
           </div>
           <div className="space-y-4">
-            {pendingReturns.map((item) => (
+            {pendingReturnsData.map((item) => (
               <div
                 key={item.id}
                 className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
@@ -212,7 +238,7 @@ export function LibrarianHome() {
                   <div className="flex items-center gap-3">
                     <Avatar>
                       <AvatarFallback className="bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400">
-                        {item.user
+                        {item.memberName
                           .split(" ")
                           .map((n) => n[0])
                           .join("")}
@@ -220,22 +246,22 @@ export function LibrarianHome() {
                     </Avatar>
                     <div>
                       <p className="text-gray-900 dark:text-white">
-                        {item.user}
+                        {item.memberName}
                       </p>
                       <p className="text-gray-500 dark:text-gray-400">
-                        {item.book}
+                        {item.bookTitle}
                       </p>
                     </div>
                   </div>
                   <Badge
                     variant="secondary"
                     className={
-                      item.dueDate === "Today"
+                      item.dueLabel === "Today"
                         ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
                         : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400"
                     }
                   >
-                    {item.dueDate}
+                    {item.dueLabel}
                   </Badge>
                 </div>
                 <Button

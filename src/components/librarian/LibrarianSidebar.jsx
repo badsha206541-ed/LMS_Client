@@ -9,6 +9,7 @@ import {
   RefreshCw,
   Briefcase,
   X,
+  Bell
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -38,12 +39,13 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   };
 
   const menuItems = [
-    { id: "/librarian", label: "Home", icon: Home, end: true },
-    { id: "/librarian/issue-return", label: "Issue & Return", icon: RefreshCw },
-    { id: "/librarian/books", label: "Manage Books", icon: Library },
-    { id: "/librarian/borrowed", label: "Borrowed Books", icon: BookMarked },
-    { id: "/librarian/members", label: "Members", icon: Users },
-    { id: "/librarian/settings", label: "Settings", icon: Settings },
+    { to: "/librarian", label: "Home", icon: Home, end: true },
+    { to: "/librarian/issue-return", label: "Issue & Return", icon: RefreshCw },
+    { to: "/librarian/books", label: "Manage Books", icon: Library },
+    { to: "/librarian/borrowed", label: "Borrowed Books", icon: BookMarked },
+    { to: "/librarian/members", label: "Members", icon: Users },
+    { to: "/librarian/notifications", label: "Notifications", icon: Bell, badge: unreadCount > 0 ? unreadCount : null, },
+    { to: "/librarian/settings", label: "Settings", icon: Settings },
   ];
 
   return (
