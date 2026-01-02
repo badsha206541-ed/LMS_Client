@@ -20,13 +20,15 @@ import { BrowseBooksPage } from "./components/member/BrowseBooksPage";
 import { MyBooksPage } from "./components/member/MyBooksPage";
 import { HistoryPage } from "./components/member/HistoryPage";
 import { MemberSettingsPage } from "./components/member/MemberSettingsPage";
-
-import { Dashboard } from "./pages/Dashboard";
+import { LibrarianHome } from "./components/librarian/LibrarianHome";
 import { BooksPage } from "./pages/BooksPage";
 import { BorrowedBooksPage } from "./pages/BorrowedBooksPage";
-import { UsersPage } from "./pages/UsersPage";
-import { NotificationsPage } from "./pages/NotificationsPage";
+import { MembersPage } from "./components/librarian/MembersPage";
+import { IssueReturnPage } from "./components/librarian/IssueReturnPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { Dashboard } from "./pages/Dashboard";
+import { UsersPage } from "./pages/UsersPage";
+import { NotificationsPage } from "./pages/Notificationspage.jsx";
 import { ReportsPage } from "./components/admin/ReportsPage";
 import { GlobalAlert } from "./components/common/GlobalAlert";
 export const router = createBrowserRouter(
@@ -67,7 +69,15 @@ export const router = createBrowserRouter(
 
       {/* Librarian Routes */}
       <Route element={<ProtectedRoute requiredRoles={["librarian"]} />}>
-        <Route path="librarian" element={<LibrarianDashboard />}></Route>
+        <Route path="librarian" element={<LibrarianDashboard />}>
+          <Route index element={<LibrarianHome />} />
+          <Route path="books" element={<BooksPage />} />
+          <Route path="borrowed" element={<BorrowedBooksPage />} />
+          <Route path="members" element={<MembersPage />} />
+          <Route path="issue-return" element={<IssueReturnPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
       </Route>
 
       {/* Catch-all */}

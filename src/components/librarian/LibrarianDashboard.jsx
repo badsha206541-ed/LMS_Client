@@ -1,25 +1,31 @@
 import { useState } from "react";
 import { Sidebar } from "./LibrarianSidebar";
-import { LibrarianHome } from "./LibrarianHome";
-import { BooksPage } from "../../pages/BooksPage";
-import { BorrowedBooksPage } from "../../pages/BorrowedBooksPage";
-import { MembersPage } from "./MembersPage";
-import { IssueReturnPage } from "./IssueReturnPage";
-import { SettingsPage } from "../../pages/SettingsPage";
+import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
+import { useAppDispatch } from "../../redux/hooks";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 
-export function LibrarianDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
-  const [currentPage, setCurrentPage] = useState("home");
+export function LibrarianDashboard({ onLogout }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useAppDispatch();
 
-  const handleNavigate = (page) => {
-    setCurrentPage(page);
+  const handleNavigate = (path) => {
+    navigate(path);
     setIsMobileMenuOpen(false);
   };
 
+  const themeActions = {
+    toggleTheme: () => dispatch(toggleTheme()),
+    setTheme: (v) => dispatch(setTheme(v)),
+  };
+
+
+
   return (
-    <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar
-        currentPage={currentPage}
+        currentPath={location.pathname}
         onNavigate={handleNavigate}
         onLogout={onLogout}
         isMobileMenuOpen={isMobileMenuOpen}
@@ -27,33 +33,26 @@ export function LibrarianDashboard({ onLogout, isDarkMode, toggleDarkMode }) {
       />
 
       <main className="flex-1 overflow-auto">
-        {currentPage === "home" && (
-          <LibrarianHome onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
+        <button
+          onClick={() => setIsMobileMenuOpen(true)}
+          className="lg:hidden p-2 m-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+        >
+          <svg
+            className="w-6 h-6 text-gray-700 dark:text-gray-300"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 6h16M4 12h16M4 18h16"
+            />
+          </svg>
+        </button>
 
-        {currentPage === "books" && (
-          <BooksPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "borrowed" && (
-          <BorrowedBooksPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "members" && (
-          <MembersPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "issue-return" && (
-          <IssueReturnPage onMenuClick={() => setIsMobileMenuOpen(true)} />
-        )}
-
-        {currentPage === "settings" && (
-          <SettingsPage
-            isDarkMode={isDarkMode}
-            toggleDarkMode={toggleDarkMode}
-            onMenuClick={() => setIsMobileMenuOpen(true)}
-          />
-        )}
+        <Outlet context={themeActions} />
       </main>
     </div>
   );

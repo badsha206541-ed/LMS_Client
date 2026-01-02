@@ -23,6 +23,16 @@ export const booksApi = createApi({
       }),
       providesTags: ["Books"],
     }),
+
+    getAllBooksMember: builder.query({
+      query: (id) => ({
+        url: `/books/browse/${id}`,
+        method: "GET",
+      }),
+       providesTags: (result, error, id) => [
+    { type: "MemberBooks", id },
+  ],
+    }),
     addBook: builder.mutation({
       query: (data) => ({
         url: "/books",
@@ -31,7 +41,17 @@ export const booksApi = createApi({
       }),
       invalidatesTags: ["Books"],
     }),
-    returnBook: builder.mutation({}),
+    returnBook: builder.mutation({
+      query: (data) => ({
+        url: "/transactions/return",
+        method: "POST",
+        data,
+      }),
+      invalidatesTags: (result, error, { userId }) => [
+        { type: "MyBooks", id: userId },
+        { type: "MemberStats", id: userId },
+      ],
+    }),
 
     searchBooks: builder.query({
       query: (keyword) => ({
@@ -75,6 +95,7 @@ export const booksApi = createApi({
         url: `/member/${id}/mybooks`,
         method: "GET",
       }),
+      providesTags: (result, error, id) => [{ type: "MyBooks", id }],
     }),
     renewBooks: builder.mutation({
       query: (data) => ({
@@ -82,6 +103,10 @@ export const booksApi = createApi({
         method: "POST",
         data,
       }),
+      invalidatesTags: (result, error, { userId }) => [
+        { type: "MyBooks", id: userId },
+         { type: "MemberStats", id: userId },
+      ],
     }),
     borrowedHistory: builder.query({
       query: (id) => ({
@@ -97,29 +122,33 @@ export const booksApi = createApi({
       }),
 
       async onQueryStarted({ bookId }, { dispatch, queryFulfilled }) {
-        // Optimistically update getAllBooks cache
-        const patchResult = dispatch(
-          booksApi.util.updateQueryData("getAllBooks", undefined, (draft) => {
-            const book = draft?.find((b) => b.id === bookId);
-            if (book && book.availableCopies > 0) {
-              book.availableCopies -= 1;
-            }
-          })
-        );
-
-        try {
-          await queryFulfilled;
-        } catch {
-          patchResult.undo(); // rollback on failure
+    const patchResult = dispatch(
+      booksApi.util.updateQueryData("getAllBooks", undefined, (draft) => {
+        const book = draft?.find((b) => b.id === bookId);
+        if (book && book.availableCopies > 0) {
+          book.availableCopies -= 1;
         }
-      },
+      })
+    );
 
-      invalidatesTags: ["Borrowed"],
+    try {
+      await queryFulfilled;
+    } catch {
+      patchResult.undo();
+    }
+  },
+
+  invalidatesTags: (result, error, { userId }) => [
+    { type: "MemberBooks", id: userId },     // 🔁 re-fetch member books
+    { type: "Books" },                   // 🔁 re-fetch all books (optional)
+    { type: "MemberStats", id: userId }, // 🔁 re-fetch stats (optional)
+  ],
     }),
   }),
 });
 
 export const {
+  useGetAllBooksMemberQuery,
   useGetAllBooksQuery,
   useAddBookMutation,
   useUpdateBookMutation,
@@ -131,4 +160,5 @@ export const {
   useSearchBooksQuery,
   useFilterBooksByGenreQuery,
   useBorrowBookMutation,
+  useReturnBookMutation,
 } = booksApi;

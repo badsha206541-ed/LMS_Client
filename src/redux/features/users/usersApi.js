@@ -24,13 +24,30 @@ export const usersApi = createApi({
       }),
     }),
 
-      // correct
+    // correct
     addUser: builder.mutation({
       query: (body) => ({
         url: "/users",
         method: "POST",
         body,
       }),
+    }),
+    // Notifications Page
+    getNotifications: builder.query({
+      query: (userId) => ({
+        url: `/notifications/${userId}`,
+        method: "GET",
+      }),
+      providesTags: ["Notifications"],
+    }),
+
+    // Mark all as read
+    markAllAsRead: builder.mutation({
+      query: (userId) => ({
+        url: `/notifications/read-all/${userId}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Notifications"],
     }),
 
     // extra
@@ -41,6 +58,22 @@ export const usersApi = createApi({
       query: () => "/users/librarians",
     }),
 
+    updateName: builder.mutation({
+      query: ({ userId, name }) => ({
+        url: `/member/sidebar/${userId}/name`,
+        method: "PUT",
+        data: { name },
+      }),
+    }),
+    changePassword: builder.mutation({
+      query: ({ userId, oldPassword, newPassword }) => ({
+        url: `/member/sidebar/${userId}/change-password`,
+        method: "PUT",
+        data: { oldPassword, newPassword },
+      }),
+    }),
+
+
     // extra
   }),
 });
@@ -50,4 +83,8 @@ export const {
   useGetMembersQuery,
   useGetLibrariansQuery,
   useAddUserMutation,
+  useGetNotificationsQuery,
+  useMarkAllAsReadMutation,
+  useUpdateNameMutation,  
+  useChangePasswordMutation,
 } = usersApi;

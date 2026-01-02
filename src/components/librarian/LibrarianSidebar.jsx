@@ -10,21 +10,40 @@ import {
   Briefcase,
   X,
 } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { Badge } from "../ui/Badge";
+import { useAppDispatch } from "../../redux/hooks";
+import { logout } from "../../redux/features/auth/authSlice";
+import { persistor } from "../../redux/store";
+import { useState } from "react";
+import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
+export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const { unreadCount, hasUnread } =
+    useUnreadNotifications();
 
-export function Sidebar({
-  currentPage,
-  onNavigate,
-  onLogout,
-  isMobileMenuOpen,
-  setIsMobileMenuOpen,
-}) {
+  const confirmLogout = async () => {
+    dispatch(logout());
+    try {
+      await persistor.purge();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Error purging persisted state:", error);
+    } finally {
+      setShowLogoutModal(false);
+    }
+  };
+
   const menuItems = [
-    { id: "home", label: "Home", icon: Home },
-    { id: "issue-return", label: "Issue & Return", icon: RefreshCw },
-    { id: "books", label: "Manage Books", icon: Library },
-    { id: "borrowed", label: "Borrowed Books", icon: BookMarked },
-    { id: "members", label: "Members", icon: Users },
-    { id: "settings", label: "Settings", icon: Settings },
+    { id: "/librarian", label: "Home", icon: Home, end: true },
+    { id: "/librarian/issue-return", label: "Issue & Return", icon: RefreshCw },
+    { id: "/librarian/books", label: "Manage Books", icon: Library },
+    { id: "/librarian/borrowed", label: "Borrowed Books", icon: BookMarked },
+    { id: "/librarian/members", label: "Members", icon: Users },
+    { id: "/librarian/settings", label: "Settings", icon: Settings },
   ];
 
   return (
@@ -37,7 +56,6 @@ export function Sidebar({
         />
       )}
 
-      {/* Sidebar */}
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-50
@@ -51,7 +69,7 @@ export function Sidebar({
           }
         `}
       >
-        {/* Mobile Close Button */}
+        {/* Mobile Close */}
         <button
           onClick={() => setIsMobileMenuOpen(false)}
           className="lg:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -65,12 +83,13 @@ export function Sidebar({
             <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
               <BookOpen className="w-6 h-6 text-white" />
             </div>
+
             <div>
               <h2 className="text-gray-900 dark:text-white">Library</h2>
               <div className="flex items-center gap-1.5 mt-1">
-                <Briefcase className="w-3 h-3 text-green-600" />
-                <span className="text-green-600 dark:text-green-400">
-                  Librarian
+                <Briefcase className="w-3 h-3 text-purple-600" />
+                <span className="text-purple-600 dark:text-purple-400">
+                  Member
                 </span>
               </div>
             </div>
@@ -80,24 +99,38 @@ export function Sidebar({
         {/* Navigation */}
         <nav className="flex-1 p-4 overflow-y-auto">
           <ul className="space-y-1">
-            {menuItems.map((item) => {
+            {menuItems.map((item, index) => {
               const Icon = item.icon;
-              const isActive = currentPage === item.id;
 
               return (
-                <li key={item.id}>
-                  <button
-                    onClick={() => onNavigate(item.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                      isActive
-                        ? "bg-blue-600 text-white"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    }`}
+                <motion.li
+                  key={item.to}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.2, duration: 0.5 }}
+                >
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
+                        isActive
+                          ? "bg-blue-600 text-white"
+                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      }`
+                    }
                   >
                     <Icon className="w-5 h-5 flex-shrink-0" />
-                    <span>{item.label}</span>
-                  </button>
-                </li>
+                    <span className="flex-1 text-left">{item.label}</span>
+
+                    {item.badge && (
+                      <Badge className="bg-red-600 text-white px-1.5 py-0 min-w-5 h-5 flex items-center justify-center">
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </NavLink>
+                </motion.li>
               );
             })}
           </ul>
@@ -106,7 +139,7 @@ export function Sidebar({
         {/* Logout */}
         <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <button
-            onClick={onLogout}
+            onClick={() => setShowLogoutModal(true)}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
           >
             <LogOut className="w-5 h-5" />
@@ -114,6 +147,36 @@ export function Sidebar({
           </button>
         </div>
       </aside>
+
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-[90%] max-w-sm shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Confirm Logout
+            </h3>
+
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+              Are you sure you want to logout?
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowLogoutModal(false)}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={confirmLogout}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

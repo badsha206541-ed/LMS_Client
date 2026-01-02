@@ -27,6 +27,9 @@ const authSlice = createSlice({
       state.twoFAVerified = true;
       state.identifier = null;
     },
+    updateUser: (state, action) => {
+      state.user = { ...state.user, ...action.payload };
+    },
     logout: (state) => {
       state.status = false;
       state.user = null;
@@ -37,6 +40,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { setLoginPending2FA, setAuthenticated, logout } =
+export const { setLoginPending2FA, setAuthenticated, logout, updateUser } =
   authSlice.actions;
 export default authSlice.reducer;

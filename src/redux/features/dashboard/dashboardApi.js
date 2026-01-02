@@ -18,6 +18,9 @@ export const dashboardApi = createApi({
         url: "/admin/dashboard/overview",
         method: "GET",
       }),
+      providesTags: (result, error, id) => [
+    { type: "MemberStats", id },
+  ],
     }),
     getDueSoonList: builder.query({
       query: () => ({

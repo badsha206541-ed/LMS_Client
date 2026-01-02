@@ -20,12 +20,13 @@ import {
 import { useRenewBooksMutation } from "../../redux/features/books/booksApi";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-;;
+import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
 export function MemberHome() {
   const user = useAppSelector((state) => state.auth.user);
   const { data } = useGetMemberStatsQuery(user?.userId);
   const [renewingBookId, setRenewingBookId] = useState(null);
   const [visibleCount, setVisibleCount] = useState(2);
+  const { unreadCount, hasUnread } = useUnreadNotifications();
 
   const { data: currentlyBorrowedBooks = [] } = useGetCurrentlyBorrowedQuery(
     user?.userId
@@ -36,6 +37,15 @@ export function MemberHome() {
   const { data : books=[]} = useGetRecommendedBooksQuery(
     user?.userId
   );
+
+ const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort((a, b) => {
+  // Primary: Sort by dueStatus (RETURN_REQUESTED at top)
+  if (a.dueStatus !== "RETURN_REQUESTED" && b.dueStatus === "RETURN_REQUESTED") return -1;
+  if (a.dueStatus === "RETURN_REQUESTED" && b.dueStatus !== "RETURN_REQUESTED") return 1;
+  
+  // Secondary: Sort by date (Due soonest at top)
+  return new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime();
+});
 
   const recommendedBooks = [...books]
   .slice(0, visibleCount)
@@ -62,9 +72,11 @@ export function MemberHome() {
     }
   };
 
+
   return (
-    <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
-      <div className="flex items-center justify-between mb-8">
+    <div className="p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">
             Welcome back, {name}!
@@ -75,20 +87,20 @@ export function MemberHome() {
         </div>
 
         <div className="flex items-center gap-4">
-          {/* <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              placeholder="Search books..."
-              className="pl-10 w-64 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-            />
-          </div> */}
-
-          <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+          <button className="p-2 sm:p-3 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800" onClick={()=> 
+navigate("/member/notifications")
+            }>
             <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+
+            {hasUnread && (
+    <Badge className="relative -top-8 -right-3 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] bg-red-600 text-white rounded-full">
+      {unreadCount}
+    </Badge>
+  )}
           </button>
 
-          <Avatar>
-            <AvatarFallback className="bg-purple-600 text-white">
+          <Avatar onClick={() => navigate("/member/settings")} className="cursor-pointer">
+            <AvatarFallback className="bg-purple-600 text-white hover:text-purple-600 hover:bg-white transition-colors">
               {avatarName}
             </AvatarFallback>
           </Avatar>
@@ -96,7 +108,7 @@ export function MemberHome() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg grid place-content-center">
@@ -146,7 +158,8 @@ export function MemberHome() {
         </div>
       </div>
 
-      <div className={`grid grid-cols-2 gap-6`}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
         {/* Borrowed */}
         <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
           <div className="flex items-center justify-between mb-4">
@@ -160,12 +173,13 @@ export function MemberHome() {
           </div>
 
           <div className="space-y-4">
-            {currentlyBorrowedBooks?.map((book) => (
+            {currentlyBorrowedBooksSorted?.map((book) => (
               <div
                 key={book.bookId}
                 className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
               >
-                <div className="flex items-start justify-between mb-3">
+               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+
                   <div>
                     <p className="text-gray-900 dark:text-white mb-1">
                       {book.title}
@@ -187,7 +201,8 @@ export function MemberHome() {
                   </Badge>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+
                   <span className="text-gray-500 dark:text-gray-400">
                     Due: {book.dueDate}
                   </span>
@@ -197,19 +212,23 @@ export function MemberHome() {
                     onClick={() => handleRenew(book.bookId)}
                     disabled={
                       book.dueStatus === "RENEWED" ||
+                      book.dueStatus === "RETURN_REQUESTED" ||
                       renewingBookId === book.bookId
                     }
                     className={
                       book.dueStatus === "RENEWED" ||
                       renewingBookId === book.bookId
-                        ? "cursor-not-allowed opacity-60"
+                        ? "cursor-not-allowed opacity-60 pointer-events-auto"
+                        : book.dueStatus === "RETURN_REQUESTED"
+                        ? "cursor-pointer bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-400 dark:hover:bg-amber-400 dark:text-gray-900 border-amber-200"
                         : "cursor-pointer"
                     }
                   >
                     {renewingBookId === book.bookId
                       ? "Renewing..."
                       : book.dueStatus === "RENEWED"
-                      ? "Renewed"
+                      ? "Renewed" : book.dueStatus === "RETURN_REQUESTED"
+                      ? "Return Requested"
                       : "Renew"}
                   </Button>
                 </div>
@@ -234,7 +253,7 @@ export function MemberHome() {
 )}
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {recommendedBooks.map((book) => (
               <div
                 key={book.id}

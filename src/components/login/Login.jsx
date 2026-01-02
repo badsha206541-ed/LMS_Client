@@ -14,65 +14,60 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const [login, isLoading,  error] = useLoginMutation();
+  const [login, {isLoading,  error}] = useLoginMutation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { toggleTheme } = useOutletContext();
   const isDarkMode = useAppSelector((state) => state.theme?.isDarkMode);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setErrorMessage("");
-   
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setErrorMessage("");
+  dispatch(showLoader());
 
-    try {
-      const res = await login({ identifier: email, password }).unwrap();
-      console.log(error)
+  try {
+    const res = await login({
+      identifier: email,
+      password,
+    }).unwrap();
 
-      if (!res?.identifier) {
-        setErrorMessage("Invalid response from server");
-        return;
-      }
-
-      // Update auth state with 2FA info
-      dispatch(
-        setLoginPending2FA({
-          identifier: res?.identifier,
-        })
-      );
-
-      // If 2FA required, go to 2FA page
-      if (res.identifier) {
-         dispatch(showAlert({ message: "Otp Send Successfully to your email", type: "success" }));
-        navigate("/2fa", { replace: true });
-        return;
-      }
-
-      // If no 2FA, redirect to proper dashboard
-      switch (res?.role?.toLowerCase()) {
-        case "admin":
-          navigate("/admin", { replace: true });
-          break;
-        case "librarian":
-          navigate("/librarian", { replace: true });
-          break;
-        case "member":
-          navigate("/member", { replace: true });
-          break;
-        default:
-          navigate("/", { replace: true });
-      }
-    } catch (err) {
-       dispatch(showAlert({ message: err, type: "error" }));
-      if (err?.status === 401 || err?.data?.message === "Invalid credentials") {
-        setErrorMessage("Invalid email or password");
-      } else {
-        setErrorMessage("Something went wrong. Try again.");
-      }
-    } finally {
-      dispatch(hideLoader());
+    if (!res?.identifier) {
+      setErrorMessage("Invalid response from server");
+      return;
     }
-  };
+
+    dispatch(
+      setLoginPending2FA({
+        identifier: res.identifier,
+      })
+    );
+
+    dispatch(
+      showAlert({
+        message: "OTP sent successfully to your email",
+        type: "success",
+      })
+    );
+
+    navigate("/2fa", { replace: true });
+  } catch (err) {
+    const errorMsg =
+      err?.data?.message ||
+      err?.errors ||
+      "Something went wrong. Try again.";
+    setErrorMessage(errorMsg);
+
+    dispatch(
+      showAlert({
+        message: errorMsg,
+        type: "error",
+      })
+    );
+  } finally {
+    dispatch(hideLoader());
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4 transition-colors">
@@ -106,9 +101,6 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {errorMessage && (
-              <p className="text-red-600 text-sm text-center">{errorMessage}</p>
-            )}
 
             {/* Email */}
             <div>
@@ -116,7 +108,7 @@ export default function Login() {
                 htmlFor="identifier"
                 className="text-gray-700 dark:text-gray-300"
               >
-                Email
+                Email or employee ID
               </Label>
               <div className="relative">
                 <Mail
@@ -125,7 +117,7 @@ export default function Login() {
                 />
                 <Input
                   id="identifier"
-                  type="email"
+                  type="text"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="mt-1 pl-12 bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600"

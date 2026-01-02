@@ -20,6 +20,13 @@ export const authApi = createApi({
         data,
       }),
     }),
+    resendotp: builder.mutation({
+      query: (data) => ({
+        url: "/auth/resend-otp",
+        method: "POST",
+        data,
+      }),
+    }),
     register: builder.mutation({
       query: (data) => ({
         url: "/auth/register",
@@ -48,4 +55,5 @@ export const {
   useVerifyOtpMutation,
   useMeQuery,
   useLogoutMutation,
+  useResendOtpMutation,
 } = authApi;
