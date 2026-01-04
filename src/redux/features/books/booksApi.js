@@ -5,7 +5,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 export const booksApi = createApi({
   reducerPath: "booksApi",
   baseQuery: axiosBaseQuery({
-    baseUrl: "http://localhost:8090/api",
+    baseUrl: process.env.BACKEND_BASE_URL,
     prepareHeaders: (headers = {}, { getState }) => {
       const token = getState().auth?.token;
       const newHeaders = { ...headers };
@@ -29,9 +29,7 @@ export const booksApi = createApi({
         url: `/books/browse/${id}`,
         method: "GET",
       }),
-       providesTags: (result, error, id) => [
-    { type: "MemberBooks", id },
-  ],
+      providesTags: (result, error, id) => [{ type: "MemberBooks", id }],
     }),
     addBook: builder.mutation({
       query: (data) => ({
@@ -105,7 +103,7 @@ export const booksApi = createApi({
       }),
       invalidatesTags: (result, error, { userId }) => [
         { type: "MyBooks", id: userId },
-         { type: "MemberStats", id: userId },
+        { type: "MemberStats", id: userId },
       ],
     }),
     borrowedHistory: builder.query({
@@ -122,27 +120,27 @@ export const booksApi = createApi({
       }),
 
       async onQueryStarted({ bookId }, { dispatch, queryFulfilled }) {
-    const patchResult = dispatch(
-      booksApi.util.updateQueryData("getAllBooks", undefined, (draft) => {
-        const book = draft?.find((b) => b.id === bookId);
-        if (book && book.availableCopies > 0) {
-          book.availableCopies -= 1;
+        const patchResult = dispatch(
+          booksApi.util.updateQueryData("getAllBooks", undefined, (draft) => {
+            const book = draft?.find((b) => b.id === bookId);
+            if (book && book.availableCopies > 0) {
+              book.availableCopies -= 1;
+            }
+          })
+        );
+
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
         }
-      })
-    );
+      },
 
-    try {
-      await queryFulfilled;
-    } catch {
-      patchResult.undo();
-    }
-  },
-
-  invalidatesTags: (result, error, { userId }) => [
-    { type: "MemberBooks", id: userId },     // 🔁 re-fetch member books
-    { type: "Books" },                   // 🔁 re-fetch all books (optional)
-    { type: "MemberStats", id: userId }, // 🔁 re-fetch stats (optional)
-  ],
+      invalidatesTags: (result, error, { userId }) => [
+        { type: "MemberBooks", id: userId }, // 🔁 re-fetch member books
+        { type: "Books" }, // 🔁 re-fetch all books (optional)
+        { type: "MemberStats", id: userId }, // 🔁 re-fetch stats (optional)
+      ],
     }),
   }),
 });

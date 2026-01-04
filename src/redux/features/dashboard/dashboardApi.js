@@ -3,7 +3,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 export const dashboardApi = createApi({
   reducerPath: "dashboardApi",
   baseQuery: axiosBaseQuery({
-    baseUrl: "http://localhost:8090/api",
+    baseUrl: process.env.BACKEND_BASE_URL,
     prepareHeaders: (headers, { getState }) => {
       const token = getState().auth.token;
       if (token) {
@@ -18,9 +18,7 @@ export const dashboardApi = createApi({
         url: "/admin/dashboard/overview",
         method: "GET",
       }),
-      providesTags: (result, error, id) => [
-    { type: "MemberStats", id },
-  ],
+      providesTags: (result, error, id) => [{ type: "MemberStats", id }],
     }),
     getDueSoonList: builder.query({
       query: () => ({
@@ -67,5 +65,13 @@ export const dashboardApi = createApi({
     }),
   }),
 });
-export const { useGetDashboardStatsQuery, useGetDueSoonListQuery, useGetMemberStatsQuery, useGetCurrentlyBorrowedQuery, useGetRecommendedBooksQuery, useGetLibrarianStatsQuery, useGetTodayActivityQuery , useGetPendingReturnsQuery} =
-  dashboardApi;
+export const {
+  useGetDashboardStatsQuery,
+  useGetDueSoonListQuery,
+  useGetMemberStatsQuery,
+  useGetCurrentlyBorrowedQuery,
+  useGetRecommendedBooksQuery,
+  useGetLibrarianStatsQuery,
+  useGetTodayActivityQuery,
+  useGetPendingReturnsQuery,
+} = dashboardApi;

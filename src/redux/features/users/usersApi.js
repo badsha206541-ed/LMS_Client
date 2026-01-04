@@ -5,7 +5,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 export const usersApi = createApi({
   reducerPath: "usersApi",
   baseQuery: axiosBaseQuery({
-    baseUrl: "http://localhost:8090/api",
+    baseUrl: process.env.BACKEND_BASE_URL,
     prepareHeaders: (headers = {}, { getState }) => {
       const token = getState().auth?.token;
       const newHeaders = { ...headers };
@@ -73,7 +73,6 @@ export const usersApi = createApi({
       }),
     }),
 
-
     // extra
   }),
 });
@@ -85,6 +84,6 @@ export const {
   useAddUserMutation,
   useGetNotificationsQuery,
   useMarkAllAsReadMutation,
-  useUpdateNameMutation,  
+  useUpdateNameMutation,
   useChangePasswordMutation,
 } = usersApi;
