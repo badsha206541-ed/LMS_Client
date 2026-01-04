@@ -52,7 +52,6 @@ export function BooksPage() {
   };
 
   const handleDeleteBook = (id) => {
-    // 👉 replace with API delete mutation later
     toast.success("Book deleted successfully");
   };
 

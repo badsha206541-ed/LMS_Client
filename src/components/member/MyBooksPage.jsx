@@ -8,6 +8,7 @@ import {
   useMyBooksQuery,
   useReturnBookMutation,
 } from "../../redux/features/books/booksApi";
+import { MyBooksSkeletonCard } from "./MyBooksPage/skeleton/MyBooksPageSkeleton";
 
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("en-IN", {
@@ -18,7 +19,9 @@ const formatDate = (date) =>
 
 export function MyBooksPage() {
   const user = useAppSelector((state) => state.auth?.user);
-  const { data: myBooks = [] } = useMyBooksQuery(user?.userId);
+  const { data: myBooks = [], isLoading: isMyBooksLoading } = useMyBooksQuery(
+    user?.userId
+  );
   const [returnBook, { isLoading: isReturning }] = useReturnBookMutation();
 
   const handleReturn = async (book) => {
@@ -48,82 +51,87 @@ export function MyBooksPage() {
 
       {/* Books Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-        {myBooks.map((book) => (
-          <div
-            key={book.transactionId}
-            className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 border border-gray-200 dark:border-gray-700"
-          >
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-              {/* Cover */}
-              <div className="w-full sm:w-32 h-40 sm:h-48 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shrink-0">
-                <BookOpen className="w-12 h-12 text-white" />
-              </div>
-
-              {/* Content */}
-              <div className="flex-1 flex flex-col">
-                <h3 className="text-gray-900 dark:text-white mb-1 line-clamp-2 min-h-[3rem]">
-                  {book.title}
-                </h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-4">
-                  {book.author}
-                </p>
-
-                {/* Dates */}
-                <div className="space-y-2 mb-4 text-gray-600 dark:text-gray-400">
-                  <div className="flex justify-between">
-                    <span>Borrowed:</span>
-                    <span>{formatDate(book.borrowedAt)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Due date:</span>
-                    <span>{formatDate(book.dueDate)}</span>
-                  </div>
+        {isMyBooksLoading &&
+          Array.from({ length: 4 }).map((_, i) => (
+            <MyBooksSkeletonCard key={i} />
+          ))}
+        {!isMyBooksLoading &&
+          myBooks.map((book) => (
+            <div
+              key={book.transactionId}
+              className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-6 border border-gray-200 dark:border-gray-700"
+            >
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+                {/* Cover */}
+                <div className="w-full sm:w-32 h-40 sm:h-48 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shrink-0">
+                  <BookOpen className="w-12 h-12 text-white" />
                 </div>
 
-                {/* Days left */}
-                <div className="flex items-center gap-2 mb-4">
-                  <Clock className="w-4 h-4 text-gray-400" />
-                  <Badge
-                    className={
-                      book.daysLeft <= 5
-                        ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
-                        : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                    }
-                  >
-                    {book.daysLeft} days left
-                  </Badge>
-                </div>
+                {/* Content */}
+                <div className="flex-1 flex flex-col">
+                  <h3 className="text-gray-900 dark:text-white mb-1 line-clamp-2 min-h-[3rem]">
+                    {book.title}
+                  </h3>
+                  <p className="text-gray-500 dark:text-gray-400 mb-4">
+                    {book.author}
+                  </p>
 
-                {/* Actions */}
-                <div className="flex flex-col sm:flex-row gap-2 mt-auto">
-                  {/* Renew */}
-                  {book.dueStatus !== "RENEWED" &&
-                    book.dueStatus !== "RETURN_REQUESTED" && (
-                      <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
-                        Renew
+                  {/* Dates */}
+                  <div className="space-y-2 mb-4 text-gray-600 dark:text-gray-400">
+                    <div className="flex justify-between">
+                      <span>Borrowed:</span>
+                      <span>{formatDate(book.borrowedAt)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Due date:</span>
+                      <span>{formatDate(book.dueDate)}</span>
+                    </div>
+                  </div>
+
+                  {/* Days left */}
+                  <div className="flex items-center gap-2 mb-4">
+                    <Clock className="w-4 h-4 text-gray-400" />
+                    <Badge
+                      className={
+                        book.daysLeft <= 5
+                          ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
+                          : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                      }
+                    >
+                      {book.daysLeft} days left
+                    </Badge>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex flex-col sm:flex-row gap-2 mt-auto">
+                    {/* Renew */}
+                    {book.dueStatus !== "RENEWED" &&
+                      book.dueStatus !== "RETURN_REQUESTED" && (
+                        <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white">
+                          Renew
+                        </Button>
+                      )}
+
+                    {/* Return */}
+                    {book.dueStatus === "RETURN_REQUESTED" ? (
+                      <Badge className="flex-1 bg-amber-500 text-white text-center py-2">
+                        Return Requested
+                      </Badge>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        disabled={isReturning}
+                        className="flex-1 bg-green-600 hover:bg-green-700 dark:bg-green-400 dark:hover:bg-green-500 text-white dark:text-gray-900 border-gray-200 dark:border-gray-700 disabled:opacity-60"
+                        onClick={() => handleReturn(book)}
+                      >
+                        {isReturning ? "Returning..." : "Return"}
                       </Button>
                     )}
-
-                  {/* Return */}
-                  {book.dueStatus === "RETURN_REQUESTED" ? (
-                    <Badge className="flex-1 bg-amber-500 text-white text-center py-2">
-                      Return Requested
-                    </Badge>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      disabled={isReturning}
-                      className="flex-1 bg-green-600 hover:bg-green-700 dark:bg-green-400 dark:hover:bg-green-500 text-white dark:text-gray-900 border-gray-200 dark:border-gray-700 disabled:opacity-60"
-                      onClick={() => handleReturn(book)}
-                    >
-                      {isReturning ? "Returning..." : "Return"}
-                    </Button>
-                  )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
 
       {/* Empty State */}

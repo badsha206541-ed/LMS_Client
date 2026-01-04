@@ -16,7 +16,11 @@ export function BookFilterDialog({
   onApplyFilter,
   currentFilters,
 }) {
-  const [filters, setFilters] = useState(currentFilters);
+  const [filters, setFilters] = useState({
+    genres: [],
+    statuses: [],
+    ...currentFilters,
+  });
 
   const genres = [
     "FICTION",
@@ -40,7 +44,7 @@ export function BookFilterDialog({
   const handleGenreToggle = (genre) => {
     setFilters((prev) => ({
       ...prev,
-      genres: prev.genres.includes(genre)
+      genres: prev.genres?.includes(genre)
         ? prev.genres.filter((g) => g !== genre)
         : [...prev.genres, genre],
     }));
@@ -49,14 +53,14 @@ export function BookFilterDialog({
   const handleStatusToggle = (status) => {
     setFilters((prev) => ({
       ...prev,
-      statuses: prev.statuses.includes(status)
+      statuses: prev.statuses?.includes(status)
         ? prev.statuses.filter((s) => s !== status)
         : [...prev.statuses, status],
     }));
   };
 
   const handleApply = () => {
-    console.log("filters" + filters.genres)
+    console.log("filters" + filters.genres);
     onApplyFilter(filters);
     onOpenChange(false);
   };
@@ -87,7 +91,7 @@ export function BookFilterDialog({
                 <div key={genre} className="flex items-center space-x-2">
                   <Checkbox
                     id={`genre-${genre}`}
-                    checked={filters.genres.includes(genre)}
+                    checked={filters.genres?.includes(genre)}
                     onCheckedChange={() => handleGenreToggle(genre)}
                     className="border-cyan-100"
                   />
@@ -112,7 +116,7 @@ export function BookFilterDialog({
                 <div key={status} className="flex items-center space-x-2">
                   <Checkbox
                     id={`status-${status}`}
-                    checked={filters.statuses.includes(status)}
+                    checked={filters.statuses?.includes(status)}
                     onCheckedChange={() => handleStatusToggle(status)}
                     className="border-cyan-100"
                   />

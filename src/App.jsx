@@ -15,12 +15,12 @@ import AdminDashboard from "./components/admin/AdminDashboard";
 import MemberDashboard from "./components/member/MemberDashboard";
 import { LibrarianDashboard } from "./components/librarian/LibrarianDashboard";
 import RouterErrorPage from "./RouterErrorPage";
-import { MemberHome } from "./components/member/MemberHome";
+import { MemberHome } from "./components/member/MemberHome/MemberHome.jsx";
 import { BrowseBooksPage } from "./components/member/BrowseBooksPage";
 import { MyBooksPage } from "./components/member/MyBooksPage";
 import { HistoryPage } from "./components/member/HistoryPage";
 import { MemberSettingsPage } from "./components/member/MemberSettingsPage";
-import { LibrarianHome } from "./components/librarian/LibrarianHome";
+import { LibrarianHome } from "./components/librarian/Home/LibrarianHome";
 import { BooksPage } from "./pages/BooksPage";
 import { BorrowedBooksPage } from "./pages/BorrowedBooksPage";
 import { MembersPage } from "./components/librarian/MembersPage";
@@ -28,9 +28,11 @@ import { IssueReturnPage } from "./components/librarian/IssueReturnPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { Dashboard } from "./pages/Dashboard";
 import { UsersPage } from "./pages/UsersPage";
-import { NotificationsPage } from "./pages/Notificationspage.jsx";
 import { ReportsPage } from "./components/admin/ReportsPage";
 import { ManageBooks } from "./pages/ManageBooks.jsx";
+import { PendingRequests } from "./components/librarian/PendingRequest.jsx";
+import { SettingsPage as NewSettings } from "./components/member/settings/SettingsPage.jsx";
+import { NotificationsPage } from "./pages/Notifications/NotificationsPage.jsx";
 import { GlobalAlert } from "./components/common/GlobalAlert";
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -52,7 +54,7 @@ export const router = createBrowserRouter(
           <Route path="users" element={<UsersPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="settings" element={<NewSettings />} />
         </Route>
       </Route>
 
@@ -64,7 +66,7 @@ export const router = createBrowserRouter(
           <Route path="my-books" element={<MyBooksPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="history" element={<HistoryPage />} />
-          <Route path="settings" element={<MemberSettingsPage />} />
+          <Route path="settings" element={<NewSettings />} />
         </Route>
       </Route>
 
@@ -72,12 +74,13 @@ export const router = createBrowserRouter(
       <Route element={<ProtectedRoute requiredRoles={["librarian"]} />}>
         <Route path="librarian" element={<LibrarianDashboard />}>
           <Route index element={<LibrarianHome />} />
-          <Route path="books" element={<ManageBooks />} />
+          <Route path="books" element={<BooksPage />} />
           <Route path="borrowed" element={<BorrowedBooksPage />} />
           <Route path="members" element={<MembersPage />} />
+          <Route path="pending-requests" element={<PendingRequests />} />
           <Route path="issue-return" element={<IssueReturnPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="settings" element={<SettingsPage />} />
+          <Route path="settings" element={<NewSettings />} />
         </Route>
       </Route>
 

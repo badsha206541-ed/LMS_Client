@@ -170,8 +170,11 @@ export function ManageBooks() {
                     <td className="px-6 py-4">{book.isbn}</td>
 
                     <td className="px-6 py-4">
-                      <Badge className="bg-blue-100 text-blue-700">
-                        {book.category}
+                      <Badge
+                        variant="secondary"
+                        className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+                      >
+                        {book.genre}
                       </Badge>
                     </td>
 
@@ -179,8 +182,8 @@ export function ManageBooks() {
                       <Badge
                         className={
                           book.availableCopies > 0
-                            ? "bg-green-100 text-green-700"
-                            : "bg-yellow-100 text-yellow-700"
+                            ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                            : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400"
                         }
                       >
                         {book.availableCopies > 0 ? "Available" : "Borrowed"}

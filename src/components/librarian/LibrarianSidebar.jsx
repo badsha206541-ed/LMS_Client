@@ -9,11 +9,11 @@ import {
   RefreshCw,
   Briefcase,
   X,
-  Bell
+  Bell,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Badge } from "../ui/Badge";
+import { Badge } from "../ui/index.js";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
@@ -23,8 +23,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const { unreadCount, hasUnread } =
-    useUnreadNotifications();
+  const { unreadCount, hasUnread } = useUnreadNotifications();
 
   const confirmLogout = async () => {
     dispatch(logout());
@@ -41,10 +40,20 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const menuItems = [
     { to: "/librarian", label: "Home", icon: Home, end: true },
     { to: "/librarian/issue-return", label: "Issue & Return", icon: RefreshCw },
+    {
+      to: "/librarian/pending-requests",
+      label: "Pending Requests",
+      icon: BookOpen,
+    },
     { to: "/librarian/books", label: "Manage Books", icon: Library },
     { to: "/librarian/borrowed", label: "Borrowed Books", icon: BookMarked },
     { to: "/librarian/members", label: "Members", icon: Users },
-    { to: "/librarian/notifications", label: "Notifications", icon: Bell, badge: unreadCount > 0 ? unreadCount : null, },
+    {
+      to: "/librarian/notifications",
+      label: "Notifications",
+      icon: Bell,
+      badge: unreadCount > 0 ? unreadCount : null,
+    },
     { to: "/librarian/settings", label: "Settings", icon: Settings },
   ];
 
@@ -91,7 +100,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
               <div className="flex items-center gap-1.5 mt-1">
                 <Briefcase className="w-3 h-3 text-purple-600" />
                 <span className="text-purple-600 dark:text-purple-400">
-                  Member
+                  Librarian
                 </span>
               </div>
             </div>

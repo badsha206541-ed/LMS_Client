@@ -1,8 +1,8 @@
 import { Search, Filter } from "lucide-react";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
-import { Badge } from "../ui/badge";
-import { Avatar, AvatarFallback } from "../ui/avatar";
+import { Input } from "../ui/Input";
+import { Button } from "../ui/Button";
+import { Badge } from "../ui/Badge";
+import { Avatar, AvatarFallback } from "../ui/Avatar";
 
 const members = [
   {

@@ -2,10 +2,14 @@ import { BookOpen } from "lucide-react";
 import { Badge } from "../ui/Badge";
 import { useAppSelector } from "../../redux/hooks";
 import { useBorrowedHistoryQuery } from "../../redux/features/books/booksApi";
+import { HistoryCardSkeleton } from "./historyPage/skeleton/HistoryPageSkeleton";
+import { HistoryTableSkeleton } from "./historyPage/skeleton/HistoryTableSkeleton";
 
 export function HistoryPage() {
   const user = useAppSelector((state) => state.auth.user);
-  const { data: borrowedHistory = [] } = useBorrowedHistoryQuery(user?.userId);
+  const { data: borrowedHistory = [], isLoading } = useBorrowedHistoryQuery(
+    user?.userId
+  );
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
@@ -38,87 +42,91 @@ export function HistoryPage() {
           </thead>
 
           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-            {borrowedHistory.map((record) => (
-              <tr
-                key={record.transactionId}
-                className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
-              >
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center shrink-0">
-                      <BookOpen className="w-5 h-5 text-white" />
+            {isLoading && <HistoryTableSkeleton />}
+            {!isLoading &&
+              borrowedHistory.map((record) => (
+                <tr
+                  key={record.transactionId}
+                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                >
+                  <td className="px-6 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-14 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center shrink-0">
+                        <BookOpen className="w-5 h-5 text-white" />
+                      </div>
+                      <span className="text-gray-900 dark:text-white">
+                        {record.title}
+                      </span>
                     </div>
-                    <span className="text-gray-900 dark:text-white">
-                      {record.title}
-                    </span>
-                  </div>
-                </td>
+                  </td>
 
-                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
-                  {record.author}
-                </td>
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
+                    {record.author}
+                  </td>
 
-                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
-                  {record.borrowedAt}
-                </td>
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
+                    {record.borrowedAt}
+                  </td>
 
-                <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
-                  {record.returnedAt || "Return Pending"}
-                </td>
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-400">
+                    {record.returnedAt || "Return Pending"}
+                  </td>
 
-                <td className="px-6 py-4">
-                  <StatusBadge status={record.status} />
-                </td>
-              </tr>
-            ))}
+                  <td className="px-6 py-4">
+                    <StatusBadge status={record.status} />
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
 
       {/* ================= MOBILE CARDS ================= */}
       <div className="lg:hidden space-y-4">
-        {borrowedHistory.map((record) => (
-          <div
-            key={record.transactionId}
-            className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700"
-          >
-            <div className="flex gap-4">
-              <div className="w-16 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center shrink-0">
-                <BookOpen className="w-6 h-6 text-white" />
-              </div>
-
-              <div className="flex-1">
-                <h3 className="text-gray-900 dark:text-white text-sm font-medium mb-1">
-                  {record.title}
-                </h3>
-
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                  {record.author}
-                </p>
-
-                <div className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
-                  <div className="flex justify-between">
-                    <span>Borrowed</span>
-                    <span>{record.borrowedAt}</span>
-                  </div>
-
-                  <div className="flex justify-between">
-                    <span>Returned</span>
-                    <span>{record.returnedAt || "Pending"}</span>
-                  </div>
+        {isLoading && <HistoryCardSkeleton />}
+        {!isLoading &&
+          borrowedHistory.map((record) => (
+            <div
+              key={record.transactionId}
+              className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700"
+            >
+              <div className="flex gap-4">
+                <div className="w-16 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center shrink-0">
+                  <BookOpen className="w-6 h-6 text-white" />
                 </div>
 
-                <div className="mt-3">
-                  <StatusBadge status={record.status} />
+                <div className="flex-1">
+                  <h3 className="text-gray-900 dark:text-white text-sm font-medium mb-1">
+                    {record.title}
+                  </h3>
+
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                    {record.author}
+                  </p>
+
+                  <div className="space-y-1 text-xs text-gray-600 dark:text-gray-400">
+                    <div className="flex justify-between">
+                      <span>Borrowed</span>
+                      <span>{record.borrowedAt}</span>
+                    </div>
+
+                    <div className="flex justify-between">
+                      <span>Returned</span>
+                      <span>{record.returnedAt || "Pending"}</span>
+                    </div>
+                  </div>
+
+                  <div className="mt-3">
+                    <StatusBadge status={record.status} />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
 
       {/* Empty State */}
-      {borrowedHistory.length === 0 && (
+      {!isLoading && borrowedHistory.length === 0 && (
         <div className="bg-white dark:bg-gray-800 rounded-xl p-8 sm:p-12 border border-gray-200 dark:border-gray-700 text-center mt-8">
           <BookOpen className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-4" />
           <h3 className="text-gray-900 dark:text-white mb-2">
