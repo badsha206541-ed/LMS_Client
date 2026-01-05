@@ -5,7 +5,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 export const booksApi = createApi({
   reducerPath: "booksApi",
   baseQuery: axiosBaseQuery({
-    baseUrl: process.env.BACKEND_BASE_URL,
+    baseUrl: "/api",
     prepareHeaders: (headers = {}, { getState }) => {
       const token = getState().auth?.token;
       const newHeaders = { ...headers };

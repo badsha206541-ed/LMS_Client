@@ -3,7 +3,7 @@ import { axiosBaseQuery } from "../axiosBaseQuery";
 export const dashboardApi = createApi({
   reducerPath: "dashboardApi",
   baseQuery: axiosBaseQuery({
-    baseUrl: process.env.BACKEND_BASE_URL,
+    baseUrl: "/api",
     prepareHeaders: (headers, { getState }) => {
       const token = getState().auth.token;
       if (token) {
