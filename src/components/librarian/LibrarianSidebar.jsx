@@ -104,7 +104,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
                 <span
                   className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
                  rounded bg-yellow-100 text-yellow-800
-                 dark:bg-yellow-900/40 dark:text-yellow-300s"
+                 dark:bg-yellow-900/40 dark:text-yellow-300"
                 >
                   beta
                 </span>
