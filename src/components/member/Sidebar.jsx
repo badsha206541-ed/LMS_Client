@@ -82,35 +82,35 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
         </button>
 
         {/* Header */}
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-white" />
-            </div>
-
-            <div>
-              <div>
-                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
-                  Library
-                </h2>
-
-                <span
-                  className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
-                 rounded bg-yellow-100 text-yellow-800
-                 dark:bg-yellow-900/40 dark:text-yellow-300"
-                >
-                  beta
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 mt-1">
-                <UserCircle className="w-3 h-3 text-purple-600" />
+         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                      <BookOpen className="w-6 h-6 text-white" />
+                    </div>
+        
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                          Library
+                        </h2>
+        
+                        <span
+                          className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
+                         rounded bg-yellow-100 text-yellow-800
+                         dark:bg-yellow-900/40 dark:text-yellow-300s"
+                        >
+                          beta
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1">
+                       <UserCircle className="w-3 h-3 text-purple-600" />
                 <span className="text-purple-600 dark:text-purple-400">
                   Member
                 </span>
-              </div>
-            </div>
-          </div>
-        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
         {/* Navigation */}
         <nav className="flex-1 p-4 overflow-y-auto">
