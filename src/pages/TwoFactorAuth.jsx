@@ -1,12 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { setAuthenticated, logout } from "../redux/features/auth/authSlice";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
-import { Shield, Moon, Sun } from "lucide-react";
-import { useVerifyOtpMutation } from "../redux/features/auth/authApi";
+import { Shield, Moon, Sun, Timer } from "lucide-react";
+import {
+  useVerifyOtpMutation,
+  useResendOtpMutation,
+} from "../redux/features/auth/authApi";
 import { showAlert } from "../redux/features/alert/alertSlice";
+import toast from "react-hot-toast";
 
 export function TwoFactorAuth() {
   const [code, setCode] = useState(["", "", "", "", "", ""]);
@@ -16,6 +20,24 @@ export function TwoFactorAuth() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [verifyOtp] = useVerifyOtpMutation();
+  const [resendOtp] = useResendOtpMutation();
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [canResend, setCanResend] = useState(true);
+  const inputsRef = useRef([]);
+
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      setCanResend(true);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
   const handleChange = (index, value) => {
     if (value.length > 1) return;
     const newCode = [...code];
@@ -35,6 +57,20 @@ export function TwoFactorAuth() {
     }
   };
 
+  const handleResendOtp = async (e) => {
+    e.preventDefault();
+    if (!canResend) return;
+    try {
+      const result = await resendOtp({
+        identifier,
+      }).unwrap();
+      toast.success("New OTP sent! Please check your SMS/email");
+      setTimeLeft(60);
+      setCanResend(false);
+    } catch (error) {
+      toast.error("Failed to resend OTP, please try after some time");
+    }
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
     const otp = code.join("");
@@ -47,7 +83,9 @@ export function TwoFactorAuth() {
         otp,
       }).unwrap();
 
-      dispatch(showAlert({ message: "Otp successfully verified", type: "success" }));
+      dispatch(
+        showAlert({ message: "Otp successfully verified", type: "success" })
+      );
       const { token, ...resWithOutToken } = res;
       dispatch(
         setAuthenticated({
@@ -58,7 +96,9 @@ export function TwoFactorAuth() {
 
       navigate(`/${res.role.toLowerCase()}`, { replace: true });
     } catch (err) {
-       dispatch(showAlert({ message: "Otp verification failed", type: "error" }));
+      dispatch(
+        showAlert({ message: "Otp verification failed", type: "error" })
+      );
       console.error("OTP verification failed", err);
     }
   };
@@ -68,6 +108,30 @@ export function TwoFactorAuth() {
     dispatch(logout());
     navigate("/login", { replace: true });
   };
+
+  const handlePaste = (e) => {
+    e.preventDefault();
+
+    const pastedData = e.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, 6);
+
+    if (!pastedData) return;
+
+    const newCode = [...code];
+
+    pastedData.split("").forEach((char, index) => {
+      newCode[index] = char;
+    });
+
+    setCode(newCode);
+
+    const focusIndex = pastedData.length >= 6 ? 5 : pastedData.length;
+    inputsRef.current[focusIndex]?.focus();
+  };
+
+  console.log(code);
 
   useEffect(() => {
     if (!identifier) {
@@ -104,10 +168,11 @@ export function TwoFactorAuth() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="flex gap-2 justify-center">
+            <div className="flex gap-1 sm:gap-2 justify-center">
               {code.map((digit, index) => (
                 <Input
                   key={index}
+                  ref={(el) => (inputsRef.current[index] = el)}
                   id={`code-${index}`}
                   type="text"
                   inputMode="numeric"
@@ -115,7 +180,8 @@ export function TwoFactorAuth() {
                   value={digit}
                   onChange={(e) => handleChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-12 h-12 text-center bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600"
+                  onPaste={handlePaste}
+                  className="w-10 h-12 sm:w-12 sm:h-12 text-center text-lg font-semibold bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 focus:ring-2 focus:ring-blue-500 leading-none p-0 appearance-none"
                 />
               ))}
             </div>
@@ -139,13 +205,28 @@ export function TwoFactorAuth() {
             </div>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-gray-600 dark:text-gray-400">
-              Didn&apos;t receive the code?{" "}
-              <button className="text-blue-600 dark:text-blue-400 hover:underline">
-                Resend
-              </button>
-            </p>
+          <div className="mt-8 text-center border-t border-gray-100 dark:border-gray-700 pt-6">
+            {canResend ? (
+              <p className="text-gray-600 dark:text-gray-400">
+                Didn&apos;t receive the code?{" "}
+                <button
+                  className="text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+                  onClick={handleResendOtp}
+                >
+                  Resend Now
+                </button>
+              </p>
+            ) : (
+              <div className="flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400">
+                <Timer className="w-4 h-4" />
+                <span>
+                  Resend code in{" "}
+                  <strong className="text-blue-600 dark:text-blue-400">
+                    {timeLeft}s
+                  </strong>
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>

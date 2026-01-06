@@ -6,19 +6,19 @@ import {
   DialogTitle,
   DialogFooter,
 } from "../components/ui/dialog";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { Label } from "../components/ui/label";
-import { Textarea } from "../components/ui/Textarea";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { Label } from "../components/ui/Label";
+import { Textarea } from "../components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../components/ui/Select";
+} from "../components/ui/select";
 
-export function EditBookDialog({ open, onOpenChange, onEditBook, book }) {
+export function EditBookDialog({ open, onOpenChange, book, onEditBook }) {
   const [formData, setFormData] = useState({
     title: "",
     author: "",
@@ -27,7 +27,7 @@ export function EditBookDialog({ open, onOpenChange, onEditBook, book }) {
     publisher: "",
     publishYear: "",
     copies: "",
-    description: "",
+    availableCopies: "",
   });
 
   useEffect(() => {
@@ -36,24 +36,42 @@ export function EditBookDialog({ open, onOpenChange, onEditBook, book }) {
         title: book.title || "",
         author: book.author || "",
         isbn: book.isbn || "",
-        category: book.category || "",
+        category: book.genre || "",
         publisher: book.publisher || "",
-        publishYear: book.publishYear || "",
-        copies: book.copies ? book.copies.toString() : "",
-        description: book.description || "",
+        publishYear: book.publishedYear || "",
+        copies: book.totalCopies ? book.totalCopies.toString() : "",
+        availableCopies: book.availableCopies
+          ? book.availableCopies.toString()
+          : "",
       });
     }
   }, [book]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onEditBook({
-      ...book,
-      ...formData,
-      copies: parseInt(formData.copies, 10),
-    });
+
+    const payload = {
+      title: formData.title,
+      author: formData.author,
+      isbn: formData.isbn,
+      genre: formData.category, // ✅ FIX
+      publisher: formData.publisher,
+      publishedYear: Number(formData.publishYear),
+      totalCopies: Number(formData.copies),
+      availableCopies: Number(formData.availableCopies), // or keep existing if needed
+      active: true,
+
+      // backend requires these keys
+      imageName: null,
+      imageType: null,
+      imageBase64: null,
+    };
+
+    onEditBook(book.id, payload);
     onOpenChange(false);
   };
+
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -114,15 +132,22 @@ export function EditBookDialog({ open, onOpenChange, onEditBook, book }) {
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Fiction">Fiction</SelectItem>
-                  <SelectItem value="Non-Fiction">Non-Fiction</SelectItem>
-                  <SelectItem value="Science">Science</SelectItem>
-                  <SelectItem value="Technology">Technology</SelectItem>
-                  <SelectItem value="History">History</SelectItem>
-                  <SelectItem value="Biography">Biography</SelectItem>
-                  <SelectItem value="Fantasy">Fantasy</SelectItem>
-                  <SelectItem value="Romance">Romance</SelectItem>
-                  <SelectItem value="Mystery">Mystery</SelectItem>
+                  <SelectItem value="FICTION">Fiction</SelectItem>
+                  <SelectItem value="NON_FICTION">Non-Fiction</SelectItem>
+                  <SelectItem value="MYSTERY">Mystery</SelectItem>
+                  <SelectItem value="THRILLER">Thriller</SelectItem>
+                  <SelectItem value="ROMANCE">Romance</SelectItem>
+                  <SelectItem value="FANTASY">Fantasy</SelectItem>
+                  <SelectItem value="SCIENCE_FICTION">
+                    Science_Fiction
+                  </SelectItem>
+                  <SelectItem value="HISTORY">History</SelectItem>
+                  <SelectItem value="BIOGRAPHY">Biography</SelectItem>
+                  <SelectItem value="SELF_HELP">Self help</SelectItem>
+                  <SelectItem value="CHILDREN">Children</SelectItem>
+                  <SelectItem value="EDUCATION">Education</SelectItem>
+                  <SelectItem value="COMEDY">Comedy</SelectItem>
+                  <SelectItem value="POETRY">Poetry</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -150,8 +175,8 @@ export function EditBookDialog({ open, onOpenChange, onEditBook, book }) {
               />
             </div>
 
-            <div className="space-y-2 col-span-2">
-              <Label htmlFor="copies">Number of Copies *</Label>
+            <div className="space-y-2">
+              <Label htmlFor="copies">Total Number of Copies *</Label>
               <Input
                 id="copies"
                 type="number"
@@ -164,18 +189,18 @@ export function EditBookDialog({ open, onOpenChange, onEditBook, book }) {
               />
             </div>
 
-            <div className="space-y-2 col-span-2">
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                rows={3}
-                value={formData.description}
+            <div className="space-y-2">
+             <Label htmlFor="availableCopies">Number of Available Copies *</Label>
+              <Input
+                id="availableCopies"
+                type="number"
+                min="1"
+                disabled
+                value={formData.availableCopies}
                 onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    description: e.target.value,
-                  })
+                  setFormData({ ...formData, availableCopies: e.target.value })
                 }
+                required
               />
             </div>
           </div>

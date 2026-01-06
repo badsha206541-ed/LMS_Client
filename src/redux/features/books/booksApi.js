@@ -51,6 +51,14 @@ export const booksApi = createApi({
       ],
     }),
 
+    getAllUsersBorrowedBooks: builder.query({
+      query: (data) => ({
+        url: "/librarian/sidebar/borrowedBooks",
+        method: "GET",
+      }),
+      providesTags: ["UsersBorrowedBooks"],
+    }),
+
     searchBooks: builder.query({
       query: (keyword) => ({
         url: `/books/search`,
@@ -68,13 +76,14 @@ export const booksApi = createApi({
     }),
 
     updateBook: builder.mutation({
-      query: ({ id, ...data }) => ({
+      query: ({ id, data }) => ({
         url: `/books/${id}`,
         method: "PUT",
-        data,
+        data
       }),
       invalidatesTags: ["Books"],
     }),
+
     deleteBook: builder.mutation({
       query: (id) => ({
         url: `/books/${id}`,
@@ -93,7 +102,7 @@ export const booksApi = createApi({
         url: `/member/${id}/mybooks`,
         method: "GET",
       }),
-      providesTags: (result, error, id) => [{ type: "MyBooks", id }],
+      providesTags: ["MyBooks"],
     }),
     renewBooks: builder.mutation({
       query: (data) => ({
@@ -101,10 +110,14 @@ export const booksApi = createApi({
         method: "POST",
         data,
       }),
-      invalidatesTags: (result, error, { userId }) => [
-        { type: "MyBooks", id: userId },
-        { type: "MemberStats", id: userId },
-      ],
+      invalidatesTags: ["MyBooks", "MemberStats"]
+    }),
+    markAsReturn: builder.mutation({
+      query: (transactionId) => ({
+        url: `/librarian/sidebar/borrowedBooks/${transactionId}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["UsersBorrowedBooks"],
     }),
     borrowedHistory: builder.query({
       query: (id) => ({
@@ -112,6 +125,47 @@ export const booksApi = createApi({
         method: "GET",
       }),
     }),
+    getAllPendingRequests: builder.query({
+      query: () => ({
+        url: `/librarian/sidebar/pending-request`,
+        method: "GET",
+      }),
+      providesTags: ["PendingRequests"],
+    }),
+
+    approveBorrowBook: builder.mutation({
+      query: (transactionId) => ({
+        url: `/transactions/approve/borrow/${transactionId}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["PendingRequests"],
+    }),
+    approveReturnBook: builder.mutation({
+      query: (transactionId) => ({
+        url: `/transactions/approve/return/${transactionId}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["PendingRequests"],
+    }),
+
+    rejectBorrowBookRequest: builder.mutation({
+      query: ({ transactionId, reason }) => ({
+        url: `/transactions/decline/borrow/${transactionId}`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: ["PendingRequests"],
+    }),
+
+    rejectReturnBook: builder.mutation({
+      query: ({ transactionId, reason }) => ({
+        url: `/transactions/decline/return/${transactionId}`,
+        method: "POST",
+        body: { reason },
+      }),
+      invalidatesTags: ["PendingRequests"],
+    }),
+
     borrowBook: builder.mutation({
       query: ({ userId, bookId }) => ({
         url: "/transactions/borrow",
@@ -159,4 +213,11 @@ export const {
   useFilterBooksByGenreQuery,
   useBorrowBookMutation,
   useReturnBookMutation,
+  useGetAllUsersBorrowedBooksQuery,
+  useMarkAsReturnMutation,
+  useGetAllPendingRequestsQuery,
+  useApproveBorrowBookMutation,
+  useApproveReturnBookMutation,
+  useRejectBorrowBookRequestMutation,
+  useRejectReturnBookMutation,
 } = booksApi;

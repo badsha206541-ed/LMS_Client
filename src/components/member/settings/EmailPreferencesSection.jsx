@@ -1,9 +1,10 @@
 import { Mail } from "lucide-react";
 import { Switch, Label } from "../../ui/index.js";
 import { SettingsSection } from "./SettingsSection";
-
+import { ComingSoonWrapper } from "../../common/ComingSoonWrapper.jsx";
 export function EmailPreferencesSection({ open, onToggle }) {
   return (
+     <ComingSoonWrapper message="Email Preferences tools are coming soon 🚀">
     <SettingsSection
       icon={Mail}
       title="Email Preferences"
@@ -23,6 +24,7 @@ export function EmailPreferencesSection({ open, onToggle }) {
         />
       </div>
     </SettingsSection>
+    </ComingSoonWrapper>
   );
 }
 

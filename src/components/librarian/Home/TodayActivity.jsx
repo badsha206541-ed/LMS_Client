@@ -1,6 +1,5 @@
 import { Avatar, AvatarFallback } from "../../ui/Avatar";
 import { Badge } from "../../ui/Badge";
-import { Clock } from "lucide-react";
 function TodayActivitySkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
@@ -27,6 +26,11 @@ function TodayActivitySkeleton() {
 }
 
 export function TodayActivity({ activities = [], isLoading, isError }) {
+  const isEmpty = !isLoading && !isError && activities.length === 0;
+
+  const showData = !isLoading && !isError && activities.length > 0;
+  
+
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
       <h3 className="text-gray-900 dark:text-white mb-4">Today's Activity</h3>
@@ -42,9 +46,9 @@ export function TodayActivity({ activities = [], isLoading, isError }) {
       )}
 
       {/* Empty */}
-      {!isLoading && !isError && activities.length === 0 && (
+      {isEmpty && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          No activity yet today
+          No activity yet today. New updates will appear here.
         </p>
       )}
 
@@ -52,27 +56,32 @@ export function TodayActivity({ activities = [], isLoading, isError }) {
       {!isLoading &&
         !isError &&
         activities.map((activity) => (
+         
+
           <div
-            key={activity.id}
+            key={activity.transactionId}
             className="flex items-start justify-between gap-3 py-3 border-b border-gray-200 dark:border-gray-700 last:border-0"
           >
+            
             {/* Left Section: Avatar + Text */}
             <div className="flex items-center gap-3 min-w-0">
               <Avatar className="shrink-0">
                 <AvatarFallback className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                  {activity.user
-                    ?.split(" ")
-                    .map((n) => n[0])
-                    .join("")}
+                  {activity.memberName
+                    ? activity.memberName
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                    : "?"}
                 </AvatarFallback>
               </Avatar>
 
               <div className="min-w-0">
                 <p className="text-sm sm:text-base font-medium text-gray-900 dark:text-white truncate">
-                  {activity.user}
+                  {activity.memberName}
                 </p>
                 <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 truncate">
-                  {activity.book}
+                  {activity.bookTitle}
                 </p>
               </div>
             </div>
@@ -82,16 +91,16 @@ export function TodayActivity({ activities = [], isLoading, isError }) {
               <Badge
                 variant="secondary"
                 className={`whitespace-nowrap text-[10px] sm:text-xs font-semibold ${
-                  activity.type === "issued"
+                  activity.Type === "issued"
                     ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
                     : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                 }`}
               >
-                {activity.type === "issued" ? "Issued" : "Returned"}
+                {activity.Type === "issued" ? "Issued" : "Returned"}
               </Badge>
 
               <p className="text-[10px] sm:text-sm text-gray-400 dark:text-gray-500 whitespace-nowrap">
-                {activity.time}
+                {activity?.time}
               </p>
             </div>
           </div>

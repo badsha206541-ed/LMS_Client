@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +21,10 @@ export function BookFilterDialog({
     statuses: [],
     ...currentFilters,
   });
+
+  useEffect(() => {
+  setFilters(currentFilters);
+}, [currentFilters]);
 
   const genres = [
     "FICTION",

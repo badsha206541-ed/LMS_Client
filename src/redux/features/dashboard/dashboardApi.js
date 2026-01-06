@@ -56,6 +56,15 @@ export const dashboardApi = createApi({
         url: `/librarian/dashboard/pending-returns`,
         method: "GET",
       }),
+      providesTags: ["PendingReturns"]
+    }),
+
+     sendReminderToReturn : builder.mutation({
+      query: (transactionId)=>({
+        url : `/transactions/${transactionId}/reminder`,
+        method : "POST",
+      }),
+      invalidatesTags: ["PendingReturns"]
     }),
     getRecommendedBooks: builder.query({
       query: (id) => ({
@@ -74,4 +83,5 @@ export const {
   useGetLibrarianStatsQuery,
   useGetTodayActivityQuery,
   useGetPendingReturnsQuery,
+  useSendReminderToReturnMutation
 } = dashboardApi;

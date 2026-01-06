@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Menu,
   BookOpen,
@@ -27,89 +27,57 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { toast } from "sonner";
-import { useBorrowedBooksQuery } from "../../redux/features/books/booksApi";
-
-const mockRequests = [
-  {
-    id: "REQ001",
-    requestType: "issue",
-    memberName: "Alice Johnson",
-    memberId: "M001",
-    bookTitle: "Clean Code",
-    bookId: "B123",
-    isbn: "978-0-13-235088-4",
-    requestDate: "2026-01-02",
-    status: "pending",
-  },
-  {
-    id: "REQ002",
-    requestType: "return",
-    memberName: "Bob Smith",
-    memberId: "M002",
-    bookTitle: "The Pragmatic Programmer",
-    bookId: "B456",
-    isbn: "978-0-201-61622-4",
-    requestDate: "2026-01-02",
-    status: "pending",
-    dueDate: "2026-01-05",
-  },
-  {
-    id: "REQ003",
-    requestType: "issue",
-    memberName: "Carol White",
-    memberId: "M003",
-    bookTitle: "Design Patterns",
-    bookId: "B789",
-    isbn: "978-0-201-63361-0",
-    requestDate: "2026-01-01",
-    status: "pending",
-  },
-  {
-    id: "REQ004",
-    requestType: "return",
-    memberName: "David Brown",
-    memberId: "M004",
-    bookTitle: "Introduction to Algorithms",
-    bookId: "B321",
-    isbn: "978-0-262-03384-8",
-    requestDate: "2026-01-01",
-    status: "pending",
-    dueDate: "2026-01-03",
-  },
-  {
-    id: "REQ005",
-    requestType: "issue",
-    memberName: "Emma Davis",
-    memberId: "M005",
-    bookTitle: "The Art of Computer Programming",
-    bookId: "B654",
-    isbn: "978-0-201-89683-1",
-    requestDate: "2025-12-31",
-    status: "pending",
-  },
-];
+import {
+  useGetAllPendingRequestsQuery,
+  useApproveBorrowBookMutation,
+  useApproveReturnBookMutation,
+  useRejectBorrowBookRequestMutation,
+  useRejectReturnBookMutation,
+} from "../../redux/features/books/booksApi";
+import toast from "react-hot-toast";
 
 export function PendingRequests({ onMenuClick = () => {} }) {
   const {
     data: pendingRequest,
     isLoading: isLoadingPendingRequests,
     isError: isErrorPendingRequests,
-  } = useBorrowedBooksQuery();
-
-  const [requests, setRequests] = useState(pendingRequest || mockRequests);
-  const [filterStatus, setFilterStatus] = useState("pending");
+  } = useGetAllPendingRequestsQuery();
+  const usersPendingRequest = pendingRequest?.data;
+  const [requests, setRequests] = useState(usersPendingRequest || []);
+  const [filterStatus, setFilterStatus] = useState("all");
   const [filterType, setFilterType] = useState("all");
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [actionType, setActionType] = useState(null);
   const [message, setMessage] = useState("");
   const [showActionDialog, setShowActionDialog] = useState(false);
 
+  const [approveBorrow, { isLoading: isBorrowApproving }] =
+    useApproveBorrowBookMutation();
+  const [approveReturn, { isLoading: isReturnApproving }] =
+    useApproveReturnBookMutation();
+  const [rejectBorrow, { isLoading: isBorrowRejecting }] =
+    useRejectBorrowBookRequestMutation();
+  const [rejectReturn, { isLoading: isReturnRejecting }] =
+    useRejectReturnBookMutation();
+
   const filteredRequests = requests.filter((req) => {
     const statusMatch = filterStatus === "all" || req.status === filterStatus;
     const typeMatch = filterType === "all" || req.requestType === filterType;
     return statusMatch && typeMatch;
   });
+
+  useEffect(() => {
+    if (usersPendingRequest) {
+      const normalized = usersPendingRequest.map((req) => ({
+        ...req,
+        status: "pending",
+        requestType: req.type,
+        requestDate: req.date ?? "—",
+      }));
+
+      setRequests(normalized);
+    }
+  }, [usersPendingRequest]);
 
   const handleAction = (request, action) => {
     setSelectedRequest(request);
@@ -118,35 +86,67 @@ export function PendingRequests({ onMenuClick = () => {} }) {
     setShowActionDialog(true);
   };
 
-  const confirmAction = () => {
+  const confirmAction = async () => {
     if (!selectedRequest || !actionType) return;
 
-    const updatedRequests = requests.map((req) =>
-      req.id === selectedRequest.id
-        ? {
-            ...req,
-            status: actionType === "approve" ? "approved" : "rejected",
-            message,
-          }
-        : req
-    );
+    if (actionType === "reject" && !message.trim()) {
+      toast.error("Reason is required for rejection");
+      return;
+    }
 
-    setRequests(updatedRequests);
-
-    toast.success(
-      `Request ${
-        actionType === "approve" ? "approved" : "rejected"
-      } successfully`,
-      {
-        description: `${selectedRequest.bookTitle} for ${selectedRequest.memberName}`,
+    try {
+      if (selectedRequest.requestType === "issue") {
+        if (actionType === "approve") {
+          await approveBorrow(selectedRequest.id).unwrap();
+        } else {
+          await rejectBorrow({
+            transactionId: selectedRequest.id,
+            reason: message,
+          }).unwrap();
+        }
+      } else {
+        if (actionType === "approve") {
+          await approveReturn(selectedRequest.id).unwrap();
+        } else {
+          await rejectReturn({
+            transactionId: selectedRequest.id,
+            reason: message,
+          }).unwrap();
+        }
       }
-    );
 
-    setShowActionDialog(false);
-    setSelectedRequest(null);
-    setActionType(null);
-    setMessage("");
+      setRequests((prev) =>
+        prev.map((req) =>
+          req.id === selectedRequest.id
+            ? {
+                ...req,
+                status: actionType === "approve" ? "approved" : "rejected",
+                message,
+              }
+            : req
+        )
+      );
+
+      toast.success(
+        `${actionType.charAt(0).toUpperCase()}${actionType.slice(
+          1
+        )} request successful`
+      );
+
+      setShowActionDialog(false);
+      setSelectedRequest(null);
+      setActionType(null);
+      setMessage("");
+    } catch (err) {
+      toast.error(
+        `${actionType.charAt(0).toUpperCase()}${actionType.slice(
+          1
+        )} request failed`
+      );
+    }
   };
+
+  console.log(requests);
 
   return (
     <div className="p-4 md:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
@@ -176,9 +176,9 @@ export function PendingRequests({ onMenuClick = () => {} }) {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
+                {/* <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem> */}
               </SelectContent>
             </Select>
           </div>
@@ -221,15 +221,18 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                 <th className="px-6 py-4 text-left text-gray-900 dark:text-white">
                   Date
                 </th>
-                <th className="px-6 py-4 text-left text-gray-900 dark:text-white">
-                  Status
-                </th>
+
                 <th className="px-6 py-4 text-left text-gray-900 dark:text-white">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              {isLoadingPendingRequests && (
+                <tr>
+                  <td>Books are loading</td>
+                </tr>
+              )}
               {filteredRequests.map((request) => (
                 <tr
                   key={request.id}
@@ -252,10 +255,10 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                   <td className="px-6 py-4">
                     <div>
                       <div className="text-gray-900 dark:text-white">
-                        {request.memberName}
+                        {request.userName}
                       </div>
                       <div className="text-gray-500 dark:text-gray-400">
-                        {request.memberId}
+                        {request.userId}
                       </div>
                     </div>
                   </td>
@@ -265,7 +268,7 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                         {request.bookTitle}
                       </div>
                       <div className="text-gray-500 dark:text-gray-400">
-                        {request.isbn}
+                        {request.bookISBN}
                       </div>
                     </div>
                   </td>
@@ -278,20 +281,6 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                         Due: {request.dueDate}
                       </div>
                     )}
-                  </td>
-                  <td className="px-6 py-4">
-                    <Badge
-                      className={
-                        request.status === "pending"
-                          ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400"
-                          : request.status === "approved"
-                          ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                          : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
-                      }
-                    >
-                      {request.status.charAt(0).toUpperCase() +
-                        request.status.slice(1)}
-                    </Badge>
                   </td>
                   <td className="px-6 py-4">
                     {request.status === "pending" ? (
@@ -373,7 +362,7 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                     Member:
                   </span>
                   <span className="text-gray-900 dark:text-white">
-                    {selectedRequest.memberName}
+                    {selectedRequest.userName}
                   </span>
                 </div>
                 <div className="flex justify-between">

@@ -19,14 +19,16 @@ import {
   DropdownMenuTrigger,
 } from "../components/ui";
 
-import { useGetAllBooksQuery } from "../redux/features/books/booksApi";
+import {
+  useAddBookMutation,
+  useGetAllBooksQuery, useUpdateBookMutation, useDeleteBookMutation
+} from "../redux/features/books/booksApi";
 import { AddBookDialog } from "./AddBookDialog";
 import { EditBookDialog } from "./EditBookDialog";
 import { BookDetailsDialog } from "./BookDetailsDialog";
 import { BookFilterDialog } from "./BookFilterDialog";
-import { toast } from "sonner";
+import toast from "react-hot-toast";
 import BooksTableSkeleton from "../components/common/Shimmer";
-
 export function BooksPage() {
   const { data: books = [], isLoading } = useGetAllBooksQuery();
   const [searchQuery, setSearchQuery] = useState("");
@@ -35,9 +37,15 @@ export function BooksPage() {
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [showFilterDialog, setShowFilterDialog] = useState(false);
   const [selectedBook, setSelectedBook] = useState("");
-
+  const [updateBook] = useUpdateBookMutation();
+  const [addBook, { isLoading: isAdding }] = useAddBookMutation();
+const [deleteBook, {isLoading: isBookDeleting}] = useDeleteBookMutation();
+const [showDeleteBookModel, setShowDeleteBookModel] = useState({
+  status: false,
+  id: ""
+});
   const [filters, setFilters] = useState({
-    categories: [],
+    genres: [],
     statuses: [],
   });
 
@@ -46,13 +54,36 @@ export function BooksPage() {
     setShowEditDialog(true);
   };
 
+
+  const handleEditBook = async (id, payload) => {
+  try {
+    const res = await updateBook({ id, data: payload }).unwrap();
+    toast.success("Book updated successfully");
+  } catch (err) {
+    toast.error(err?.data?.error || "Failed to update book");
+  }
+};
+
+  
+
   const handleViewDetails = (book) => {
     setSelectedBook(book);
     setShowDetailsDialog(true);
   };
 
-  const handleDeleteBook = (id) => {
-    toast.success("Book deleted successfully");
+  const handleDeleteBook = async (id) => {
+    try {
+      const res = await deleteBook(id);
+      toast.success("Book Deleted Successfully")
+    } catch (error) {
+      toast.error("Failed to delete Book, please try after some time")
+    }finally{
+      setShowDeleteBookModel({
+        status: false,
+        id: ""
+      })
+    }
+    
   };
 
   const handleApplyFilter = (newFilters) => {
@@ -62,25 +93,56 @@ export function BooksPage() {
   /* ---------------- filtering ---------------- */
 
   const filteredBooks = books.filter((book) => {
-    const matchesSearch =
-      book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      book.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      book.isbn.includes(searchQuery);
+  const matchesSearch =
+    book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    book.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    book.isbn.includes(searchQuery);
 
-    const matchesCategory =
-      filters.categories.length === 0 ||
-      filters.categories.includes(book.category);
+  const matchesGenre =
+    filters.genres.length === 0 ||
+    filters.genres.includes(book.genre);
 
-    const matchesStatus =
-      filters.statuses.length === 0 ||
-      filters.statuses.includes(
-        book.availableCopies > 0 ? "Available" : "Borrowed"
+  const matchesStatus =
+    filters.statuses.length === 0 ||
+    filters.statuses.includes(
+      book.availableCopies > 0 ? "Available" : "Borrowed"
+    );
+
+  return matchesSearch && matchesGenre && matchesStatus;
+});
+
+
+ const activeFilterCount =
+  filters.genres.length + filters.statuses.length;
+
+  const handleAddBook = async (formDataValues) => {
+    try {
+      const payload = {
+        title: formDataValues.title,
+        author: formDataValues.author,
+        isbn: formDataValues.isbn,
+        genre: formDataValues.genre,
+        publisher: formDataValues.publisher,
+        publishedYear: Number(formDataValues.publishYear),
+        totalCopies: Number(formDataValues.totalCopies),
+      };
+
+
+      const formData = new FormData();
+
+      formData.append(
+        "data",
+        new Blob([JSON.stringify(payload)], {
+          type: "application/json",
+        })
       );
 
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
-
-  const activeFilterCount = filters.categories.length + filters.statuses.length;
+      await addBook(formData).unwrap();
+      toast.success("Book added successfully");
+    } catch (err) {
+      toast.error(err?.data?.error || "Failed to add book");
+    }
+  };
 
   /* ---------------- UI ---------------- */
 
@@ -170,7 +232,7 @@ export function BooksPage() {
 
                     <td className="px-6 py-4">
                       <Badge className="bg-blue-100 text-blue-700">
-                        {book.category}
+                        {book.genre}
                       </Badge>
                     </td>
 
@@ -211,7 +273,10 @@ export function BooksPage() {
 
                           <DropdownMenuItem
                             className="text-red-600"
-                            onClick={() => handleDeleteBook(book.id)}
+                            onClick={() => setShowDeleteBookModel({
+                              status: true,
+                              id: book.id
+                            })}
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
                             Delete
@@ -227,13 +292,51 @@ export function BooksPage() {
         </div>
       </div>
 
+      {showDeleteBookModel.status && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-[90%] max-w-sm shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Confirm Delete
+            </h3>
+
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+              Are you sure you want to Delete the book?
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowDeleteBookModel({
+                  status: false,
+                  id: ""
+                })}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={()=> handleDeleteBook(showDeleteBookModel.id)}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Dialogs */}
-      <AddBookDialog open={showAddDialog} onOpenChange={setShowAddDialog} />
+      <AddBookDialog
+        open={showAddDialog}
+        onOpenChange={setShowAddDialog}
+        onAddBook={handleAddBook}
+      />
 
       <EditBookDialog
         open={showEditDialog}
         onOpenChange={setShowEditDialog}
         book={selectedBook}
+        onEditBook={handleEditBook}
       />
 
       <BookDetailsDialog

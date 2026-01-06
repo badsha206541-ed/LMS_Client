@@ -2,6 +2,7 @@ import { useAppSelector } from "../../../redux/hooks";
 import {
   useGetLibrarianStatsQuery,
   useGetPendingReturnsQuery,
+  useGetTodayActivityQuery
 } from "../../../redux/features/dashboard/dashboardApi";
 
 import { DashboardHeader } from "./DashboardHeader";
@@ -54,6 +55,9 @@ export function LibrarianHome() {
     isError: isPendingError,
   } = useGetPendingReturnsQuery();
 
+  const {
+data: todayActivity, isLoading: isTodayActivityLoading
+  } = useGetTodayActivityQuery();
   const avatarName =
     user?.name
       ?.split(" ")
@@ -72,7 +76,7 @@ export function LibrarianHome() {
       <Stats stats={stats} isLoading={isStatsLoading} isError={false} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <TodayActivity activities={todayActivity} />
+        <TodayActivity activities={todayActivity} isLoading={isTodayActivityLoading} />
         <PendingReturns
           pendingReturns={pendingReturns}
           isLoading={isPendingLoading}

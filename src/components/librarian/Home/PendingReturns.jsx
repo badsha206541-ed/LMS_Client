@@ -2,9 +2,31 @@ import { Avatar, AvatarFallback } from "../../ui/Avatar";
 import { Badge } from "../../ui/Badge";
 import { Button } from "../../ui/Button";
 import { useNavigate } from "react-router-dom";
+import { useSendReminderToReturnMutation } from "../../../redux/features/dashboard/dashboardApi";
+import { showLoader, hideLoader } from "../../../redux/features/alert/loaderSlice";
+import { useAppDispatch } from "../../../redux/hooks";
+import toast from "react-hot-toast";
 
 export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const [sendReminder] = useSendReminderToReturnMutation();
+
+
+  const handleSendReminder = async (e, transactionId)=>{
+    dispatch(showLoader())
+    e.preventDefault();
+
+    try {
+      const res = await sendReminder(transactionId).unwrap();
+      toast.success("A Reminder to return or Renew the Book has been send successfully")
+    } catch (error) {
+      toast.error("Send Reminder failed, please try after some time");
+    }
+    finally{
+      dispatch(hideLoader())
+    }
+  } 
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
@@ -55,7 +77,7 @@ export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
         !isError &&
         pendingReturns.map((item) => (
           <div
-            key={item.id}
+            key={item.transactionIdd}
             className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg mb-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">
@@ -95,6 +117,7 @@ export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
               size="sm"
               variant="outline"
               className="w-full mt-2 border-gray-200 dark:border-gray-700"
+              onClick= {(e)=> handleSendReminder(e, item.transactionId)}
             >
               Send Reminder
             </Button>

@@ -20,7 +20,8 @@ export const authApi = createApi({
         data,
       }),
     }),
-    resendotp: builder.mutation({
+
+    resendOtp: builder.mutation({
       query: (data) => ({
         url: "/auth/resend-otp",
         method: "POST",

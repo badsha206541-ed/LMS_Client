@@ -34,6 +34,7 @@ import { PendingRequests } from "./components/librarian/PendingRequest.jsx";
 import { SettingsPage as NewSettings } from "./components/member/settings/SettingsPage.jsx";
 import { NotificationsPage } from "./pages/Notifications/NotificationsPage.jsx";
 import { GlobalAlert } from "./components/common/GlobalAlert";
+import MascotLogin from "./components/login/MascotLogin.jsx";
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />} errorElement={<RouterErrorPage />}>
@@ -41,7 +42,7 @@ export const router = createBrowserRouter(
       <Route index element={<Navigate to="/login" replace />} />
       {/* Public Routes */}
       <Route element={<GuestRoute />}>
-        <Route path="login" element={<LoginPage />} />
+        <Route path="login" element={<MascotLogin />} />
         <Route path="2fa" element={<TwoFactorAuth />} />
       </Route>
 

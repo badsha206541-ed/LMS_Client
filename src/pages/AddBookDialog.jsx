@@ -6,8 +6,8 @@ import {
   DialogTitle,
   DialogFooter,
 } from "../components/ui/dialog";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
 import { Label } from "../components/ui/Label";
 import { Textarea } from "../components/ui/textarea";
 import {
@@ -23,32 +23,38 @@ export function AddBookDialog({ open, onOpenChange, onAddBook }) {
     title: "",
     author: "",
     isbn: "",
-    category: "",
+    genre: "",
     publisher: "",
-    publishYear: "",
-    copies: "",
-    description: "",
+    publishedYear: "",
+    totalCopies: "",
   });
+
+
+  console.log(formData);
+  
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
     onAddBook({
-      ...formData,
-      id: Date.now(),
-      status: "Available",
-      copies: parseInt(formData.copies, 10),
+      title: formData.title,
+      author: formData.author,
+      isbn: formData.isbn,
+      genre: formData.genre.toUpperCase(), // backend enum
+      publisher: formData.publisher,
+      publishedYear: Number(formData.publishedYear),
+      totalCopies: Number(formData.totalCopies),
     });
+
 
     setFormData({
       title: "",
       author: "",
       isbn: "",
-      category: "",
+      genre: "",
       publisher: "",
-      publishYear: "",
-      copies: "",
-      description: "",
+      publishedYear: "",
+      totalCopies: "",
     });
 
     onOpenChange(false);
@@ -114,24 +120,20 @@ export function AddBookDialog({ open, onOpenChange, onAddBook }) {
                 Category *
               </Label>
               <Select
-                value={formData.category}
+                value={formData.genre}
                 onValueChange={(value) =>
-                  setFormData({ ...formData, category: value })
+                  setFormData({ ...formData, genre: value })
                 }
               >
-                <SelectTrigger className="bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600">
-                  <SelectValue placeholder="Select category" />
+                <SelectTrigger>
+                  <SelectValue placeholder="Select genre" />
                 </SelectTrigger>
-                <SelectContent className="bg-white dark:bg-gray-800">
-                  <SelectItem value="Fiction">Fiction</SelectItem>
-                  <SelectItem value="Non-Fiction">Non-Fiction</SelectItem>
-                  <SelectItem value="Science">Science</SelectItem>
-                  <SelectItem value="Technology">Technology</SelectItem>
-                  <SelectItem value="History">History</SelectItem>
-                  <SelectItem value="Biography">Biography</SelectItem>
-                  <SelectItem value="Fantasy">Fantasy</SelectItem>
-                  <SelectItem value="Romance">Romance</SelectItem>
-                  <SelectItem value="Mystery">Mystery</SelectItem>
+                <SelectContent>
+                  <SelectItem value="FICTION">Fiction</SelectItem>
+                  <SelectItem value="NON_FICTION">Non-Fiction</SelectItem>
+                  <SelectItem value="SCIENCE">Science</SelectItem>
+                  <SelectItem value="TECHNOLOGY">Technology</SelectItem>
+                  <SelectItem value="HISTORY">History</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -157,11 +159,10 @@ export function AddBookDialog({ open, onOpenChange, onAddBook }) {
               </Label>
               <Input
                 type="number"
-                value={formData.publishYear}
+                value={formData.publishedYear}
                 onChange={(e) =>
-                  setFormData({ ...formData, publishYear: e.target.value })
+                  setFormData({ ...formData, publishedYear: e.target.value })
                 }
-                className="bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600"
               />
             </div>
 
@@ -173,11 +174,10 @@ export function AddBookDialog({ open, onOpenChange, onAddBook }) {
               <Input
                 type="number"
                 min="1"
-                value={formData.copies}
+                value={formData.totalCopies}
                 onChange={(e) =>
-                  setFormData({ ...formData, copies: e.target.value })
+                  setFormData({ ...formData, totalCopies: e.target.value })
                 }
-                className="bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600"
                 required
               />
             </div>

@@ -47,12 +47,12 @@ export function BookDetailsDialog({
 
                 <Badge
                   className={
-                    book.availableCopies > 0 === "Available" || book.available
+                    book.availableCopies > 0 
                       ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                       : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400"
                   }
                 >
-                  {book.status || (book.available ? "Available" : "Borrowed")}
+                   {book.status || (book.available ? "Available" : "Borrowed")}
                 </Badge>
               </div>
               <div className="flex items-center gap-1 mb-4">
@@ -75,13 +75,15 @@ export function BookDetailsDialog({
 
           <div className="space-y-4 mb-6">
             <div className="grid grid-cols-2 gap-4">
+              {book.isbn && (
               <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                 <Hash className="w-5 h-5 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-gray-500 dark:text-gray-400">ISBN</p>
-                  <p className="text-gray-900 dark:text-white">{book.isbn}</p>
+                   <p className="text-gray-900 dark:text-white">{book.isbn}</p>
                 </div>
               </div>
+              )}
 
               {book.publisher && (
                 <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
@@ -97,7 +99,9 @@ export function BookDetailsDialog({
                 </div>
               )}
 
-              {book.publishYear && (
+              {book.
+publishedYear
+ && (
                 <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                   <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
                   <div>
@@ -105,13 +109,15 @@ export function BookDetailsDialog({
                       Publish Year
                     </p>
                     <p className="text-gray-900 dark:text-white">
-                      {book.publishYear}
+                      {book.
+publishedYear
+}
                     </p>
                   </div>
                 </div>
               )}
 
-              {book.copies !== undefined && book.copies !== null && (
+              {book.availableCopies !== undefined && book.availableCopies !== null && (
                 <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                   <BookOpen className="w-5 h-5 text-gray-400 mt-0.5" />
                   <div>
@@ -119,7 +125,7 @@ export function BookDetailsDialog({
                       Available Copies
                     </p>
                     <p className="text-gray-900 dark:text-white">
-                      {book.copies}
+                      {book.availableCopies}
                     </p>
                   </div>
                 </div>
@@ -166,7 +172,7 @@ export function BookDetailsDialog({
 
           <div className="flex gap-3">
             {userRole === "member" &&
-              (book.available || book.status === "Available") && (
+              (book.availableCopies  > 0 || book.requestStatus === "Available") && (
                 <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
                   Request Book
                 </Button>

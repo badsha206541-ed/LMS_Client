@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Search, BookOpen, User, Calendar } from "lucide-react";
-import { Input } from "../ui/input";
-import { Button } from "../ui/button";
-import { Label } from "../ui/label";
+import { Input } from "../ui/Input";
+import { Button } from "../ui/Button";
+import { Label } from "../ui/Label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/Tabs";
 
 export function IssueReturnPage() {

@@ -16,7 +16,7 @@ export function SettingsSection({
         <div className="flex items-center gap-3">
           <Icon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
           <h2 className="text-gray-900 dark:text-white">{title}</h2>
-          {title === "Data Management" && (
+          {["Email Preferences", "Data Management"].includes(title) && (
             <span
               className="
     ml-auto
