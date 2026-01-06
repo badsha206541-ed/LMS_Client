@@ -34,7 +34,12 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
     { to: "/admin/borrowed", label: "Borrowed Books", icon: BookMarked },
     { to: "/admin/users", label: "Users", icon: Users },
     { to: "/admin/reports", label: "Reports", icon: BarChart3 },
-    { to: "/admin/notifications", label: "Notifications", icon: Bell, badge: 3 },
+    {
+      to: "/admin/notifications",
+      label: "Notifications",
+      icon: Bell,
+      badge: 3,
+    },
     { to: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
@@ -76,7 +81,19 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
               <BookOpen className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h2 className="text-gray-900 dark:text-white">Library</h2>
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  Library
+                </h2>
+
+                <span
+                  className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
+                 rounded bg-yellow-100 text-yellow-800
+                 dark:bg-yellow-900/40 dark:text-yellow-300"
+                >
+                  beta
+                </span>
+              </div>
               <div className="flex items-center gap-1.5 mt-1">
                 <Shield className="w-3 h-3 text-blue-600" />
                 <span className="text-blue-600 dark:text-blue-400">Admin</span>

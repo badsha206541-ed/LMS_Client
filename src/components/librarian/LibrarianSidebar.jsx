@@ -96,7 +96,19 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
             </div>
 
             <div>
-              <h2 className="text-gray-900 dark:text-white">Library</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  Library
+                </h2>
+
+                <span
+                  className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
+                 rounded bg-yellow-100 text-yellow-800
+                 dark:bg-yellow-900/40 darsk:text-yellow-300"
+                >
+                  beta
+                </span>
+              </div>
               <div className="flex items-center gap-1.5 mt-1">
                 <Briefcase className="w-3 h-3 text-purple-600" />
                 <span className="text-purple-600 dark:text-purple-400">
