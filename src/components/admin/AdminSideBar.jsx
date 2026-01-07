@@ -10,6 +10,7 @@ import {
   BarChart3,
   Shield,
   X,
+  Info
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -41,6 +42,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       badge: 3,
     },
     { to: "/admin/settings", label: "Settings", icon: Settings },
+     { to: '/admin/teams', label: 'About Team', icon: Info },s
   ];
 
   return (

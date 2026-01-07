@@ -149,7 +149,8 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
   return (
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">Books</h1>
           <p className="text-gray-500 dark:text-gray-400">
@@ -169,7 +170,7 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
       {/* Search & Filter */}
       <div className="bg-white dark:bg-gray-800 rounded-xl border">
         <div className="p-6 border-b">
-          <div className="flex gap-4">
+         <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
@@ -179,7 +180,6 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
                 className="pl-10"
               />
             </div>
-
             <Button
               variant="outline"
               className="relative"
@@ -197,24 +197,18 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-900/50 border-b">
               <tr>
-                {[
-                  "Title",
-                  "Author",
-                  "ISBN",
-                  "Category",
-                  "Status",
-                  "Copies",
-                  "Actions",
-                ].map((h) => (
-                  <th key={h} className="px-6 py-3 text-left">
-                    {h}
-                  </th>
-                ))}
-              </tr>
+               <th className="px-6 py-3">Title</th>
+    <th className="px-6 py-3 hidden lg:table-cell">Author</th>
+    <th className="px-6 py-3 hidden xl:table-cell">ISBN</th>
+    <th className="px-6 py-3">Category</th>
+    <th className="px-6 py-3">Status</th>
+    <th className="px-6 py-3 hidden lg:table-cell">Copies</th>
+    <th className="px-6 py-3">Actions</th>
+  </tr>
             </thead>
 
             <tbody className="divide-y">
@@ -226,9 +220,9 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
                     key={book.id}
                     className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   >
-                    <td className="px-6 py-4">{book.title}</td>
+                    <td className="px-6 py-4 hidden lg:table-cell">{book.title}</td>
                     <td className="px-6 py-4">{book.author}</td>
-                    <td className="px-6 py-4">{book.isbn}</td>
+                    <td className="px-6 py-4 hidden xl:table-cell">{book.isbn}</td>
 
                     <td className="px-6 py-4">
                       <Badge className="bg-blue-100 text-blue-700">
@@ -248,7 +242,7 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
                       </Badge>
                     </td>
 
-                    <td className="px-6 py-4">{book.totalCopies}</td>
+                    <td className="px-6 py-4 hidden lg:table-cell">{book.totalCopies}</td>
 
                     <td className="px-6 py-4">
                       <DropdownMenu>
@@ -290,6 +284,70 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
             </tbody>
           </table>
         </div>
+
+              {/* Mobile Cards */}
+<div className="md:hidden space-y-4 p-4">
+  {isLoading ? (
+    <BooksTableSkeleton rows={3} cols={1} />
+  ) : (
+    filteredBooks.map((book) => (
+      <div
+        key={book.id}
+        className="bg-white dark:bg-gray-800 rounded-xl border p-4 shadow-sm"
+      >
+        <div className="flex justify-between items-start">
+          <div>
+            <h3 className="font-semibold text-gray-900 dark:text-white">
+              {book.title}
+            </h3>
+            <p className="text-sm text-gray-500">{book.author}</p>
+          </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                <MoreVertical className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => handleViewDetails(book)}>
+                <Eye className="w-4 h-4 mr-2" /> View
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleEdit(book)}>
+                <Edit className="w-4 h-4 mr-2" /> Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="text-red-600"
+                onClick={() =>
+                  setShowDeleteBookModel({ status: true, id: book.id })
+                }
+              >
+                <Trash2 className="w-4 h-4 mr-2" /> Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="flex gap-2 mt-3 flex-wrap">
+          <Badge className="bg-blue-100 text-blue-700">
+            {book.genre}
+          </Badge>
+
+          <Badge
+            className={
+              book.availableCopies > 0
+                ? "bg-green-100 text-green-700"
+                : "bg-yellow-100 text-yellow-700"
+            }
+          >
+            {book.availableCopies > 0 ? "Available" : "Borrowed"}
+          </Badge>
+        </div>
+      </div>
+    ))
+  )}
+</div>
       </div>
 
       {showDeleteBookModel.status && (

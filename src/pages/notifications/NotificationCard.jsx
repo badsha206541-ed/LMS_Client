@@ -20,7 +20,7 @@ export function NotificationCard({ notification }) {
             </h3>
 
             {!notification.read && (
-              <Badge className="bg-blue-600 text-xs">New</Badge>
+              <Badge className="bg-blue-600 text-xs h-min">New</Badge>
             )}
           </div>
 

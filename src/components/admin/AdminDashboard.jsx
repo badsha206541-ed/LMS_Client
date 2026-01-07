@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./AdminSideBar";
 import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
+import { Footer } from "../../pages/footer/Footer";
 
 export default function AdminDashboard() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -20,6 +21,7 @@ export default function AdminDashboard() {
 
       <main className="flex-1 overflow-auto">
         <Outlet context={themeActions} />
+        <Footer/>
       </main>
     </div>
   );

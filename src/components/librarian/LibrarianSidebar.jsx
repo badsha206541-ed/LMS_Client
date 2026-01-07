@@ -10,6 +10,8 @@ import {
   Briefcase,
   X,
   Bell,
+  Clock,
+  Info
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -19,6 +21,7 @@ import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
 import { useState } from "react";
 import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
+import { ComingSoonWrapper } from "../common/ComingSoonWrapper.jsx";
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -39,7 +42,12 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
 
   const menuItems = [
     { to: "/librarian", label: "Home", icon: Home, end: true },
-    { to: "/librarian/issue-return", label: "Issue & Return", icon: RefreshCw },
+    {
+      to: "/librarian/issue-return",
+      label: "Issue & Return",
+      icon: RefreshCw,
+      futureEnhance: true,
+    },
     {
       to: "/librarian/pending-requests",
       label: "Pending Requests",
@@ -55,6 +63,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       badge: unreadCount > 0 ? unreadCount : null,
     },
     { to: "/librarian/settings", label: "Settings", icon: Settings },
+     { to: '/librarian/teams', label: 'About Team', icon: Info },
   ];
 
   return (
@@ -132,27 +141,52 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.2, duration: 0.5 }}
                 >
-                  <NavLink
-                    to={item.to}
-                    end={item.end}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={({ isActive }) =>
-                      `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                      }`
-                    }
-                  >
-                    <Icon className="w-5 h-5 flex-shrink-0" />
-                    <span className="flex-1 text-left">{item.label}</span>
+                  {item?.futureEnhance ? (
+                    <ComingSoonWrapper message="Issue & Return are coming soon 🚀">
+                     <div
+    className="
+      w-full flex items-center gap-3 px-4 py-3 rounded-lg
+      text-gray-400 dark:text-gray-500
+      cursor-not-allowed
+    "
+    title="Coming soon"
+  >
+    <Icon className="w-5 h-5 flex-shrink-0" />
+    <span className="flex-1 text-left">{item.label}</span>
 
-                    {item.badge && (
-                      <Badge className="bg-red-600 text-white px-1.5 py-0 min-w-5 h-5 flex items-center justify-center">
-                        {item.badge}
-                      </Badge>
-                    )}
-                  </NavLink>
+    <Clock
+      className="
+        w-4 h-4
+        text-yellow-500
+        dark:text-yellow-400
+        ml-auto
+      "
+    />
+  </div>
+                    </ComingSoonWrapper>
+                  ) : (
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={({ isActive }) =>
+                        `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
+                          isActive
+                            ? "bg-blue-600 text-white"
+                            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        }`
+                      }
+                    >
+                      <Icon className="w-5 h-5 flex-shrink-0" />
+                      <span className="flex-1 text-left">{item.label}</span>
+
+                      {item.badge && (
+                        <Badge className="bg-red-600 text-white px-1.5 py-0 min-w-5 h-5 flex items-center justify-center">
+                          {item.badge}
+                        </Badge>
+                      )}
+                    </NavLink>
+                  )}
                 </motion.li>
               );
             })}

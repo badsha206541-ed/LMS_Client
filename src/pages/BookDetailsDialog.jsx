@@ -16,10 +16,14 @@ export function BookDetailsDialog({
 }) {
   if (!book) return null;
   const rating = +(Math.random() * (5 - 3) + 3).toFixed(1);
+  console.log(book);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-gray-800 max-w-2xl">
+      <DialogContent className=" bg-white dark:bg-gray-800
+    w-[95vw] max-w-2xl
+    max-h-[90vh] overflow-y-auto
+    rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             Book Details
@@ -27,9 +31,11 @@ export function BookDetailsDialog({
         </DialogHeader>
 
         <div className="py-4">
-          <div className="flex gap-6 mb-6">
-            <div className="w-48 h-72 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
-              <BookOpen className="w-16 h-16 text-white" />
+         <div className="flex flex-col sm:flex-row gap-6 mb-6">
+
+            <div className=" w-full sm:w-48
+    h-48 sm:h-72 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
+              <BookOpen className="w-14 h-14 sm:w-16 sm:h-16 text-white" />
             </div>
 
             <div className="flex-1">
@@ -47,15 +53,16 @@ export function BookDetailsDialog({
 
                 <Badge
                   className={
-                    book.availableCopies > 0 
+                    book.availableCopies > 0
                       ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                       : "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400"
                   }
                 >
-                   {book.status || (book.available ? "Available" : "Borrowed")}
+                  {book.status ||
+                    (book.availableCopies > 0 ? "Available" : "Borrowed")}
                 </Badge>
               </div>
-              <div className="flex items-center gap-1 mb-4">
+              <div className="flex flex-wrap items-center gap-1 mb-4">
                 {[1, 2, 3, 4, 5].map((i) => (
                   <Star
                     key={i}
@@ -74,15 +81,15 @@ export function BookDetailsDialog({
           </div>
 
           <div className="space-y-4 mb-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {book.isbn && (
-              <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                <Hash className="w-5 h-5 text-gray-400 mt-0.5" />
-                <div>
-                  <p className="text-gray-500 dark:text-gray-400">ISBN</p>
-                   <p className="text-gray-900 dark:text-white">{book.isbn}</p>
+                <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                  <Hash className="w-5 h-5 text-gray-400 mt-0.5" />
+                  <div>
+                    <p className="text-gray-500 dark:text-gray-400">ISBN</p>
+                    <p className="text-gray-900 dark:text-white">{book.isbn}</p>
+                  </div>
                 </div>
-              </div>
               )}
 
               {book.publisher && (
@@ -99,37 +106,32 @@ export function BookDetailsDialog({
                 </div>
               )}
 
-              {book.
-publishedYear
- && (
-                <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                  <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
-                  <div>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      Publish Year
-                    </p>
-                    <p className="text-gray-900 dark:text-white">
-                      {book.
-publishedYear
-}
-                    </p>
-                  </div>
+              <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
+                <div>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Publish Year
+                  </p>
+                  <p className="text-gray-900 dark:text-white">
+                    {book.publishedYear || "N/A"}
+                  </p>
                 </div>
-              )}
+              </div>
 
-              {book.availableCopies !== undefined && book.availableCopies !== null && (
-                <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                  <BookOpen className="w-5 h-5 text-gray-400 mt-0.5" />
-                  <div>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      Available Copies
-                    </p>
-                    <p className="text-gray-900 dark:text-white">
-                      {book.availableCopies}
-                    </p>
+              {book.availableCopies !== undefined &&
+                book.availableCopies !== null && (
+                  <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                    <BookOpen className="w-5 h-5 text-gray-400 mt-0.5" />
+                    <div>
+                      <p className="text-gray-500 dark:text-gray-400">
+                        Available Copies
+                      </p>
+                      <p className="text-gray-900 dark:text-white">
+                        {book.availableCopies}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
               {book.borrowedDate && (
                 <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
@@ -172,7 +174,8 @@ publishedYear
 
           <div className="flex gap-3">
             {userRole === "member" &&
-              (book.availableCopies  > 0 || book.requestStatus === "Available") && (
+              (book.availableCopies > 0 ||
+                book.requestStatus === "Available") && (
                 <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
                   Request Book
                 </Button>

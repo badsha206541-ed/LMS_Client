@@ -58,6 +58,13 @@ export const usersApi = createApi({
       query: () => "/users/librarians",
     }),
 
+    getAllmember : builder.query({
+      query: ()=>({
+        url: `/librarian/sidebar/managemembers`,
+        method: "GET"
+      })
+    }),
+
     updateName: builder.mutation({
       query: ({ userId, name }) => ({
         url: `/member/sidebar/${userId}/name`,
@@ -71,6 +78,12 @@ export const usersApi = createApi({
         method: "PUT",
         data: { oldPassword, newPassword },
       }),
+    }),
+    getmemberInfo : builder.query({
+      query: (memberId)=>({
+        url: `/librarian/sidebar/memmberDetails/${memberId}`,
+        method: 'GET'
+      })
     }),
 
     // extra
@@ -86,4 +99,6 @@ export const {
   useMarkAllAsReadMutation,
   useUpdateNameMutation,
   useChangePasswordMutation,
+  useGetAllmemberQuery,
+  useGetmemberInfoQuery
 } = usersApi;

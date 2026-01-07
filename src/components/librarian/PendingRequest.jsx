@@ -35,6 +35,8 @@ import {
   useRejectReturnBookMutation,
 } from "../../redux/features/books/booksApi";
 import toast from "react-hot-toast";
+import { PendingRequestsSkeleton } from "../common/skeleton/PendingRequestSkeleton";
+import { PendingRequestsMobileSkeleton } from "../common/skeleton/PendingRequestMobileSkeleton";
 
 export function PendingRequests({ onMenuClick = () => {} }) {
   const {
@@ -146,8 +148,6 @@ export function PendingRequests({ onMenuClick = () => {} }) {
     }
   };
 
-  console.log(requests);
-
   return (
     <div className="p-4 md:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="flex items-center gap-3 mb-6 md:mb-8">
@@ -200,6 +200,90 @@ export function PendingRequests({ onMenuClick = () => {} }) {
         </div>
       </div>
 
+      {/* Mobile Card View */}
+<div className="md:hidden space-y-4">
+  {isLoadingPendingRequests ? (
+    <PendingRequestsMobileSkeleton />
+  ) : filteredRequests.length > 0 ? (
+    filteredRequests.map((request) => (
+      <div
+        key={request.id}
+        className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 space-y-2"
+      >
+        <div className="flex justify-between items-center">
+          <span className="text-gray-900 dark:text-white font-semibold">
+            Req-ID : {request.id}
+          </span>
+          <Badge
+            className={
+              request.requestType === "issue"
+                ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+                : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+            }
+          >
+            {request.requestType === "issue" ? "Issue" : "Return"}
+          </Badge>
+        </div>
+
+        <div className="text-gray-900 dark:text-white">
+          {request.userName}
+        </div>
+
+        <div className="text-gray-900 dark:text-white">
+          {request.bookTitle}
+        </div>
+
+        <div className="text-gray-500 dark:text-gray-400">
+          {request.requestDate}
+          {request.dueDate && <div>Due: {request.dueDate}</div>}
+        </div>
+
+        <div className="flex gap-2">
+          {request.status === "pending" ? (
+            <>
+              <Button
+                size="sm"
+                className="flex-1 bg-green-600 hover:bg-green-700"
+                onClick={() => handleAction(request, "approve")}
+              >
+                <CheckCircle className="w-4 h-4 mr-1" />
+                {(selectedRequest?.id === request.id && isBorrowApproving) || isReturnApproving
+                  ? "Approving"
+                  : "Approve"}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="flex-1 border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-500/70 dark:text-red-400 dark:hover:bg-red-900/30 dark:hover:text-red-300"
+                onClick={() => handleAction(request, "reject")}
+              >
+                <XCircle className="w-4 h-4 mr-1" />
+                {(selectedRequest?.id === request.id && isBorrowRejecting) || isReturnRejecting
+                  ? "Rejecting"
+                  : "Reject"}
+              </Button>
+            </>
+          ) : (
+            <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+              {request.message ? (
+                <>
+                  <MessageSquare className="w-4 h-4" />
+                  <span className="truncate">{request.message}</span>
+                </>
+              ) : (
+                <span>No message</span>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    ))
+  ) : (
+    <div className="text-gray-500 dark:text-gray-400 text-center">No requests found</div>
+  )}
+</div>
+
+
       {/* Desktop Table View */}
       <div className="hidden md:block bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors">
         <div className="overflow-x-auto">
@@ -227,13 +311,11 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {isLoadingPendingRequests && (
-                <tr>
-                  <td>Books are loading</td>
-                </tr>
+             {isLoadingPendingRequests && (
+                <PendingRequestsSkeleton/>
               )}
-              {filteredRequests.map((request) => (
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              {!isLoadingPendingRequests &&  filteredRequests.map((request) => (
                 <tr
                   key={request.id}
                   className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -291,16 +373,30 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                           onClick={() => handleAction(request, "approve")}
                         >
                           <CheckCircle className="w-4 h-4 mr-1" />
-                          Approve
+                          {(selectedRequest?.id === request.id &&
+                            isBorrowApproving) ||
+                          isReturnApproving
+                            ? "Approving"
+                            : "Approve"}
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="border-red-600 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                          className="
+    border-red-500 text-red-600
+    hover:bg-red-50 hover:text-red-700
+    dark:border-red-500/70 dark:text-red-400
+    dark:hover:bg-red-900/30 dark:hover:text-red-300
+    transition-colors
+  "
                           onClick={() => handleAction(request, "reject")}
                         >
                           <XCircle className="w-4 h-4 mr-1" />
-                          Reject
+                          {(selectedRequest?.id === request.id &&
+                            isBorrowRejecting) ||
+                          isReturnRejecting
+                            ? "Rejecting"
+                            : "Reject"}
                         </Button>
                       </div>
                     ) : (

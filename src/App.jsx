@@ -35,6 +35,7 @@ import { SettingsPage as NewSettings } from "./components/member/settings/Settin
 import { NotificationsPage } from "./pages/Notifications/NotificationsPage.jsx";
 import { GlobalAlert } from "./components/common/GlobalAlert";
 import MascotLogin from "./components/login/MascotLogin.jsx";
+import { AboutTeamPage } from "./pages/AboutTeamPage.jsx";
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />} errorElement={<RouterErrorPage />}>
@@ -56,6 +57,7 @@ export const router = createBrowserRouter(
           <Route path="reports" element={<ReportsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<NewSettings />} />
+          <Route path="teams" element= {<AboutTeamPage/>} />
         </Route>
       </Route>
 
@@ -68,6 +70,7 @@ export const router = createBrowserRouter(
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<NewSettings />} />
+          <Route path="teams" element= {<AboutTeamPage/>} />
         </Route>
       </Route>
 
@@ -82,6 +85,7 @@ export const router = createBrowserRouter(
           <Route path="issue-return" element={<IssueReturnPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<NewSettings />} />
+          <Route path="teams" element= {<AboutTeamPage/>} />
         </Route>
       </Route>
 

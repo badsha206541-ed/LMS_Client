@@ -9,6 +9,7 @@ import {
   UserCircle,
   Bell,
   X,
+  Info
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -48,6 +49,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       badge: unreadCount > 0 ? unreadCount : null,
     },
     { to: "/member/settings", label: "Settings", icon: Settings },
+    { to: '/member/teams', label: 'About Team', icon: Info },
   ];
 
   return (

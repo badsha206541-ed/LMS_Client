@@ -3,6 +3,7 @@ import { Sidebar } from "./LibrarianSidebar";
 import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
 import { useAppDispatch } from "../../redux/hooks";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import { Footer } from "../../pages/footer/Footer";
 
 export function LibrarianDashboard({ onLogout }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -33,7 +34,7 @@ export function LibrarianDashboard({ onLogout }) {
       />
 
       <main className="flex-1 overflow-auto">
-        <button
+         <button
           onClick={() => setIsMobileMenuOpen(true)}
           className="lg:hidden p-2 m-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
         >
@@ -51,8 +52,8 @@ export function LibrarianDashboard({ onLogout }) {
             />
           </svg>
         </button>
-
         <Outlet context={themeActions} />
+        <Footer/>
       </main>
     </div>
   );

@@ -2,130 +2,235 @@ import { Search, Filter } from "lucide-react";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
+import {Label} from "../ui/Label";
+import {Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,} from "../ui/select";
 import { Avatar, AvatarFallback } from "../ui/Avatar";
-
-const members = [
-  {
-    id: 1,
-    name: "John Smith",
-    email: "john.smith@email.com",
-    phone: "+1 234-567-8900",
-    borrowed: 3,
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Emma Johnson",
-    email: "emma.j@email.com",
-    phone: "+1 234-567-8901",
-    borrowed: 1,
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Michael Brown",
-    email: "mbrown@email.com",
-    phone: "+1 234-567-8902",
-    borrowed: 2,
-    status: "Active",
-  },
-  {
-    id: 4,
-    name: "Sarah Davis",
-    email: "sarah.d@email.com",
-    phone: "+1 234-567-8903",
-    borrowed: 0,
-    status: "Active",
-  },
-];
+import { useGetAllmemberQuery } from "../../redux/features/users/usersApi";
+import { useState } from "react";
+import { MemberDetailsDialog } from "../../pages/MemberDetailsDialog";
+import { MemberPageSkeletonDesktop, MemberPageSkeletonMobile } from "../common/skeleton/MemberPageSkeleton";
 
 export function MembersPage() {
+  const {data, isLoading: isLoadingMembers} = useGetAllmemberQuery();
+  const [searchQuery, setSearchQuery] = useState('');
+    const [filterStatus, setFilterStatus] = useState('all');
+    const [selectedMember, setSelectedMember] = useState(null);
+    const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+
+    const allMembers = data?.data ?? [];
+    console.log(data);
+    
+  
+    const filteredMembers = allMembers.filter((member) => {
+      console.log("searchQuery", searchQuery);
+      
+      const matchesSearch =
+        member?.memberName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        member?.memberEmail?.toLowerCase().includes(searchQuery.toLowerCase());
+  
+      const matchesStatus = filterStatus === 'all' || member.status === filterStatus;
+  
+      return matchesSearch && matchesStatus;
+    });
+  
+    const handleViewDetails = (member) => {
+      setSelectedMember(member);
+      setShowDetailsDialog(true);
+    };
+  
   return (
-    <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-gray-900 dark:text-white mb-1">Members</h1>
-          <p className="text-gray-500 dark:text-gray-400">
-            View and manage library members
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors">
-        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <Input
-                placeholder="Search members..."
-                className="pl-10 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
-              />
-            </div>
-            <Button
-              variant="outline"
-              className="border-gray-200 dark:border-gray-700"
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </Button>
+   <div className="p-4 md:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+        <div className="flex items-center gap-3 mb-6 md:mb-8">
+          <div className="flex-1">
+            <h1 className="text-gray-900 dark:text-white mb-1">Members</h1>
+            <p className="text-gray-500 dark:text-gray-400">Manage library members</p>
           </div>
+           <Badge className="bg-blue-600 text-white">
+            {allMembers.length} Members
+          </Badge>
         </div>
+  
+        {/* Filters Section */}
+        <div className="mb-6 bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 transition-colors">
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    
+    <div className="md:col-span-2">
+      <Label className="text-gray-700 dark:text-gray-300 mb-2 block">
+        Search
+      </Label>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Input
+          placeholder="Search by name, email..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="pl-10 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+        />
+      </div>
+    </div>
+    <div className="md:col-span-1">
+      <Label className="text-gray-700 dark:text-gray-300 mb-2 block">
+        Status
+      </Label>
+      <Select value={filterStatus} onValueChange={setFilterStatus}>
+        <SelectTrigger className="bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700">
+          <SelectValue placeholder="All Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All Status</SelectItem>
+          <SelectItem value="Active">Active</SelectItem>
+          <SelectItem value="Inactive">Inactive</SelectItem>
+        </SelectContent>
+      </Select>
+    </div>
 
-        <div className="p-6">
-          <div className="grid grid-cols-1 gap-4">
-            {members.map((member) => (
+  </div>
+</div>
+
+  
+        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 transition-colors">
+          
+          {/* Desktop View */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-700">
+                <tr>
+                  <th className="px-6 py-4 text-left text-gray-900 dark:text-white">Member Name</th>
+                  <th className="px-6 py-4 text-left text-gray-900 dark:text-white">Member Email</th>
+                  <th className="px-6 py-4 text-left text-gray-900 dark:text-white">Books</th>
+                  <th className="px-6 py-4 text-left text-gray-900 dark:text-white">Status</th>
+                  <th className="px-6 py-4 text-left text-gray-900 dark:text-white">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                {isLoadingMembers && <MemberPageSkeletonDesktop/>}
+                {filteredMembers.map((member) => (
+                  <tr key={member.memberId} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-10 w-10">
+                          <AvatarFallback className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
+                            {member?.memberName?.split(' ').map(n => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-gray-900 dark:text-white">{member?.memberName}</p>
+                          <p className="text-gray-500 dark:text-gray-400">{member?.memberId}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div>
+                        <p className="text-gray-900 dark:text-white">{member?.memberEmail}</p>
+                        <p className="text-gray-500 dark:text-gray-400">{member?.phone}</p>
+                      </div>
+                    </td>
+                    
+                    <td className="px-6 py-4">
+                      <div className="text-center">
+                        <p className="text-gray-900 dark:text-white">{member.borrowedCount}</p>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge
+                        className={
+                          member.status === 'Active'
+                            ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                            : member.status === 'Inactive'
+                            ? 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400'
+                            : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                        }
+                      >
+                        {member.status}
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-gray-200 dark:border-gray-700"
+                        onClick={() => handleViewDetails(member)}
+                      >
+                        View Details
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+  
+          {/* Mobile View */}
+          <div className="md:hidden p-4 space-y-4">
+            {isLoadingMembers  &&  <MemberPageSkeletonMobile/>}
+            {filteredMembers.map((member) => (
               <div
-                key={member.id}
-                className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700/50 transition-colors"
+                key={member.memberId}
+                className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 mb-3">
                   <Avatar className="h-12 w-12">
                     <AvatarFallback className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                      {member.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
+                      {member.memberName.split(' ').map(n => n[0]).join('')}
                     </AvatarFallback>
                   </Avatar>
-                  <div>
-                    <p className="text-gray-900 dark:text-white">
-                      {member.name}
-                    </p>
-                    <div className="flex items-center gap-4 mt-1">
-                      <p className="text-gray-500 dark:text-gray-400">
-                        {member.email}
-                      </p>
-                      <p className="text-gray-500 dark:text-gray-400">
-                        {member.phone}
-                      </p>
-                    </div>
+                  <div className="flex-1">
+                    <p className="text-gray-900 dark:text-white">{member.memberName}</p>
+                    <p className="text-gray-500 dark:text-gray-400">{member.memberId}</p>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <Badge
+                      className={
+                        member.status === 'Active'
+                          ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
+                          : member.status === 'Inactive'
+                          ? 'bg-gray-100 dark:bg-gray-900/30 text-gray-700 dark:text-gray-400'
+                          : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
+                      }
+                    >
+                      {member.status}
+                    </Badge>
+                   
                   </div>
                 </div>
-                <div className="flex items-center gap-6">
-                  <div className="text-right">
-                    <p className="text-gray-500 dark:text-gray-400">
-                      Books Borrowed
-                    </p>
-                    <p className="text-gray-900 dark:text-white">
-                      {member.borrowed}
-                    </p>
+                <div className="space-y-2 mb-3">
+                  <p className="text-gray-600 dark:text-gray-400">{member.memberEmail}</p>
+                  <p className="text-gray-600 dark:text-gray-400">{member?.phone}</p>
+                  <div className="flex items-center justify-between">
+                    <span className="text-gray-500 dark:text-gray-400">Books Borrowed:</span>
+                    <span className="text-gray-900 dark:text-white">
+                      {member.borrowedCount}
+                    </span>
                   </div>
-                  <Badge className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
-                    {member.status}
-                  </Badge>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-gray-200 dark:border-gray-700"
-                  >
-                    View Details
-                  </Button>
                 </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full border-gray-200 dark:border-gray-700"
+                  onClick={() => handleViewDetails(member)}
+                >
+                  View Details
+                </Button>
               </div>
             ))}
           </div>
         </div>
+  
+        {!isLoadingMembers && filteredMembers.length === 0 && (
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-12 border border-gray-200 dark:border-gray-700 transition-colors text-center mt-6">
+            <p className="text-gray-500 dark:text-gray-400">No members found matching your criteria</p>
+          </div>
+        )}
+  
+        <MemberDetailsDialog
+          open={showDetailsDialog}
+          onOpenChange={setShowDetailsDialog}
+          member={selectedMember}
+        />
       </div>
-    </div>
   );
 }

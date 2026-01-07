@@ -1,6 +1,5 @@
 import { Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
-import AuthenticatedLayout from "./AuthenticatedLayout.jsx";
 import Loader from "../components/common/Loader.jsx";
 import { useAppSelector, useAppDispatch } from "../redux/hooks.js";
 import { useEffect } from "react";
