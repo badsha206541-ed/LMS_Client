@@ -65,6 +65,22 @@ export const usersApi = createApi({
       })
     }),
 
+    searchMembers: builder.query({
+      query: (keyword) => ({
+        url: "/librarian/searchMembers",
+        params: { keyword },
+      }),
+      skipToken: true,
+    }),
+
+    filterMembers: builder.query({
+      query: (status) => ({
+        url: "/librarian/filterMembers",
+        params: { status },
+      }),
+      skipToken: true,
+    }),
+
     updateName: builder.mutation({
       query: ({ userId, name }) => ({
         url: `/member/sidebar/${userId}/name`,
@@ -100,5 +116,7 @@ export const {
   useUpdateNameMutation,
   useChangePasswordMutation,
   useGetAllmemberQuery,
-  useGetmemberInfoQuery
+  useGetmemberInfoQuery,
+  useSearchMembersQuery,
+  useFilterMembersQuery
 } = usersApi;

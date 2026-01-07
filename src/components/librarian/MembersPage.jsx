@@ -20,14 +20,8 @@ export function MembersPage() {
     const [filterStatus, setFilterStatus] = useState('all');
     const [selectedMember, setSelectedMember] = useState(null);
     const [showDetailsDialog, setShowDetailsDialog] = useState(false);
-
     const allMembers = data?.data ?? [];
-    console.log(data);
-    
-  
-    const filteredMembers = allMembers.filter((member) => {
-      console.log("searchQuery", searchQuery);
-      
+    const filteredMembers = allMembers.filter((member) => {      
       const matchesSearch =
         member?.memberName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         member?.memberEmail?.toLowerCase().includes(searchQuery.toLowerCase());

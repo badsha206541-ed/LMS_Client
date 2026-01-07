@@ -42,7 +42,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       badge: 3,
     },
     { to: "/admin/settings", label: "Settings", icon: Settings },
-     { to: '/admin/teams', label: 'About Team', icon: Info },s
+     { to: '/admin/teams', label: 'About Team', icon: Info },
   ];
 
   return (
