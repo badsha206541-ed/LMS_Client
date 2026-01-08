@@ -106,7 +106,7 @@ export function BookDetailsDialog({
                 </div>
               )}
 
-              <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+              {book.publishedYear &&<div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                 <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
                 <div>
                   <p className="text-gray-500 dark:text-gray-400">
@@ -116,7 +116,7 @@ export function BookDetailsDialog({
                     {book.publishedYear || "N/A"}
                   </p>
                 </div>
-              </div>
+              </div>}
 
               {book.availableCopies !== undefined &&
                 book.availableCopies !== null && (
@@ -174,14 +174,14 @@ export function BookDetailsDialog({
 
           <div className="flex gap-3">
             {userRole === "member" &&
-              (book.availableCopies > 0 ||
-                book.requestStatus === "Available") && (
+              (book.availableCopies > 0 &&
+                book.requestStatus === "NOT_REQUESTED") && (
                 <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
                   Request Book
                 </Button>
               )}
 
-            {userRole === "member" && book.borrowedDate && (
+            {userRole === "member" && book.requestStatus === "BORROWED" && (
               <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
                 Renew
               </Button>

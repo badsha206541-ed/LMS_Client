@@ -17,27 +17,30 @@ export function AboutTeamPage() {
 
       {/* Project Overview */}
       <div
-        className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 
-                dark:from-blue-900/30 dark:via-indigo-900/30 dark:to-purple-900/30
-                rounded-xl p-6 md:p-8 mb-8 border border-blue-100 dark:border-blue-800"
-      >
-        <div className="flex items-center gap-3 mb-4">
-          <Code className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-          <h2 className="text-2xl md:text-3xl text-gray-900 dark:text-white">
-            Library Management System
-          </h2>
-        </div>
-        <p className="text-gray-600 dark:text-gray-300 mb-4 max-w-3xl">
-          A modern, feature-rich library management system built with
-          cutting-edge technologies. Designed to streamline library operations
-          with role-based access, real-time updates, and a beautiful dark mode
-          interface.
-        </p>
-        <div className="flex items-center gap-2 text-blue-500 dark:text-blue-100 ">
-          <Heart className="w-5 h-5 fill-current" />
-          <span>Built with passion and dedication</span>
-        </div>
-      </div>
+  className="
+    bg-gradient-to-r from-blue-50 to-indigo-50
+    dark:from-blue-900/20 dark:to-indigo-900/20
+    rounded-lg
+    p-4 md:p-5
+    mb-6
+    border border-blue-100 dark:border-blue-800
+  "
+>
+  <div className="flex items-center gap-2 mb-2">
+    <Code className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+    <h2 className="text-lg md:text-xl font-semibold text-gray-900 dark:text-white">
+      Library Management System
+    </h2>
+  </div>
+
+  <p className="text-sm md:text-base text-gray-600 dark:text-gray-300 mb-3 max-w-2xl">
+    A modern library management system with role-based access, real-time updates,
+    and a clean dark-mode interface.
+  </p>
+
+  <div className="flex items-center gap-2 text-blue-500 dark:text-blue-100 "> <Heart className="w-5 h-5 fill-current" /> <span>Built with passion and dedication</span> </div>
+</div>
+
 
       {/* Team Members */}
       <div className="mb-8">
@@ -208,12 +211,22 @@ export function AboutTeamPage() {
           love to hear from you! Reach out to any team member or contact us at:
         </p>
         <a
-          href="mailto:team@library-system.com"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
-        >
-          <Mail className="w-5 h-5" />
-          lms@employdemysolutions.com
-        </a>
+  href="mailto:team@library-system.com"
+  className="
+    inline-flex items-center gap-2
+    px-4 sm:px-6 py-3
+    bg-blue-600 hover:bg-blue-700
+    text-white rounded-lg
+    transition-colors
+    max-w-full
+  "
+>
+  <Mail className="w-5 h-5 shrink-0" />
+  <span className="break-all text-sm sm:text-base">
+    lms@employdemysolutions.com
+  </span>
+</a>
+
       </div>
     </div>
   );
