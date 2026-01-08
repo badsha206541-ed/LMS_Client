@@ -201,88 +201,94 @@ export function PendingRequests({ onMenuClick = () => {} }) {
       </div>
 
       {/* Mobile Card View */}
-<div className="md:hidden space-y-4">
-  {isLoadingPendingRequests ? (
-    <PendingRequestsMobileSkeleton />
-  ) : filteredRequests.length > 0 ? (
-    filteredRequests.map((request) => (
-      <div
-        key={request.id}
-        className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 space-y-2"
-      >
-        <div className="flex justify-between items-center">
-          <span className="text-gray-900 dark:text-white font-semibold">
-            Req-ID : {request.id}
-          </span>
-          <Badge
-            className={
-              request.requestType === "issue"
-                ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
-                : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-            }
-          >
-            {request.requestType === "issue" ? "Issue" : "Return"}
-          </Badge>
-        </div>
+      {console.log(filteredRequests.length + "ength")}
+      <div className="md:hidden space-y-4">
+        {isLoadingPendingRequests ? (
+          <PendingRequestsMobileSkeleton />
+        ) : filteredRequests.length > 0 ? (
+          filteredRequests.map((request) => (
+            <div
+              key={request.id}
+              className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 space-y-2"
+            >
+              <div className="flex justify-between items-center">
+                <span className="text-gray-900 dark:text-white font-semibold">
+                  Req-ID : {request.id}
+                </span>
+                <Badge
+                  className={
+                    request.requestType === "issue"
+                      ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+                      : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                  }
+                >
+                  {request.requestType === "issue" ? "Issue" : "Return"}
+                </Badge>
+              </div>
 
-        <div className="text-gray-900 dark:text-white">
-          {request.userName}
-        </div>
+              <div className="text-gray-900 dark:text-white">
+                {request.userName}
+              </div>
 
-        <div className="text-gray-900 dark:text-white">
-          {request.bookTitle}
-        </div>
+              <div className="text-gray-900 dark:text-white">
+                {request.bookTitle}
+              </div>
 
-        <div className="text-gray-500 dark:text-gray-400">
-          {request.requestDate}
-          {request.dueDate && <div>Due: {request.dueDate}</div>}
-        </div>
+              <div className="text-gray-500 dark:text-gray-400">
+                {request.requestDate}
+                {request.dueDate && <div>Due: {request.dueDate}</div>}
+              </div>
 
-        <div className="flex gap-2">
-          {request.status === "pending" ? (
-            <>
-              <Button
-                size="sm"
-                className="flex-1 bg-green-600 hover:bg-green-700"
-                onClick={() => handleAction(request, "approve")}
-              >
-                <CheckCircle className="w-4 h-4 mr-1" />
-                {(selectedRequest?.id === request.id && isBorrowApproving) || isReturnApproving
-                  ? "Approving"
-                  : "Approve"}
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="flex-1 border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-500/70 dark:text-red-400 dark:hover:bg-red-900/30 dark:hover:text-red-300"
-                onClick={() => handleAction(request, "reject")}
-              >
-                <XCircle className="w-4 h-4 mr-1" />
-                {(selectedRequest?.id === request.id && isBorrowRejecting) || isReturnRejecting
-                  ? "Rejecting"
-                  : "Reject"}
-              </Button>
-            </>
-          ) : (
-            <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              {request.message ? (
-                <>
-                  <MessageSquare className="w-4 h-4" />
-                  <span className="truncate">{request.message}</span>
-                </>
-              ) : (
-                <span>No message</span>
-              )}
+              <div className="flex gap-2">
+                {request.status === "pending" ? (
+                  <>
+                    <Button
+                      size="sm"
+                      className="flex-1 bg-green-600 hover:bg-green-700"
+                      onClick={() => handleAction(request, "approve")}
+                    >
+                      <CheckCircle className="w-4 h-4 mr-1" />
+                      {(selectedRequest?.id === request.id &&
+                        isBorrowApproving) ||
+                      isReturnApproving
+                        ? "Approving"
+                        : "Approve"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 border-red-500 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-500/70 dark:text-red-400 dark:hover:bg-red-900/30 dark:hover:text-red-300"
+                      onClick={() => handleAction(request, "reject")}
+                    >
+                      <XCircle className="w-4 h-4 mr-1" />
+                      {(selectedRequest?.id === request.id &&
+                        isBorrowRejecting) ||
+                      isReturnRejecting
+                        ? "Rejecting"
+                        : "Reject"}
+                    </Button>
+                  </>
+                ) : (
+                  <div className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                    {request.message ? (
+                      <>
+                        <MessageSquare className="w-4 h-4" />
+                        <span className="truncate">{request.message}</span>
+                      </>
+                    ) : (
+                      <span>No message</span>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-          )}
-        </div>
+          ))
+        ) : (
+          <div className="text-gray-500 dark:text-gray-400 text-center">
+            No requests found
+          </div>
+        )}
       </div>
-    ))
-  ) : (
-    <div className="text-gray-500 dark:text-gray-400 text-center">No requests found</div>
-  )}
-</div>
-
 
       {/* Desktop Table View */}
       <div className="hidden md:block bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors">
@@ -311,113 +317,115 @@ export function PendingRequests({ onMenuClick = () => {} }) {
                 </th>
               </tr>
             </thead>
-             {isLoadingPendingRequests && (
-                <PendingRequestsSkeleton/>
-              )}
+            {isLoadingPendingRequests && <PendingRequestsSkeleton />}
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {!isLoadingPendingRequests &&  filteredRequests.map((request) => (
-                <tr
-                  key={request.id}
-                  className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                >
-                  <td className="px-6 py-4 text-gray-900 dark:text-white">
-                    {request.id}
-                  </td>
-                  <td className="px-6 py-4">
-                    <Badge
-                      className={
-                        request.requestType === "issue"
-                          ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
-                          : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
-                      }
-                    >
-                      {request.requestType === "issue" ? "Issue" : "Return"}
-                    </Badge>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div>
-                      <div className="text-gray-900 dark:text-white">
-                        {request.userName}
+              {!isLoadingPendingRequests && filteredRequests.length !== 0&&
+                filteredRequests.map((request) => (
+                  <tr
+                    key={request.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                  >
+                    <td className="px-6 py-4 text-gray-900 dark:text-white">
+                      {request.id}
+                    </td>
+                    <td className="px-6 py-4">
+                      <Badge
+                        className={
+                          request.requestType === "issue"
+                            ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
+                            : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
+                        }
+                      >
+                        {request.requestType === "issue" ? "Issue" : "Return"}
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div>
+                        <div className="text-gray-900 dark:text-white">
+                          {request.userName}
+                        </div>
+                        <div className="text-gray-500 dark:text-gray-400">
+                          {request.userId}
+                        </div>
                       </div>
-                      <div className="text-gray-500 dark:text-gray-400">
-                        {request.userId}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div>
+                        <div className="text-gray-900 dark:text-white">
+                          {request.bookTitle}
+                        </div>
+                        <div className="text-gray-500 dark:text-gray-400">
+                          {request.bookISBN}
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div>
-                      <div className="text-gray-900 dark:text-white">
-                        {request.bookTitle}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-gray-600 dark:text-gray-400">
+                        {request.requestDate}
                       </div>
-                      <div className="text-gray-500 dark:text-gray-400">
-                        {request.bookISBN}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="text-gray-600 dark:text-gray-400">
-                      {request.requestDate}
-                    </div>
-                    {request.dueDate && (
-                      <div className="text-gray-500 dark:text-gray-500">
-                        Due: {request.dueDate}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-6 py-4">
-                    {request.status === "pending" ? (
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          className="bg-green-600 hover:bg-green-700"
-                          onClick={() => handleAction(request, "approve")}
-                        >
-                          <CheckCircle className="w-4 h-4 mr-1" />
-                          {(selectedRequest?.id === request.id &&
-                            isBorrowApproving) ||
-                          isReturnApproving
-                            ? "Approving"
-                            : "Approve"}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="
+                      {request.dueDate && (
+                        <div className="text-gray-500 dark:text-gray-500">
+                          Due: {request.dueDate}
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      {request.status === "pending" ? (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            className="bg-green-600 hover:bg-green-700"
+                            onClick={() => handleAction(request, "approve")}
+                          >
+                            <CheckCircle className="w-4 h-4 mr-1" />
+                            {(selectedRequest?.id === request.id &&
+                              isBorrowApproving) ||
+                            isReturnApproving
+                              ? "Approving"
+                              : "Approve"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="
     border-red-500 text-red-600
     hover:bg-red-50 hover:text-red-700
     dark:border-red-500/70 dark:text-red-400
     dark:hover:bg-red-900/30 dark:hover:text-red-300
     transition-colors
   "
-                          onClick={() => handleAction(request, "reject")}
-                        >
-                          <XCircle className="w-4 h-4 mr-1" />
-                          {(selectedRequest?.id === request.id &&
-                            isBorrowRejecting) ||
-                          isReturnRejecting
-                            ? "Rejecting"
-                            : "Reject"}
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                        {request.message ? (
-                          <>
-                            <MessageSquare className="w-4 h-4" />
-                            <span className="truncate max-w-[150px]">
-                              {request.message}
-                            </span>
-                          </>
-                        ) : (
-                          <span>No message</span>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                            onClick={() => handleAction(request, "reject")}
+                          >
+                            <XCircle className="w-4 h-4 mr-1" />
+                            {(selectedRequest?.id === request.id &&
+                              isBorrowRejecting) ||
+                            isReturnRejecting
+                              ? "Rejecting"
+                              : "Reject"}
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                          {request.message ? (
+                            <>
+                              <MessageSquare className="w-4 h-4" />
+                              <span className="truncate max-w-[150px]">
+                                {request.message}
+                              </span>
+                            </>
+                          ) : (
+                            <span>No message</span>
+                          )}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
+          {filteredRequests.length === 0 && <div className="text-gray-500 dark:text-gray-400 text-center m-2">
+            No requests found
+          </div>}
         </div>
       </div>
 

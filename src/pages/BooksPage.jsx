@@ -21,7 +21,9 @@ import {
 
 import {
   useAddBookMutation,
-  useGetAllBooksQuery, useUpdateBookMutation, useDeleteBookMutation
+  useGetAllBooksQuery,
+  useUpdateBookMutation,
+  useDeleteBookMutation,
 } from "../redux/features/books/booksApi";
 import { AddBookDialog } from "./AddBookDialog";
 import { EditBookDialog } from "./EditBookDialog";
@@ -39,11 +41,11 @@ export function BooksPage() {
   const [selectedBook, setSelectedBook] = useState("");
   const [updateBook] = useUpdateBookMutation();
   const [addBook, { isLoading: isAdding }] = useAddBookMutation();
-const [deleteBook, {isLoading: isBookDeleting}] = useDeleteBookMutation();
-const [showDeleteBookModel, setShowDeleteBookModel] = useState({
-  status: false,
-  id: ""
-});
+  const [deleteBook, { isLoading: isBookDeleting }] = useDeleteBookMutation();
+  const [showDeleteBookModel, setShowDeleteBookModel] = useState({
+    status: false,
+    id: "",
+  });
   const [filters, setFilters] = useState({
     genres: [],
     statuses: [],
@@ -54,17 +56,14 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
     setShowEditDialog(true);
   };
 
-
   const handleEditBook = async (id, payload) => {
-  try {
-    const res = await updateBook({ id, data: payload }).unwrap();
-    toast.success("Book updated successfully");
-  } catch (err) {
-    toast.error(err?.data?.error || "Failed to update book");
-  }
-};
-
-  
+    try {
+      const res = await updateBook({ id, data: payload }).unwrap();
+      toast.success("Book updated successfully");
+    } catch (err) {
+      toast.error(err?.data?.error || "Failed to update book");
+    }
+  };
 
   const handleViewDetails = (book) => {
     setSelectedBook(book);
@@ -74,16 +73,15 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
   const handleDeleteBook = async (id) => {
     try {
       const res = await deleteBook(id);
-      toast.success("Book Deleted Successfully")
+      toast.success("Book Deleted Successfully");
     } catch (error) {
-      toast.error("Failed to delete Book, please try after some time")
-    }finally{
+      toast.error("Failed to delete Book, please try after some time");
+    } finally {
       setShowDeleteBookModel({
         status: false,
-        id: ""
-      })
+        id: "",
+      });
     }
-    
   };
 
   const handleApplyFilter = (newFilters) => {
@@ -93,27 +91,24 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
   /* ---------------- filtering ---------------- */
 
   const filteredBooks = books.filter((book) => {
-  const matchesSearch =
-    book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    book.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    book.isbn.includes(searchQuery);
+    const matchesSearch =
+      book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      book.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      book.isbn.includes(searchQuery);
 
-  const matchesGenre =
-    filters.genres.length === 0 ||
-    filters.genres.includes(book.genre);
+    const matchesGenre =
+      filters.genres.length === 0 || filters.genres.includes(book.genre);
 
-  const matchesStatus =
-    filters.statuses.length === 0 ||
-    filters.statuses.includes(
-      book.availableCopies > 0 ? "Available" : "Borrowed"
-    );
+    const matchesStatus =
+      filters.statuses.length === 0 ||
+      filters.statuses.includes(
+        book.availableCopies > 0 ? "Available" : "Borrowed"
+      );
 
-  return matchesSearch && matchesGenre && matchesStatus;
-});
+    return matchesSearch && matchesGenre && matchesStatus;
+  });
 
-
- const activeFilterCount =
-  filters.genres.length + filters.statuses.length;
+  const activeFilterCount = filters.genres.length + filters.statuses.length;
 
   const handleAddBook = async (formDataValues) => {
     try {
@@ -126,7 +121,6 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
         publishedYear: Number(formDataValues.publishYear),
         totalCopies: Number(formDataValues.totalCopies),
       };
-
 
       const formData = new FormData();
 
@@ -150,7 +144,6 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
     <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
-
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">Books</h1>
           <p className="text-gray-500 dark:text-gray-400">
@@ -170,7 +163,7 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
       {/* Search & Filter */}
       <div className="bg-white dark:bg-gray-800 rounded-xl border">
         <div className="p-6 border-b">
-         <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
@@ -201,28 +194,32 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-900/50 border-b">
               <tr>
-               <th className="px-6 py-3">Title</th>
-    <th className="px-6 py-3 hidden lg:table-cell">Author</th>
-    <th className="px-6 py-3 hidden xl:table-cell">ISBN</th>
-    <th className="px-6 py-3">Category</th>
-    <th className="px-6 py-3">Status</th>
-    <th className="px-6 py-3 hidden lg:table-cell">Copies</th>
-    <th className="px-6 py-3">Actions</th>
-  </tr>
+                <th className="px-6 py-3">Title</th>
+                <th className="px-6 py-3 hidden lg:table-cell">Author</th>
+                <th className="px-6 py-3 hidden xl:table-cell">ISBN</th>
+                <th className="px-6 py-3">Category</th>
+                <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3 hidden lg:table-cell">Copies</th>
+                <th className="px-6 py-3">Actions</th>
+              </tr>
             </thead>
 
             <tbody className="divide-y">
               {isLoading ? (
-                <BooksTableSkeleton rows={6} cols={7} />
+                <BooksTableSkeleton rows={8} cols={7} />
               ) : (
                 filteredBooks.map((book) => (
                   <tr
                     key={book.id}
                     className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
                   >
-                    <td className="px-6 py-4 hidden lg:table-cell">{book.title}</td>
+                    <td className="px-6 py-4 hidden lg:table-cell">
+                      {book.title}
+                    </td>
                     <td className="px-6 py-4">{book.author}</td>
-                    <td className="px-6 py-4 hidden xl:table-cell">{book.isbn}</td>
+                    <td className="px-6 py-4 hidden xl:table-cell">
+                      {book.isbn}
+                    </td>
 
                     <td className="px-6 py-4">
                       <Badge className="bg-blue-100 text-blue-700">
@@ -242,7 +239,9 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
                       </Badge>
                     </td>
 
-                    <td className="px-6 py-4 hidden lg:table-cell">{book.totalCopies}</td>
+                    <td className="px-6 py-4 hidden lg:table-cell">
+                      {book.totalCopies}
+                    </td>
 
                     <td className="px-6 py-4">
                       <DropdownMenu>
@@ -267,10 +266,12 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
 
                           <DropdownMenuItem
                             className="text-red-600"
-                            onClick={() => setShowDeleteBookModel({
-                              status: true,
-                              id: book.id
-                            })}
+                            onClick={() =>
+                              setShowDeleteBookModel({
+                                status: true,
+                                id: book.id,
+                              })
+                            }
                           >
                             <Trash2 className="w-4 h-4 mr-2" />
                             Delete
@@ -283,71 +284,80 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
               )}
             </tbody>
           </table>
+          {filteredBooks.length === 0 && (
+            <div className="text-gray-500 dark:text-gray-400 text-center m-2">
+              No Books found
+            </div>
+          )}
         </div>
 
-              {/* Mobile Cards */}
-<div className="md:hidden space-y-4 p-4">
-  {isLoading ? (
-    <BooksTableSkeleton rows={3} cols={1} />
-  ) : (
-    filteredBooks.map((book) => (
-      <div
-        key={book.id}
-        className="bg-white dark:bg-gray-800 rounded-xl border p-4 shadow-sm"
-      >
-        <div className="flex justify-between items-start">
-          <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white">
-              {book.title}
-            </h3>
-            <p className="text-sm text-gray-500">{book.author}</p>
-          </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <MoreVertical className="w-4 h-4" />
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => handleViewDetails(book)}>
-                <Eye className="w-4 h-4 mr-2" /> View
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleEdit(book)}>
-                <Edit className="w-4 h-4 mr-2" /> Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-red-600"
-                onClick={() =>
-                  setShowDeleteBookModel({ status: true, id: book.id })
-                }
+        {/* Mobile Cards */}
+        <div className="md:hidden space-y-4 p-4">
+          {isLoading ? (
+            <BooksTableSkeleton rows={3} cols={1} />
+          ) : filteredBooks.length > 0 ? (
+            filteredBooks.map((book) => (
+              <div
+                key={book.id}
+                className="bg-white dark:bg-gray-800 rounded-xl border p-4 shadow-sm"
               >
-                <Trash2 className="w-4 h-4 mr-2" /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">
+                      {book.title}
+                    </h3>
+                    <p className="text-sm text-gray-500">{book.author}</p>
+                  </div>
 
-        <div className="flex gap-2 mt-3 flex-wrap">
-          <Badge className="bg-blue-100 text-blue-700">
-            {book.genre}
-          </Badge>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
 
-          <Badge
-            className={
-              book.availableCopies > 0
-                ? "bg-green-100 text-green-700"
-                : "bg-yellow-100 text-yellow-700"
-            }
-          >
-            {book.availableCopies > 0 ? "Available" : "Borrowed"}
-          </Badge>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handleViewDetails(book)}>
+                        <Eye className="w-4 h-4 mr-2" /> View
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleEdit(book)}>
+                        <Edit className="w-4 h-4 mr-2" /> Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-red-600"
+                        onClick={() =>
+                          setShowDeleteBookModel({ status: true, id: book.id })
+                        }
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  <Badge className="bg-blue-100 text-blue-700">
+                    {book.genre}
+                  </Badge>
+
+                  <Badge
+                    className={
+                      book.availableCopies > 0
+                        ? "bg-green-100 text-green-700"
+                        : "bg-yellow-100 text-yellow-700"
+                    }
+                  >
+                    {book.availableCopies > 0 ? "Available" : "Borrowed"}
+                  </Badge>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="text-gray-500 dark:text-gray-400 text-center m-2">
+              No Books found
+            </div>
+          )}
         </div>
-      </div>
-    ))
-  )}
-</div>
       </div>
 
       {showDeleteBookModel.status && (
@@ -363,17 +373,19 @@ const [showDeleteBookModel, setShowDeleteBookModel] = useState({
 
             <div className="flex justify-end gap-3 mt-6">
               <button
-                onClick={() => setShowDeleteBookModel({
-                  status: false,
-                  id: ""
-                })}
+                onClick={() =>
+                  setShowDeleteBookModel({
+                    status: false,
+                    id: "",
+                  })
+                }
                 className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
               >
                 Cancel
               </button>
 
               <button
-                onClick={()=> handleDeleteBook(showDeleteBookModel.id)}
+                onClick={() => handleDeleteBook(showDeleteBookModel.id)}
                 className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
               >
                 Delete
