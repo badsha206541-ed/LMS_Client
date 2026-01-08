@@ -11,7 +11,7 @@ import {
   useMarkAsReturnMutation,
 } from "../redux/features/books/booksApi.js";
 import { useSendReminderToReturnMutation } from "../redux/features/dashboard/dashboardApi.js";
-import { BorrowedBooksPageSkeleton } from "../components/common/skeleton/BorrowedBooksPageSkeleton.jsx";
+import { BorrowedBooksPageSkeleton, BorrowedBooksPageSkeletonMobile } from "../components/common/skeleton/BorrowedBooksPageSkeleton.jsx";
 import { useAppDispatch } from "../redux/hooks.js";
 import toast from "react-hot-toast";
 import { useState } from "react";
@@ -191,7 +191,7 @@ export function BorrowedBooksPage() {
         <div className="md:hidden p-4 space-y-4">
           {isLoading &&
             Array.from({ length: 3 }).map((_, i) => (
-              <BorrowedBooksPageSkeleton key={i} />
+              <BorrowedBooksPageSkeletonMobile key={i} />
             ))}
 
           {!isLoading &&

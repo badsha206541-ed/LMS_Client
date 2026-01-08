@@ -29,7 +29,7 @@ export const booksApi = createApi({
         url: `/books/browse/${id}`,
         method: "GET",
       }),
-      providesTags: (result, error, id) => [{ type: "MemberBooks", id }],
+      providesTags: ["MemberBooks"],
     }),
     addBook: builder.mutation({
       query: (data) => ({
@@ -45,9 +45,9 @@ export const booksApi = createApi({
         method: "POST",
         data,
       }),
-      invalidatesTags: (result, error, { userId }) => [
-        { type: "MyBooks", id: userId },
-        { type: "MemberStats", id: userId },
+      invalidatesTags:  [
+       "MyBooks",
+        "MemberStats",
       ],
     }),
 
@@ -65,6 +65,7 @@ export const booksApi = createApi({
         method: "GET",
         params: { keyword },
       }),
+      invalidatesTags: ["MemberBooks"]
     }),
 
     filterBooksByGenre: builder.query({
@@ -73,6 +74,7 @@ export const booksApi = createApi({
         method: "GET",
         params: { genre },
       }),
+      invalidatesTags: ["MemberBooks"]
     }),
 
     updateBook: builder.mutation({
@@ -175,7 +177,7 @@ export const booksApi = createApi({
 
       async onQueryStarted({ bookId }, { dispatch, queryFulfilled }) {
         const patchResult = dispatch(
-          booksApi.util.updateQueryData("getAllBooks", undefined, (draft) => {
+          booksApi.util.updateQueryData("MemberBooks", undefined, (draft) => {
             const book = draft?.find((b) => b.id === bookId);
             if (book && book.availableCopies > 0) {
               book.availableCopies -= 1;
@@ -190,10 +192,10 @@ export const booksApi = createApi({
         }
       },
 
-      invalidatesTags: (result, error, { userId }) => [
-        { type: "MemberBooks", id: userId }, // 🔁 re-fetch member books
-        { type: "Books" }, // 🔁 re-fetch all books (optional)
-        { type: "MemberStats", id: userId }, // 🔁 re-fetch stats (optional)
+      invalidatesTags:  [
+         "MemberBooks", 
+         "Books" ,
+         "MemberStats",
       ],
     }),
   }),

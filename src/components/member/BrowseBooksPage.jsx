@@ -15,6 +15,7 @@ import {
   useGetAllBooksMemberQuery,
 
 } from "../../redux/features/books/booksApi";
+import toast from "react-hot-toast";
 
 export function BrowseBooksPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -108,8 +109,9 @@ export function BrowseBooksPage() {
         userId: user.userId,
         bookId: book.id,
       }).unwrap();
+      toast.success(`A Request to borrow "${book.title}" has been send successfully`)
     } catch (error) {
-      console.error("Borrow failed:", error);
+      toast.error("Borrow failed:", error);
     } finally {
       setBorrowingBookId(null);
     }

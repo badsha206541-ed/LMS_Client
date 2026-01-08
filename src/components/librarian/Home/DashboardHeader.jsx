@@ -2,8 +2,11 @@ import { Bell } from "lucide-react";
 import { Avatar, AvatarFallback } from "../../ui/Avatar";
 import { Badge } from "../../ui/Badge";
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
 export function DashboardHeader({ user, avatarName, hasUnread, unreadCount }) {
+  useEffect(() => {
+  }, [unreadCount]);
   return (
     <div className="mb-8">
       {/* Container: Row on all screens, but uses flex-wrap if things get too tight */}

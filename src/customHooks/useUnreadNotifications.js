@@ -7,13 +7,16 @@ export function useUnreadNotifications() {
     user?.userId,
     {
       skip: !user?.userId,
-      pollingInterval: 6000000, // poll every 30 seconds
+      pollingInterval: 3000000, // poll every 30 seconds
     }
   );
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+  console.log("Notification", notifications);
+  
 
   return {
+    notifications,
     unreadCount,
     hasUnread: unreadCount > 0,
     isLoading,

@@ -19,14 +19,14 @@ import { Badge } from "../ui/index.js";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
 import { ComingSoonWrapper } from "../common/ComingSoonWrapper.jsx";
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const { unreadCount, hasUnread } = useUnreadNotifications();
+  const { notifications, unreadCount, hasUnread } = useUnreadNotifications();
 
   const confirmLogout = async () => {
     dispatch(logout());
@@ -40,6 +40,17 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
     }
   };
 
+  const requestedNotification = notifications?.filter((notification)=>{
+    return notification.type === "REQUEST" && !notification?.read;
+  })
+
+  useEffect(()=>{
+    console.log("renderer");
+    
+  }, [notifications])
+  
+console.log(requestedNotification.length);
+
   const menuItems = [
     { to: "/librarian", label: "Home", icon: Home, end: true },
     {
@@ -52,6 +63,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       to: "/librarian/pending-requests",
       label: "Pending Requests",
       icon: BookOpen,
+      badge: requestedNotification.length > 0 ? requestedNotification.length : null
     },
     { to: "/librarian/books", label: "Manage Books", icon: Library },
     { to: "/librarian/borrowed", label: "Borrowed Books", icon: BookMarked },
@@ -79,7 +91,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       <aside
         className={`
           fixed lg:static inset-y-0 left-0 z-50
-          w-64 bg-white dark:bg-gray-800
+          w-68 bg-white dark:bg-gray-800
           border-r border-gray-200 dark:border-gray-700
           flex flex-col transition-all duration-300
           ${

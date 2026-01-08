@@ -40,7 +40,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const menuItems = [
     { to: "/member", label: "Home", icon: Home, end: true },
     { to: "/member/browse", label: "Browse Books", icon: Library },
-    { to: "/member/my-books", label: "My Books", icon: BookMarked, badge: 2 },
+    { to: "/member/my-books", label: "My Books", icon: BookMarked},
     { to: "/member/history", label: "History", icon: History },
     {
       to: "/member/notifications",

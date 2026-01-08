@@ -34,7 +34,7 @@ const myBooks = useNormalizeResponse(data);
         userId: user.userId,
         bookId: book.bookId,
       }).unwrap();
-      toast.success(`Successfully returned "${book.title}"`);
+      toast.success(`A returned request has been sent succeddfully for "${book.title}"`);
     } catch (err) {
       toast.error("Failed to return the book. Please try again.");
       console.error(err);
