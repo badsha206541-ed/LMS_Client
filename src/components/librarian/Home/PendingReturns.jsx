@@ -13,6 +13,12 @@ export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
   const [sendReminder] = useSendReminderToReturnMutation();
 
 
+  const normalizeRequest = (pendingReturns) => {
+    return Array.isArray(pendingReturns) ? pendingReturns : [];
+  };
+
+
+  pendingReturns = normalizeRequest(pendingReturns);
   const handleSendReminder = async (e, transactionId)=>{
     dispatch(showLoader())
     e.preventDefault();
@@ -77,7 +83,7 @@ export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
         !isError &&
         pendingReturns.map((item) => (
           <div
-            key={item.transactionIdd}
+            key={item.transactionId}
             className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg mb-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-2">

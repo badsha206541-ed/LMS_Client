@@ -1,6 +1,6 @@
 function MemberPageSkeletonDesktop() {
   return (
-    <div className="space-y-4 animate-pulse">
+    <>
       {[...Array(6)].map((_, i) => (
         <tr className="animate-pulse">
           {/* Member Name */}
@@ -38,7 +38,7 @@ function MemberPageSkeletonDesktop() {
           </td>
         </tr>
       ))}
-    </div>
+  </>
   );
 }
 

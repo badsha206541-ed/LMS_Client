@@ -9,27 +9,49 @@ import {Select,
   SelectTrigger,
   SelectValue,} from "../ui/select";
 import { Avatar, AvatarFallback } from "../ui/Avatar";
-import { useGetAllmemberQuery } from "../../redux/features/users/usersApi";
+import { useGetAllmemberQuery,  useSearchMembersQuery,
+  useFilterMembersQuery, } from "../../redux/features/users/usersApi";
 import { useState } from "react";
 import { MemberDetailsDialog } from "../../pages/MemberDetailsDialog";
 import { MemberPageSkeletonDesktop, MemberPageSkeletonMobile } from "../common/skeleton/MemberPageSkeleton";
 
 export function MembersPage() {
-  const {data, isLoading: isLoadingMembers} = useGetAllmemberQuery();
   const [searchQuery, setSearchQuery] = useState('');
-    const [filterStatus, setFilterStatus] = useState('all');
-    const [selectedMember, setSelectedMember] = useState(null);
-    const [showDetailsDialog, setShowDetailsDialog] = useState(false);
-    const allMembers = data?.data ?? [];
-    const filteredMembers = allMembers.filter((member) => {      
-      const matchesSearch =
-        member?.memberName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        member?.memberEmail?.toLowerCase().includes(searchQuery.toLowerCase());
-  
-      const matchesStatus = filterStatus === 'all' || member.status === filterStatus;
-  
-      return matchesSearch && matchesStatus;
-    });
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+const isSearching = searchQuery.trim().length > 0;
+const isFiltering = filterStatus !== "all";
+
+const {
+  data: allMembersData,
+  isLoading: isLoadingAll,
+} = useGetAllmemberQuery(undefined, {
+  skip: isSearching || isFiltering,
+});
+
+const {
+  data: searchData,
+  isLoading: isSearchingLoading,
+} = useSearchMembersQuery(searchQuery, {
+  skip: !isSearching,
+});
+
+const {
+  data: filterData,
+  isLoading: isFilteringLoading,
+} = useFilterMembersQuery(filterStatus === "Active", {
+  skip: !isFiltering || filterStatus === "all",
+});
+    const members =
+  searchData?.data ||
+  filterData?.data ||
+  allMembersData?.data ||
+  [];
+
+const isLoadingMembers =
+  isLoadingAll || isSearchingLoading || isFilteringLoading;
+
   
     const handleViewDetails = (member) => {
       setSelectedMember(member);
@@ -44,7 +66,7 @@ export function MembersPage() {
             <p className="text-gray-500 dark:text-gray-400">Manage library members</p>
           </div>
            <Badge className="bg-blue-600 text-white">
-            {allMembers.length} Members
+            {members.length} Members
           </Badge>
         </div>
   
@@ -102,7 +124,7 @@ export function MembersPage() {
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
                 {isLoadingMembers && <MemberPageSkeletonDesktop/>}
-                {filteredMembers.map((member) => (
+                {members.map((member) => (
                   <tr key={member.memberId} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -161,7 +183,7 @@ export function MembersPage() {
           {/* Mobile View */}
           <div className="md:hidden p-4 space-y-4">
             {isLoadingMembers  &&  <MemberPageSkeletonMobile/>}
-            {filteredMembers.map((member) => (
+            {members.map((member) => (
               <div
                 key={member.memberId}
                 className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg"
@@ -214,7 +236,7 @@ export function MembersPage() {
           </div>
         </div>
   
-        {!isLoadingMembers && filteredMembers.length === 0 && (
+        {!isLoadingMembers && members.length === 0 && (
           <div className="bg-white dark:bg-gray-800 rounded-xl p-12 border border-gray-200 dark:border-gray-700 transition-colors text-center mt-6">
             <p className="text-gray-500 dark:text-gray-400">No members found matching your criteria</p>
           </div>
