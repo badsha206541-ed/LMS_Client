@@ -62,7 +62,8 @@ export const usersApi = createApi({
       query: ()=>({
         url: `/librarian/sidebar/managemembers`,
         method: "GET"
-      })
+      }),
+      providesTags: (result, error, id) => [{ type: "All Member" }],
     }),
 
     searchMembers: builder.query({
@@ -70,7 +71,6 @@ export const usersApi = createApi({
         url: "/librarian/searchMembers",
         params: { keyword },
       }),
-      skipToken: true,
     }),
 
     filterMembers: builder.query({
@@ -78,7 +78,6 @@ export const usersApi = createApi({
         url: "/librarian/filterMembers",
         params: { status },
       }),
-      skipToken: true,
     }),
 
     updateName: builder.mutation({

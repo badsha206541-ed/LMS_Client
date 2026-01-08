@@ -24,6 +24,14 @@ export function MembersPage() {
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
 const isSearching = searchQuery.trim().length > 0;
 const isFiltering = filterStatus !== "all";
+
+const filterBoolean =
+  filterStatus === "Active"
+    ? true
+    : filterStatus === "Inactive"
+    ? false
+    : undefined;
+
 const dispatch = useAppDispatch();
 
 const {
@@ -42,19 +50,25 @@ const {
   skip: !isSearching,
 });
 
+
+
 const {
   data: filterData,
   isLoading: isFilteringLoading,
-  isFetching : isFilterfetching
-} = useFilterMembersQuery(filterStatus === "Active", {
-  skip: isSearching || !isFiltering,
+  isFetching: isFilterfetching
+} = useFilterMembersQuery(filterBoolean, {
+  skip: !isFiltering || isSearching,
 });
-    const members =
-  searchData?.data ||
-  filterData?.data ||
-  allMembersData?.data ||
-  [];
 
+  let members = [];
+
+if (isSearching) {
+  members = searchData?.data || [];
+} else if (isFiltering) {
+  members = filterData?.data || [];
+} else {
+  members = allMembersData?.data || [];
+}
 const isLoadingMembers =
   isFetchingAll || isLoadingAll || isFilterfetching || isSearchfetching;
 

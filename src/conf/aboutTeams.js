@@ -1,18 +1,6 @@
 const teamMembers = [
   {
     id: 1,
-    name: "Sk Badsha",
-    role: "AEM Developer",
-    speciality: "Java & React.js",
-    avatar: "SB",
-    url: "",
-    color:
-      "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
-    email: "badsha@employdemy.com",
-  },
-  
-  {
-    id: 2,
     name: "Shubham Kumar Singh",
     role: "Backend Developer",
     speciality: "SpringBoot and AEM",
@@ -21,6 +9,18 @@ const teamMembers = [
     email: "shubham@employdemy.com",
     color:
       "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400",
+  },
+  
+  {
+    id: 2,
+    name: "Sk Badsha",
+    role: "AEM Developer",
+    speciality: "Java & React.js",
+    avatar: "SB",
+    url: "",
+    color:
+      "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
+    email: "badsha@employdemy.com"
   },
   {
     id: 3,
