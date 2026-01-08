@@ -1,4 +1,4 @@
-import { Search, Filter } from "lucide-react";
+import { Search, User } from "lucide-react";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { Badge } from "../ui/Badge";
@@ -93,7 +93,7 @@ const isLoadingMembers =
             <p className="text-gray-500 dark:text-gray-400">Manage library members</p>
           </div>
            <Badge className="bg-blue-600 text-white">
-            {members.length} Members
+           <User size={104}/> {members.length} Members
           </Badge>
         </div>
   
