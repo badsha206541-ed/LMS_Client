@@ -48,8 +48,10 @@ export function MemberHome() {
   const navigate = useNavigate();
   const [renewBooks, { isLoading, isSuccess }] = useRenewBooksMutation();
 
-  const { data: books = useNormalizeResponse, isLoading: isRecommendedBooksLoading } =
+  let { data: books = [], isLoading: isRecommendedBooksLoading } =
     useGetRecommendedBooksQuery(user?.userId);
+
+    books = useNormalizeResponse(books);
 
   const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort(
     (a, b) => {
