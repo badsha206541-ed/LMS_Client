@@ -1,9 +1,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Badge } from '../components/ui/Badge';
 import { Avatar, AvatarFallback } from '../components/ui/Avatar';
-import { Mail, Phone, Calendar, BookOpen, User, MapPin, Clock } from 'lucide-react';
+import { Mail, BookOpen, User} from 'lucide-react';
 import { Separator } from '../components/ui/separator';
-import { useGetmemberInfoQuery } from '../redux/features/users/usersApi';
+
 
 export function MemberDetailsDialog({ open, onOpenChange, member }) {
   if (!member) return null;
@@ -20,7 +20,7 @@ export function MemberDetailsDialog({ open, onOpenChange, member }) {
           <div className="flex items-start gap-4">
             <Avatar className="h-20 w-20">
               <AvatarFallback className="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 text-2xl">
-                {member.memberName.split(' ').map((n) => n[0]).join('')}
+                {member?.memberName?.split(' ').map((n) => n[0]).join('')}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1">

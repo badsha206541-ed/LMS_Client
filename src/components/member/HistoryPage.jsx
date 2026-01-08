@@ -4,12 +4,14 @@ import { useAppSelector } from "../../redux/hooks";
 import { useBorrowedHistoryQuery } from "../../redux/features/books/booksApi";
 import { HistoryCardSkeleton } from "./historyPage/skeleton/HistoryPageSkeleton";
 import { HistoryTableSkeleton } from "./historyPage/skeleton/HistoryTableSkeleton";
-
+import { useNormalizeResponse } from "../../customHooks/useNormalizeResponse";
 export function HistoryPage() {
   const user = useAppSelector((state) => state.auth.user);
-  const { data: borrowedHistory = [], isLoading } = useBorrowedHistoryQuery(
+  const { data = [], isLoading } = useBorrowedHistoryQuery(
     user?.userId
   );
+
+const borrowedHistory = useNormalizeResponse(data);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">

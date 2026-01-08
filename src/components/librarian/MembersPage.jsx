@@ -14,7 +14,9 @@ import { useGetAllmemberQuery,  useSearchMembersQuery,
 import { useState } from "react";
 import { MemberDetailsDialog } from "../../pages/MemberDetailsDialog";
 import { MemberPageSkeletonDesktop, MemberPageSkeletonMobile } from "../common/skeleton/MemberPageSkeleton";
-
+import { useEffect } from "react";
+import { useAppDispatch } from "../../redux/hooks";
+import { showLoader, hideLoader } from "../../redux/features/alert/loaderSlice";
 export function MembersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
@@ -22,10 +24,12 @@ export function MembersPage() {
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
 const isSearching = searchQuery.trim().length > 0;
 const isFiltering = filterStatus !== "all";
+const dispatch = useAppDispatch();
 
 const {
   data: allMembersData,
   isLoading: isLoadingAll,
+  isFetching: isFetchingAll
 } = useGetAllmemberQuery(undefined, {
   skip: isSearching || isFiltering,
 });
@@ -33,6 +37,7 @@ const {
 const {
   data: searchData,
   isLoading: isSearchingLoading,
+  isFetching: isSearchfetching
 } = useSearchMembersQuery(searchQuery, {
   skip: !isSearching,
 });
@@ -40,8 +45,9 @@ const {
 const {
   data: filterData,
   isLoading: isFilteringLoading,
+  isFetching : isFilterfetching
 } = useFilterMembersQuery(filterStatus === "Active", {
-  skip: !isFiltering || filterStatus === "all",
+  skip: isSearching || !isFiltering,
 });
     const members =
   searchData?.data ||
@@ -50,9 +56,16 @@ const {
   [];
 
 const isLoadingMembers =
-  isLoadingAll || isSearchingLoading || isFilteringLoading;
+  isFetchingAll || isLoadingAll || isFilterfetching || isSearchfetching;
 
-  
+  useEffect(() => {
+      if (isLoadingMembers) {
+        dispatch(showLoader());
+      } else {
+        dispatch(hideLoader());
+      }
+    }, [isLoadingMembers, dispatch]);
+
     const handleViewDetails = (member) => {
       setSelectedMember(member);
       setShowDetailsDialog(true);

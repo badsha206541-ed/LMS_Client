@@ -9,6 +9,7 @@ import {
   useReturnBookMutation,
 } from "../../redux/features/books/booksApi";
 import { MyBooksSkeletonCard } from "./MyBooksPage/skeleton/MyBooksPageSkeleton";
+import { useNormalizeResponse } from "../../customHooks/useNormalizeResponse";
 
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("en-IN", {
@@ -19,9 +20,12 @@ const formatDate = (date) =>
 
 export function MyBooksPage() {
   const user = useAppSelector((state) => state.auth?.user);
-  const { data: myBooks = [], isLoading: isMyBooksLoading } = useMyBooksQuery(
+  const { data = [], isLoading: isMyBooksLoading } = useMyBooksQuery(
     user?.userId
   );
+
+const myBooks = useNormalizeResponse(data);
+
   const [returnBook, { isLoading: isReturning }] = useReturnBookMutation();
 
   const handleReturn = async (book) => {

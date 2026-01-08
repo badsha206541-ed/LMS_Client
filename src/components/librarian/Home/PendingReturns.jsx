@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useSendReminderToReturnMutation } from "../../../redux/features/dashboard/dashboardApi";
 import { showLoader, hideLoader } from "../../../redux/features/alert/loaderSlice";
 import { useAppDispatch } from "../../../redux/hooks";
+import { useNormalizeResponse } from "../../../customHooks/useNormalizeResponse";
 import toast from "react-hot-toast";
 
 export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
@@ -12,13 +13,8 @@ export function PendingReturns({ pendingReturns = [], isLoading, isError }) {
   const dispatch = useAppDispatch();
   const [sendReminder] = useSendReminderToReturnMutation();
 
+  pendingReturns = useNormalizeResponse(pendingReturns);
 
-  const normalizeRequest = (pendingReturns) => {
-    return Array.isArray(pendingReturns) ? pendingReturns : [];
-  };
-
-
-  pendingReturns = normalizeRequest(pendingReturns);
   const handleSendReminder = async (e, transactionId)=>{
     dispatch(showLoader())
     e.preventDefault();

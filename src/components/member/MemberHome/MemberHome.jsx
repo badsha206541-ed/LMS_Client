@@ -31,6 +31,7 @@ import {
   RecommendedBookSkeleton,
   HeaderSkeleton,
 } from "./skeletons/index.js";
+import { useNormalizeResponse } from "../../../customHooks/useNormalizeResponse.js";
 export function MemberHome() {
   const user = useAppSelector((state) => state.auth.user);
   const { data, isLoading: isMemberStatLoading } = useGetMemberStatsQuery(
@@ -47,7 +48,7 @@ export function MemberHome() {
   const navigate = useNavigate();
   const [renewBooks, { isLoading, isSuccess }] = useRenewBooksMutation();
 
-  const { data: books = [], isLoading: isRecommendedBooksLoading } =
+  const { data: books = useNormalizeResponse, isLoading: isRecommendedBooksLoading } =
     useGetRecommendedBooksQuery(user?.userId);
 
   const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort(

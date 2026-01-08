@@ -19,7 +19,7 @@ export function DashboardHeader({ user, avatarName, hasUnread, unreadCount }) {
         </div>
 
         {/* Right Side: Actions (Always together) */}
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-4 sm:gap-6 shrink-0">
           <NotificationBell hasUnread={hasUnread} unreadCount={unreadCount} />
           <Profile avatarName={avatarName} />
         </div>
