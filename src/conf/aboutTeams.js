@@ -5,7 +5,7 @@ const teamMembers = [
     role: "AEM Developer",
     speciality: "Java & React.js",
     avatar: "SB",
-    urls: "https://media.licdn.com/dms/image/v2/D5603AQG2mquN-8tAyw/profile-displayphoto-shrink_200_200/B56ZYJum24GsAY-/0/1743919935621?e=2147483647&v=beta&t=8GCVxrZLzWsZiGkZE20myz3TwSxVgowNWmPvCAkmHoY",
+    url: "https://images.pexels.com/photos/46505/swiss-shepherd-dog-dog-pet-portrait-46505.jpeg",
     color:
       "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400",
     email: "badsha@employdemy.com",
@@ -27,7 +27,7 @@ const teamMembers = [
     role: "backend developer",
     speciality: "java Frameworks and aem",
     avatar: "AS",
-    url: "",
+    url: "https://images.pexels.com/photos/2071882/pexels-photo-2071882.jpeg?cs=srgb&dl=pexels-wojciech-kumpicki-1084687-2071882.jpg&fm=jpg",
     color:
       "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400",
     email: "jtomaranjalisingh2812@gmail.com",
