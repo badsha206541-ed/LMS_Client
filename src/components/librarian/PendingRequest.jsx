@@ -201,7 +201,6 @@ export function PendingRequests({ onMenuClick = () => {} }) {
       </div>
 
       {/* Mobile Card View */}
-      {console.log(filteredRequests.length + "ength")}
       <div className="md:hidden space-y-4">
         {isLoadingPendingRequests ? (
           <PendingRequestsMobileSkeleton />

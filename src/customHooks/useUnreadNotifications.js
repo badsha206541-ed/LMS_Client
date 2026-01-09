@@ -1,24 +1,31 @@
 import { useGetNotificationsQuery } from "../redux/features/users/usersApi";
 import { useAppSelector } from "../redux/hooks";
-export function useUnreadNotifications() {
-  const user = useAppSelector((state) => state.auth.user);
 
-  const { data: notifications = [], isLoading } = useGetNotificationsQuery(
-    user?.userId,
-    {
-      skip: !user?.userId,
-      pollingInterval: 3000000, // poll every 30 seconds
-    }
+export function useNotificationBadges() {
+  const userId = useAppSelector(
+    (state) => state.auth.user?.userId
   );
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
-  console.log("Notification", notifications);
-  
+  const { data: notifications = [] } =
+    useGetNotificationsQuery(userId, {
+      skip: !userId,
+      pollingInterval: 30000,
+      refetchOnFocus: true,
+      refetchOnReconnect: true,
+    });
+
+  const notificationCount = notifications.filter(
+    (n) => !n.read
+  ).length;
+
+  const pendingRequestCount = notifications.filter(
+    (n) =>
+      n.type === "REQUEST" &&
+      !n.read
+  ).length;
 
   return {
-    notifications,
-    unreadCount,
-    hasUnread: unreadCount > 0,
-    isLoading,
+    notificationCount,
+    pendingRequestCount,
   };
 }

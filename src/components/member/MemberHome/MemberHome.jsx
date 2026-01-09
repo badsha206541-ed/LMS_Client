@@ -24,7 +24,7 @@ import {
 import { useRenewBooksMutation } from "../../../redux/features/books/booksApi";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useUnreadNotifications } from "../../../customHooks/useUnreadNotifications.js";
+import { useNotificationBadges } from "../../../customHooks/useUnreadNotifications.js";
 import {
   BorrowedBookSkeleton,
   StatCardSkeleton,
@@ -39,7 +39,7 @@ export function MemberHome() {
   );
   const [renewingBookId, setRenewingBookId] = useState(null);
   const [visibleCount, setVisibleCount] = useState(2);
-  const { unreadCount, hasUnread } = useUnreadNotifications();
+  const { notificationCount } = useNotificationBadges();
 
   const {
     data: currentlyBorrowedBooks = [],
@@ -52,10 +52,10 @@ export function MemberHome() {
     useGetRecommendedBooksQuery(user?.userId);
 
     books = useNormalizeResponse(books);
+    const hasUnread = notificationCount.length > 0;
 
   const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort(
     (a, b) => {
-      // Primary: Sort by dueStatus (RETURN_REQUESTED at top)
       if (
         a.dueStatus !== "RETURN_REQUESTED" &&
         b.dueStatus === "RETURN_REQUESTED"

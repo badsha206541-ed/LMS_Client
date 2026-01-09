@@ -9,41 +9,14 @@ import { DashboardHeader } from "./DashboardHeader";
 import { Stats } from "./Stats";
 import { TodayActivity } from "./TodayActivity";
 import { PendingReturns } from "./PendingReturns";
-import { useUnreadNotifications } from "../../../customHooks/useUnreadNotifications";
-const todayActivity = [
-  {
-    id: 1,
-    type: "issued",
-    user: "Sarah Davis",
-    book: "The Great Gatsby",
-    time: "10 mins ago",
-  },
-  {
-    id: 2,
-    type: "returned",
-    user: "James Wilson",
-    book: "1984",
-    time: "25 mins ago",
-  },
-  {
-    id: 3,
-    type: "issued",
-    user: "Emma Johnson",
-    book: "Pride and Prejudice",
-    time: "1 hour ago",
-  },
-  {
-    id: 4,
-    type: "returned",
-    user: "Michael Brown",
-    book: "The Hobbit",
-    time: "2 hours ago",
-  },
-];
+import { useNotificationBadges } from "../../../customHooks/useUnreadNotifications.js";
+
 
 export function LibrarianHome() {
   const user = useAppSelector((state) => state.auth.user);
-  const { unreadCount, hasUnread } = useUnreadNotifications();
+ const { notificationCount } = useNotificationBadges();
+const hasUnread = notificationCount > 0;
+
   const {
     data: stats,
     isLoading: isStatsLoading,
@@ -69,7 +42,7 @@ data: todayActivity, isLoading: isTodayActivityLoading
       <DashboardHeader
         user={user}
         avatarName={avatarName}
-        unreadCount={unreadCount}
+        unreadCount={notificationCount}
         hasUnread={hasUnread}
       />
 

@@ -67,6 +67,7 @@ export function TwoFactorAuth() {
       toast.success("New OTP sent! Please check your SMS/email");
       setTimeLeft(60);
       setCanResend(false);
+      setCode((prev)=> ["", "", "", "", "", ""]);
     } catch (error) {
       toast.error("Failed to resend OTP, please try after some time");
     }

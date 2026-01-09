@@ -1,4 +1,4 @@
-import { Search, Filter } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   Input,
   Button,
@@ -11,17 +11,39 @@ import {
   useMarkAsReturnMutation,
 } from "../redux/features/books/booksApi.js";
 import { useSendReminderToReturnMutation } from "../redux/features/dashboard/dashboardApi.js";
-import { BorrowedBooksPageSkeleton, BorrowedBooksPageSkeletonMobile } from "../components/common/skeleton/BorrowedBooksPageSkeleton.jsx";
+import {
+  BorrowedBooksPageSkeleton,
+  BorrowedBooksPageSkeletonMobile,
+} from "../components/common/skeleton/BorrowedBooksPageSkeleton.jsx";
 import { useAppDispatch } from "../redux/hooks.js";
 import toast from "react-hot-toast";
 import { useState } from "react";
 import { showLoader, hideLoader } from "../redux/features/alert/loaderSlice.js";
+import { useNormalizeResponse } from "../customHooks/useNormalizeResponse.js";
 
 export function BorrowedBooksPage() {
-  const { data, isLoading } = useGetAllUsersBorrowedBooksQuery();
+  const { data = [], isLoading } = useGetAllUsersBorrowedBooksQuery();
+
+
+  const books = useNormalizeResponse(data?.data);
+
   const dispatch = useAppDispatch();
+  const [searchQuery, setSearchQuery] = useState("");
   const [markAsReturn, { isLoading: isReturning }] = useMarkAsReturnMutation();
   const [selectedId, setSelectedId] = useState();
+
+  const filteredBooks = books.filter((book) => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return (
+      book.userName?.toLowerCase().includes(query) ||
+      book.bookName?.toLowerCase().includes(query) ||
+      book.status?.toLowerCase().includes(query)
+    );
+  });
+
+  console.log(filteredBooks);
+  
 
   const handleMarkAsReturn = async (e, transactionId) => {
     e.preventDefault();
@@ -33,8 +55,6 @@ export function BorrowedBooksPage() {
       console.log("Mark as Return failed, please try after some time");
     }
   };
-
-  const usersBorrowedBooks = data?.data ?? [];
 
   const [sendReminder] = useSendReminderToReturnMutation();
 
@@ -71,17 +91,12 @@ export function BorrowedBooksPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
-                placeholder="Search by user or book..."
+                placeholder="Search by user, title, status ..."
                 className="pl-10 bg-gray-50 dark:bg-gray-900 border-gray-200 dark:border-gray-700"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button
-              variant="outline"
-              className="border-gray-200 dark:border-gray-700"
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </Button>
           </div>
         </div>
 
@@ -115,7 +130,7 @@ export function BorrowedBooksPage() {
                   <BorrowedBooksPageSkeleton key={i} />
                 ))}
               {!isLoading &&
-                usersBorrowedBooks.map((record, ind) => (
+                filteredBooks?.map((record, ind) => (
                   <tr
                     key={ind}
                     className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
@@ -195,7 +210,7 @@ export function BorrowedBooksPage() {
             ))}
 
           {!isLoading &&
-            usersBorrowedBooks.map((record) => (
+            filteredBooks.map((record) => (
               <div
                 key={record.id}
                 className="bg-white dark:bg-gray-700/20 rounded-xl border p-4 shadow-sm"
@@ -221,23 +236,21 @@ export function BorrowedBooksPage() {
 
                 {/* Meta */}
                 <div className="flex flex-wrap gap-2 mt-3 text-sm flex-col">
-                 <div>
-                  <Badge
-                    className={
-                      record.status === "Active"
-                        ? "bg-blue-100 text-blue-700"
-                        : record.status === "Overdue"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-green-100 text-green-700"
-                    }
-                  >
-                    {record.status}
-                  </Badge>
+                  <div>
+                    <Badge
+                      className={
+                        record.status === "Active"
+                          ? "bg-blue-100 text-blue-700"
+                          : record.status === "Overdue"
+                          ? "bg-red-100 text-red-700"
+                          : "bg-green-100 text-green-700"
+                      }
+                    >
+                      {record.status}
+                    </Badge>
                   </div>
 
-                  <p className="text-gray-500">
-                    Borrowed: {record.borrowDate}
-                  </p>
+                  <p className="text-gray-500">Borrowed: {record.borrowDate}</p>
 
                   <p className="text-gray-500">Due: {record.dueDate}</p>
                 </div>
@@ -270,6 +283,10 @@ export function BorrowedBooksPage() {
               </div>
             ))}
         </div>
+
+        {!isLoading && filteredBooks.length === 0 && (
+          <p className="text-center text-gray-500 py-6">No records found</p>
+        )}
       </div>
     </div>
   );

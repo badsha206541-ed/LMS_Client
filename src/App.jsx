@@ -57,7 +57,7 @@ export const router = createBrowserRouter(
           <Route path="reports" element={<ReportsPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<NewSettings />} />
-          <Route path="teams" element= {<AboutTeamPage/>} />
+          {/* <Route path="teams" element= {<AboutTeamPage/>} /> */}
         </Route>
       </Route>
 
@@ -70,7 +70,7 @@ export const router = createBrowserRouter(
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<NewSettings />} />
-          {/* <Route path="teams" element= {<AboutTeamPage/>} /> */}
+          <Route path="teams" element= {<AboutTeamPage/>} />
         </Route>
       </Route>
 

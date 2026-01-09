@@ -6,12 +6,17 @@ import {
   NotificationsEmpty,
   NotificationSkeleton,
 } from "./NotificationsEmpty.jsx";
+import { useEffect } from "react";
 
 export function NotificationsPage() {
   const user = useAppSelector((state) => state.auth.user);
 
   const { notifications, isLoading, markAllAsRead, isMarking } =
     useNotifications(user?.userId);
+
+    useEffect(() => {
+      markAllAsRead(user?.userId);
+    }, []);
 
   return (
     <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">

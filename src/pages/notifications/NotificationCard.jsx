@@ -1,12 +1,25 @@
 import { Badge } from "../../components/ui/Badge";
+import { useAppSelector } from "../../redux/hooks";
 import { NotificationIcon } from "./NotificationIcon";
+import { useNavigate } from "react-router-dom";
 
 export function NotificationCard({ notification }) {
+  const navigate = useNavigate();
+  const role = useAppSelector((state)=> state.auth.user)?.role.toLowerCase();
+  
+  const handleNavigate = function(){
+    console.log("called", notification);
+    
+    if(notification.type=== 'REQUEST'){
+      navigate(`/${role}/pending-requests`);
+    }
+  }
   return (
     <div
-      className={`bg-white dark:bg-gray-800 rounded-xl p-4 border ${
+      className={`bg-white dark:bg-gray-800 rounded-xl p-4 border cursor-pointer ${
         !notification.read ? "ring-2 ring-blue-600/20" : ""
       }`}
+      onClick={handleNavigate}
     >
       <div className="flex gap-4">
         <div className="p-2 rounded-lg shrink-0">

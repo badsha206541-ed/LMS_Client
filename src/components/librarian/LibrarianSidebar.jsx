@@ -11,7 +11,7 @@ import {
   X,
   Bell,
   Clock,
-  Info
+  Info,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -19,14 +19,14 @@ import { Badge } from "../ui/index.js";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
-import { useEffect, useState } from "react";
-import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
+import { useState } from "react";
+import { useNotificationBadges } from "../../customHooks/useUnreadNotifications.js";
 import { ComingSoonWrapper } from "../common/ComingSoonWrapper.jsx";
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const { notifications, unreadCount, hasUnread } = useUnreadNotifications();
+  const { notificationCount, pendingRequestCount } = useNotificationBadges();
 
   const confirmLogout = async () => {
     dispatch(logout());
@@ -40,17 +40,6 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
     }
   };
 
-  const requestedNotification = notifications?.filter((notification)=>{
-    return notification.type === "REQUEST" && !notification?.read;
-  })
-
-  useEffect(()=>{
-    console.log("renderer");
-    
-  }, [notifications])
-  
-console.log(requestedNotification.length);
-
   const menuItems = [
     { to: "/librarian", label: "Home", icon: Home, end: true },
     {
@@ -63,7 +52,7 @@ console.log(requestedNotification.length);
       to: "/librarian/pending-requests",
       label: "Pending Requests",
       icon: BookOpen,
-      badge: requestedNotification.length > 0 ? requestedNotification.length : null
+      badge: pendingRequestCount > 0 ? pendingRequestCount : null,
     },
     { to: "/librarian/books", label: "Manage Books", icon: Library },
     { to: "/librarian/borrowed", label: "Borrowed Books", icon: BookMarked },
@@ -72,10 +61,9 @@ console.log(requestedNotification.length);
       to: "/librarian/notifications",
       label: "Notifications",
       icon: Bell,
-      badge: unreadCount > 0 ? unreadCount : null,
+      badge: notificationCount > 0 ? notificationCount : null,
     },
     { to: "/librarian/settings", label: "Settings", icon: Settings },
-     { to: '/librarian/teams', label: 'About Team', icon: Info },
   ];
 
   return (
@@ -155,26 +143,26 @@ console.log(requestedNotification.length);
                 >
                   {item?.futureEnhance ? (
                     <ComingSoonWrapper message="Issue & Return are coming soon 🚀">
-                     <div
-    className="
+                      <div
+                        className="
       w-full flex items-center gap-3 px-4 py-3 rounded-lg
       text-gray-400 dark:text-gray-500
       cursor-not-allowed
     "
-    title="Coming soon"
-  >
-    <Icon className="w-5 h-5 flex-shrink-0" />
-    <span className="flex-1 text-left">{item.label}</span>
+                        title="Coming soon"
+                      >
+                        <Icon className="w-5 h-5 shrink-0" />
+                        <span className="flex-1 text-left">{item.label}</span>
 
-    <Clock
-      className="
+                        <Clock
+                          className="
         w-4 h-4
         text-yellow-500
         dark:text-yellow-400
         ml-auto
       "
-    />
-  </div>
+                        />
+                      </div>
                     </ComingSoonWrapper>
                   ) : (
                     <NavLink

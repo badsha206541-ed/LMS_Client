@@ -18,13 +18,13 @@ import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
 import { useState } from "react";
-import { useUnreadNotifications } from "../../customHooks/useUnreadNotifications.js";
+import { useNotificationBadges } from "../../customHooks/useUnreadNotifications";
 
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const { unreadCount, hasUnread } = useUnreadNotifications();
+  const {notificationCount} = useNotificationBadges();
 
   const confirmLogout = async () => {
     dispatch(logout());
@@ -46,7 +46,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       to: "/member/notifications",
       label: "Notifications",
       icon: Bell,
-      badge: unreadCount > 0 ? unreadCount : null,
+      badge: notificationCount > 0 ? notificationCount : null,
     },
     { to: "/member/settings", label: "Settings", icon: Settings },
     { to: '/member/teams', label: 'About Team', icon: Info },

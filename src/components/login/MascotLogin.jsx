@@ -49,9 +49,14 @@ export default function Login() {
       );
       navigate("/2fa", { replace: true });
     } catch (err) {
+      let msg;
+      if(err?.data?.error || err?.error){
+       msg = "Invalid user credential";
+      }else msg = "Something went wrong";
+      
       dispatch(
         showAlert({
-          message: err?.data?.message || err?.errors || "Something went wrong",
+          message: msg,
           type: "error",
         })
       );
