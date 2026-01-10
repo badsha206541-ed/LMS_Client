@@ -25,7 +25,6 @@ import { BooksPage } from "./pages/BooksPage";
 import { BorrowedBooksPage } from "./pages/BorrowedBooksPage";
 import { MembersPage } from "./components/librarian/MembersPage";
 import { IssueReturnPage } from "./components/librarian/IssueReturnPage";
-import { SettingsPage } from "./pages/SettingsPage";
 import { Dashboard } from "./pages/Dashboard";
 import { UsersPage } from "./pages/UsersPage";
 import { ReportsPage } from "./components/admin/ReportsPage";
@@ -61,19 +60,6 @@ export const router = createBrowserRouter(
         </Route>
       </Route>
 
-      {/* Member Routes */}
-      <Route element={<ProtectedRoute requiredRoles={["member"]} />}>
-        <Route path="member" element={<MemberDashboard />}>
-          <Route index element={<MemberHome />} />
-          <Route path="browse" element={<BrowseBooksPage />} />
-          <Route path="my-books" element={<MyBooksPage />} />
-          <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="settings" element={<NewSettings />} />
-          <Route path="teams" element= {<AboutTeamPage/>} />
-        </Route>
-      </Route>
-
       {/* Librarian Routes */}
       <Route element={<ProtectedRoute requiredRoles={["librarian"]} />}>
         <Route path="librarian" element={<LibrarianDashboard />}>
@@ -86,6 +72,19 @@ export const router = createBrowserRouter(
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="settings" element={<NewSettings />} />
           {/* <Route path="teams" element= {<AboutTeamPage/>} /> */}
+        </Route>
+      </Route>
+
+      {/* Member Routes */}
+      <Route element={<ProtectedRoute requiredRoles={["member"]} />}>
+        <Route path="member" element={<MemberDashboard />}>
+          <Route index element={<MemberHome />} />
+          <Route path="browse" element={<BrowseBooksPage />} />
+          <Route path="my-books" element={<MyBooksPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="history" element={<HistoryPage />} />
+          <Route path="settings" element={<NewSettings />} />
+          <Route path="teams" element={<AboutTeamPage />} />
         </Route>
       </Route>
 

@@ -28,6 +28,7 @@ import {
 import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { DashboardSkeleton } from "../components/common/skeleton/DashboardSkeleton";
 /* Charts mock data */
 const borrowerActivityData = [
   { name: "Jan", value: 45 },
@@ -55,7 +56,7 @@ const dueWeekList = [
 
 export function Dashboard() {
   const user = useAppSelector((state) => state.auth.user);
-  const { data } = useGetDashboardStatsQuery();
+  const { data, isLoading } = useGetDashboardStatsQuery();
   const {
     data: overDueList,
     isLoading: isOverDueLoading,
@@ -79,88 +80,134 @@ export function Dashboard() {
     .join("");
 
   return (
-    <div className="p-4 md:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between gap-4 mb-8">
-        <div>
-          <h1 className="text-gray-900 dark:text-white">Hello, {name}!</h1>
-          <p className="text-gray-500 dark:text-gray-400">
-            Welcome back to your dashboard
-          </p>
+    <>
+      {isLoading && <DashboardSkeleton />}
+      <div className="md:p-8 p-4 pt-1 bg-gray-50 dark:bg-gray-900 min-h-screen">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-gray-900 dark:text-white">Hello, {name}!</h1>
+            <p className="text-gray-500 dark:text-gray-400">
+              Welcome back to your dashboard
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <NotificationBell
+              hasUnread={hasUnread}
+              unreadCount={notificationCount}
+            />
+            <Profile avatarName={avatarName} />
+          </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <NotificationBell
-            hasUnread={hasUnread}
-            unreadCount={notificationCount}
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <StatCard
+            icon={BookOpen}
+            label="Total Books"
+            value={data?.totalBooks}
+            color="blue"
           />
-          <Profile avatarName={avatarName} />
+          <StatCard
+            icon={TrendingUp}
+            label="Books Borrowed"
+            value={data?.borrowedBooks}
+            color="green"
+          />
+          <StatCard
+            icon={AlertCircle}
+            label="Overdue"
+            value={data?.overdueBooks}
+            color="red"
+          />
+          <StatCard
+            icon={Users}
+            label="Active Members"
+            value={data?.activeUsers}
+            color="cyan"
+          />
         </div>
-      </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <StatCard
-          icon={BookOpen}
-          label="Total Books"
-          value={data?.totalBooks}
-          color="blue"
-        />
-        <StatCard
-          icon={TrendingUp}
-          label="Books Borrowed"
-          value={data?.borrowedBooks}
-          color="green"
-        />
-        <StatCard
-          icon={AlertCircle}
-          label="Overdue"
-          value={data?.overdueBooks}
-          color="red"
-        />
-        <StatCard
-          icon={Users}
-          label="Active Members"
-          value={data?.activeUsers}
-          color="cyan"
-        />
-      </div>
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          <Chart title="Borrower Activity" data={borrowerActivityData} />
+          <Chart title="Page Carriers" data={pageCarriersData} />
+        </div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <Chart title="Borrower Activity" data={borrowerActivityData} />
-        <Chart title="Page Carriers" data={pageCarriersData} />
-      </div>
+        {/* Lists */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Overdue */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border">
+            <h3 className="mb-4 text-gray-900 dark:text-white">Overdue List</h3>
 
-      {/* Lists */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Overdue */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border">
-          <h3 className="mb-4 text-gray-900 dark:text-white">Overdue List</h3>
+            <div className="space-y-4">
+              {isOverdueError &&
+                toast.error("Something went wrong while getting overdue list")}
+              {!isOverDueLoading &&
+                formattedOverDue.length > 0 &&
+                formattedOverDue?.map((item) => (
+                  <div
+                    key={item.transactionId}
+                    className="flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Avatar>
+                        <AvatarFallback>
+                          {item?.borrowerName
+                            ?.split(" ")
+                            .map((n) => n[0])
+                            .join("")}
+                        </AvatarFallback>
+                      </Avatar>
 
-          <div className="space-y-4">
-            {isOverdueError &&
-              toast.error("Something went wrong while getting overdue list")}
-            {!isOverDueLoading &&
-              formattedOverDue.length > 0 &&
-              formattedOverDue?.map((item) => (
+                      <div>
+                        <p className="text-gray-900 dark:text-white">
+                          {item.borrowerName}
+                        </p>
+                        <p className="text-gray-500 dark:text-gray-400">
+                          {item.bookTitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="text-red-500 dark:text-red-400">
+                      {item.daysOverdue} days
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </div>
+
+          {/* Due in a Week */}
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border">
+            <h3 className="mb-4 text-gray-900 dark:text-white">
+              Due in a Week
+            </h3>
+
+            <div className="space-y-4">
+              {isDueSoonError &&
+                toast.error(
+                  "Something went wrong while fetching Due in a Week"
+                )}
+              {isDueSoonError && <p className="red">Something went wrong</p>}
+              {formattedDueSoon.map((item) => (
                 <div
-                  key={item.transactionId}
+                  key={item.borrowId}
                   className="flex items-center justify-between"
                 >
                   <div className="flex items-center gap-3">
                     <Avatar>
                       <AvatarFallback>
-                        {item?.borrowerName
+                        {item.memberName
                           ?.split(" ")
                           .map((n) => n[0])
                           .join("")}
                       </AvatarFallback>
                     </Avatar>
-
                     <div>
                       <p className="text-gray-900 dark:text-white">
-                        {item.borrowerName}
+                        {item.memberName}
                       </p>
                       <p className="text-gray-500 dark:text-gray-400">
                         {item.bookTitle}
@@ -168,55 +215,16 @@ export function Dashboard() {
                     </div>
                   </div>
 
-                  <span className="text-red-500 dark:text-red-400">
-                    {item.daysOverdue} days
+                  <span className="text-gray-500 dark:text-gray-400">
+                    {item.daysRemaining} days
                   </span>
                 </div>
               ))}
-          </div>
-        </div>
-
-        {/* Due in a Week */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border">
-          <h3 className="mb-4 text-gray-900 dark:text-white">Due in a Week</h3>
-
-          <div className="space-y-4">
-            {isDueSoonError &&
-              toast.error("Something went wrong while fetching Due in a Week")}
-            {isDueSoonError && <p className="red">Something went wrong</p>}
-            {formattedDueSoon.map((item) => (
-              <div
-                key={item.borrowId}
-                className="flex items-center justify-between"
-              >
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarFallback>
-                      {item.memberName
-                        ?.split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="text-gray-900 dark:text-white">
-                      {item.memberName}
-                    </p>
-                    <p className="text-gray-500 dark:text-gray-400">
-                      {item.bookTitle}
-                    </p>
-                  </div>
-                </div>
-
-                <span className="text-gray-500 dark:text-gray-400">
-                  {item.daysRemaining} days
-                </span>
-              </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

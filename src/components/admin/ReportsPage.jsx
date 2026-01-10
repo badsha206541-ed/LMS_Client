@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Download,
   TrendingUp,
@@ -21,6 +22,8 @@ import {
   LineChart,
   Line,
 } from "recharts";
+import { useEffect } from "react";
+import ReportsPageSkeleton from "../common/skeleton/ReportsPageSkeleton";
 
 const monthlyData = [
   { month: "Jan", borrowed: 145, returned: 132, newMembers: 23 },
@@ -49,142 +52,182 @@ const revenueData = [
 ];
 
 export function ReportsPage() {
+  const [loading, setLoading] = useState(true);
+
   return (
-    <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-gray-900 dark:text-white mb-1">
-            Reports & Analytics
-          </h1>
-          <p className="text-gray-500 dark:text-gray-400">
-            Comprehensive library insights
-          </p>
-        </div>
-        <Button className="bg-blue-600 hover:bg-blue-700">
-          <Download className="w-4 h-4 mr-2" />
-          Export Report
-        </Button>
-      </div>
+    <>
+      {loading && <ReportsPageSkeleton />}
+      {!loading && (
+        <div className="p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
+            <div>
+              <h1 className="text-gray-900 dark:text-white mb-1">
+                Reports & Analytics
+              </h1>
+              <p className="text-gray-500 dark:text-gray-400">
+                Comprehensive library insights
+              </p>
+            </div>
+            <Button className="bg-blue-600 hover:bg-blue-700">
+              <Download className="w-4 h-4 mr-2" />
+              Export Report
+            </Button>
+          </div>
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-gray-500 dark:text-gray-400">
-              Total Revenue
-            </span>
-            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-              <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-gray-500 dark:text-gray-400">
+                  Total Revenue
+                </span>
+                <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
+                  <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
+                </div>
+              </div>
+              <p className="text-gray-900 dark:text-white mb-1">$19,600</p>
+              <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                <TrendingUp className="w-4 h-4" />
+                <span>+12.5%</span>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-gray-500 dark:text-gray-400">
+                  Books Borrowed
+                </span>
+                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                  <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                </div>
+              </div>
+              <p className="text-gray-900 dark:text-white mb-1">1,192</p>
+              <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                <TrendingUp className="w-4 h-4" />
+                <span>+8.2%</span>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-gray-500 dark:text-gray-400">
+                  New Members
+                </span>
+                <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                  <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                </div>
+              </div>
+              <p className="text-gray-900 dark:text-white mb-1">197</p>
+              <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                <TrendingUp className="w-4 h-4" />
+                <span>+15.3%</span>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-gray-500 dark:text-gray-400">
+                  Return Rate
+                </span>
+                <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
+                  <TrendingDown className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                </div>
+              </div>
+              <p className="text-gray-900 dark:text-white mb-1">92.8%</p>
+              <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
+                <TrendingDown className="w-4 h-4" />
+                <span>-2.1%</span>
+              </div>
             </div>
           </div>
-          <p className="text-gray-900 dark:text-white mb-1">$19,600</p>
-          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
-            <TrendingUp className="w-4 h-4" />
-            <span>+12.5%</span>
-          </div>
-        </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-gray-500 dark:text-gray-400">
-              Books Borrowed
-            </span>
-            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+          {/* Charts */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+              <h3 className="text-gray-900 dark:text-white mb-4">
+                Monthly Activity
+              </h3>
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={monthlyData}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="#374151"
+                    opacity={0.1}
+                  />
+                  <XAxis dataKey="month" stroke="#9CA3AF" />
+                  <YAxis stroke="#9CA3AF" />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "#1F2937",
+                      border: "none",
+                      borderRadius: "8px",
+                      color: "#fff",
+                    }}
+                  />
+                  <Bar
+                    dataKey="borrowed"
+                    fill="#3B82F6"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="returned"
+                    fill="#10B981"
+                    radius={[4, 4, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+              <h3 className="text-gray-900 dark:text-white mb-4">
+                Books by Category
+              </h3>
+              <div className="flex items-center justify-center">
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={categoryData}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) =>
+                        `${name} ${(percent * 100).toFixed(0)}%`
+                      }
+                      outerRadius={100}
+                      fill="#8884d8"
+                      dataKey="value"
+                    >
+                      {categoryData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#1F2937",
+                        border: "none",
+                        borderRadius: "8px",
+                        color: "#fff",
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
             </div>
           </div>
-          <p className="text-gray-900 dark:text-white mb-1">1,192</p>
-          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
-            <TrendingUp className="w-4 h-4" />
-            <span>+8.2%</span>
-          </div>
-        </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-gray-500 dark:text-gray-400">
-              New Members
-            </span>
-            <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-              <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            </div>
-          </div>
-          <p className="text-gray-900 dark:text-white mb-1">197</p>
-          <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
-            <TrendingUp className="w-4 h-4" />
-            <span>+15.3%</span>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-gray-500 dark:text-gray-400">
-              Return Rate
-            </span>
-            <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-              <TrendingDown className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-            </div>
-          </div>
-          <p className="text-gray-900 dark:text-white mb-1">92.8%</p>
-          <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
-            <TrendingDown className="w-4 h-4" />
-            <span>-2.1%</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Charts */}
-      <div className="grid grid-cols-2 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-          <h3 className="text-gray-900 dark:text-white mb-4">
-            Monthly Activity
-          </h3>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={monthlyData}>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="#374151"
-                opacity={0.1}
-              />
-              <XAxis dataKey="month" stroke="#9CA3AF" />
-              <YAxis stroke="#9CA3AF" />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#1F2937",
-                  border: "none",
-                  borderRadius: "8px",
-                  color: "#fff",
-                }}
-              />
-              <Bar dataKey="borrowed" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="returned" fill="#10B981" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-          <h3 className="text-gray-900 dark:text-white mb-4">
-            Books by Category
-          </h3>
-          <div className="flex items-center justify-center">
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={categoryData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name} ${(percent * 100).toFixed(0)}%`
-                  }
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {categoryData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+            <h3 className="text-gray-900 dark:text-white mb-4">
+              Revenue Trend
+            </h3>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={revenueData}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#374151"
+                  opacity={0.1}
+                />
+                <XAxis dataKey="month" stroke="#9CA3AF" />
+                <YAxis stroke="#9CA3AF" />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: "#1F2937",
@@ -193,41 +236,18 @@ export function ReportsPage() {
                     color: "#fff",
                   }}
                 />
-              </PieChart>
+                <Line
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="#10B981"
+                  strokeWidth={3}
+                  dot={{ fill: "#10B981", r: 5 }}
+                />
+              </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
-      </div>
-
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-        <h3 className="text-gray-900 dark:text-white mb-4">Revenue Trend</h3>
-        <ResponsiveContainer width="100%" height={250}>
-          <LineChart data={revenueData}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="#374151"
-              opacity={0.1}
-            />
-            <XAxis dataKey="month" stroke="#9CA3AF" />
-            <YAxis stroke="#9CA3AF" />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#1F2937",
-                border: "none",
-                borderRadius: "8px",
-                color: "#fff",
-              }}
-            />
-            <Line
-              type="monotone"
-              dataKey="revenue"
-              stroke="#10B981"
-              strokeWidth={3}
-              dot={{ fill: "#10B981", r: 5 }}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+      )}
+    </>
   );
 }

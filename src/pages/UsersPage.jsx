@@ -12,13 +12,24 @@ import {
   DropdownMenuTrigger,
 } from "../components/ui/Dropdown-Menu";
 
-import { useGetAllUsersQuery } from "../redux/features/users/usersApi";
+import {
+  useGetAllUsersQuery,
+  useActivateUserMutation,
+} from "../redux/features/users/usersApi";
 import { AddUserDialog } from "./AddUserDialog";
-import { toast } from "sonner";
-import UserShimmer from "../components/common/Shimmer";
-
+import UserShimmer, { BooksMobileSkeleton } from "../components/common/Shimmer";
+import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
+import toast from "react-hot-toast";
 export function UsersPage() {
-  const { data: allUsers = [], isLoading } = useGetAllUsersQuery();
+  const {
+    data: allUsers = [],
+    isLoading: isAllUsersLoading,
+    isError: isAllUsersError,
+  } = useGetAllUsersQuery();
+
+  const [activateUser] = useActivateUserMutation();
+
+  const formattedUser = useNormalizeResponse(allUsers);
 
   const [users, setUsers] = useState([]);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -41,23 +52,20 @@ export function UsersPage() {
     toast.success("User deleted successfully");
   };
 
-  const handleToggleStatus = (userId) => {
-    setUsers(
-      users.map((user) =>
-        user.id === userId
-          ? {
-              ...user,
-              status: user.status === "Active" ? "Suspended" : "Active",
-            }
-          : user
-      )
-    );
-    toast.success("User status updated");
+  const handleToggleStatus = async (userId, active) => {
+    try {
+      let res = await activateUser({ userId, active }).unwrap();
+      toast.success(
+        `User is successfully ${active ? "activated" : "suspended"}`
+      );
+    } catch (error) {
+      toast.error("Failed to update user status");
+    }
   };
 
   /* ---------------- filtering ---------------- */
 
-  const filteredUsers = users.filter(
+  const filteredUsers = formattedUser?.filter(
     (user) =>
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       user.email.toLowerCase().includes(searchQuery.toLowerCase())
@@ -66,9 +74,9 @@ export function UsersPage() {
   /* ---------------- UI ---------------- */
 
   return (
-    <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+    <div className="md:p-8 p-4 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">Users</h1>
           <p className="text-gray-500 dark:text-gray-400">
@@ -88,7 +96,7 @@ export function UsersPage() {
       {/* Search */}
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
         <div className="p-6 border-b">
-          <div className="flex gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
@@ -107,106 +115,193 @@ export function UsersPage() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-gray-900/50 border-b">
-              <tr>
-                <th className="px-6 py-3 text-left">User</th>
-                <th className="px-6 py-3 text-left">Email</th>
-                <th className="px-6 py-3 text-left">Member Since</th>
-                <th className="px-6 py-3 text-left">Books Borrowed</th>
-                <th className="px-6 py-3 text-left">Status</th>
-                <th className="px-6 py-3 text-left"></th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y">
-              {isLoading ? (
-                <UserShimmer row={5} col={6} />
-              ) : filteredUsers.length === 0 ? (
+        <div className="hidden md:block overflow-x-auto">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-900/50 border-b">
                 <tr>
-                  <td
-                    colSpan="6"
-                    className="px-6 py-6 text-center text-gray-500"
-                  >
-                    No users found
-                  </td>
+                  <th className="px-6 py-3 text-left">User</th>
+                  <th className="px-6 py-3 text-left">Email</th>
+                  <th className="px-6 py-3 text-left">Role</th>
+                  <th className="px-6 py-3 text-left">Books Borrowed</th>
+                  <th className="px-6 py-3 text-left">Status</th>
+                  <th className="px-6 py-3 text-left">Actions</th>
                 </tr>
-              ) : (
-                filteredUsers.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
-                  >
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar>
-                          <AvatarFallback className="bg-blue-100 text-blue-700">
-                            {user.name
-                              .split(" ")
-                              .map((n) => n[0])
-                              .join("")}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-gray-900 dark:text-white">
-                          {user.name}
-                        </span>
-                      </div>
-                    </td>
+              </thead>
 
-                    <td className="px-6 py-4 text-gray-600">{user.email}</td>
-
-                    <td className="px-6 py-4 text-gray-600">
-                      {user.memberSince}
-                    </td>
-
-                    <td className="px-6 py-4 text-gray-600">{user.borrowed}</td>
-
-                    <td className="px-6 py-4">
-                      <Badge
-                        className={
-                          user.status === "Active"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }
-                      >
-                        {user.status}
-                      </Badge>
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>View Profile</DropdownMenuItem>
-
-                          <DropdownMenuItem>Edit</DropdownMenuItem>
-
-                          <DropdownMenuItem
-                            onClick={() => handleToggleStatus(user.id)}
-                          >
-                            {user.status === "Active" ? "Suspend" : "Activate"}
-                          </DropdownMenuItem>
-
-                          <DropdownMenuItem
-                            className="text-red-600"
-                            onClick={() => handleDeleteUser(user.id)}
-                          >
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+              <tbody className="divide-y">
+                {isAllUsersLoading ? (
+                  <UserShimmer row={5} col={6} />
+                ) : !isAllUsersLoading && filteredUsers.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan="6"
+                      className="px-6 py-6 text-center text-gray-500"
+                    >
+                      No users found
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  !isAllUsersLoading &&
+                  filteredUsers.map((user) => (
+                    <tr
+                      key={user.id}
+                      className="hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar>
+                            <AvatarFallback className="bg-blue-100 text-blue-700">
+                              {user.name
+                                ?.split(" ")
+                                .map((n) => n[0])
+                                .join("")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-gray-900 dark:text-white">
+                            {user.name}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="px-6 py-4 text-gray-600">{user.email}</td>
+
+                      <td className="px-6 py-4 text-gray-600">{user.role}</td>
+
+                      <td className="px-6 py-4 text-gray-600">
+                        {user.totalBorrowedBooks}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <Badge
+                          className={
+                            user.active
+                              ? "bg-green-100 text-green-700"
+                              : "bg-red-100 text-red-700"
+                          }
+                        >
+                          {user.active ? "Active" : "Suspended"}
+                        </Badge>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreVertical className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem>View Profile</DropdownMenuItem>
+
+                            <DropdownMenuItem>Edit</DropdownMenuItem>
+
+                            <DropdownMenuItem
+                              onClick={() =>
+                                handleToggleStatus(user.id, !user.active)
+                              }
+                            >
+                              {user.active ? "Suspend" : "Activate"}
+                            </DropdownMenuItem>
+
+                            <DropdownMenuItem
+                              className="text-red-600"
+                              onClick={() => handleDeleteUser(user.id)}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y">
+          {isAllUsersLoading ? (
+            <BooksMobileSkeleton />
+          ) : filteredUsers.length === 0 ? (
+            <div className="p-6 text-center text-gray-500">No users found</div>
+          ) : (
+            filteredUsers.map((user) => (
+              <div key={user.id} className="p-4 space-y-3">
+                <div className="flex items-center gap-3">
+                  <Avatar>
+                    <AvatarFallback className="bg-blue-100 text-blue-700">
+                      {user.name
+                        ?.split(" ")
+                        .map((n) => n[0])
+                        .join("")}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  <div className="flex-1">
+                    <p className="font-medium text-gray-900 dark:text-white">
+                      {user.name}
+                    </p>
+                    <p className="text-sm text-gray-500">{user.email}</p>
+                  </div>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreVertical className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem>View Profile</DropdownMenuItem>
+                      <DropdownMenuItem>Edit</DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() =>
+                          handleToggleStatus(user.id, !user.active)
+                        }
+                      >
+                        {user.active ? "Suspend" : "Activate"}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-red-600"
+                        onClick={() => handleDeleteUser(user.id)}
+                      >
+                        Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+
+                <div className="flex flex-wrap gap-4 text-sm">
+                  <Badge
+                    variant="outline"
+                    className={`border-1 opacity-50 ${
+                      user.role === "MEMBER"
+                        ? "border-yellow-200"
+                        : "border-red-300"
+                    }`}
+                  >
+                    {user.role}
+                  </Badge>
+                  <Badge variant="outline">
+                    Borrowed: {user.totalBorrowedBooks}
+                  </Badge>
+                  <Badge
+                    className={
+                      user.active
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                    }
+                  >
+                    {user.active ? "Active" : "Suspended"}
+                  </Badge>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
 

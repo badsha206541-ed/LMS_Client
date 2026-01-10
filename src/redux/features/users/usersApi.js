@@ -22,8 +22,17 @@ export const usersApi = createApi({
         url: "/users",
         method: "GET",
       }),
+      providesTags: ["AllUsers"],
     }),
 
+    activateUser: builder.mutation({
+      query: ({ userId, active }) => ({
+        url: `/users/activate/${userId}`,
+        method: "PUT",
+        params: { active },
+      }),
+      invalidatesTags: ["AllUsers"],
+    }),
     // correct
     addUser: builder.mutation({
       query: (body) => ({
@@ -58,10 +67,10 @@ export const usersApi = createApi({
       query: () => "/users/librarians",
     }),
 
-    getAllmember : builder.query({
-      query: ()=>({
+    getAllmember: builder.query({
+      query: () => ({
         url: `/librarian/sidebar/managemembers`,
-        method: "GET"
+        method: "GET",
       }),
       providesTags: (result, error, id) => [{ type: "All Member" }],
     }),
@@ -94,11 +103,11 @@ export const usersApi = createApi({
         data: { oldPassword, newPassword },
       }),
     }),
-    getmemberInfo : builder.query({
-      query: (memberId)=>({
+    getmemberInfo: builder.query({
+      query: (memberId) => ({
         url: `/librarian/sidebar/memmberDetails/${memberId}`,
-        method: 'GET'
-      })
+        method: "GET",
+      }),
     }),
 
     // extra
@@ -117,5 +126,6 @@ export const {
   useGetAllmemberQuery,
   useGetmemberInfoQuery,
   useSearchMembersQuery,
-  useFilterMembersQuery
+  useFilterMembersQuery,
+  useActivateUserMutation,
 } = usersApi;

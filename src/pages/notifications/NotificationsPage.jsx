@@ -14,12 +14,12 @@ export function NotificationsPage() {
   const { notifications, isLoading, markAllAsRead, isMarking } =
     useNotifications(user?.userId);
 
-    useEffect(() => {
-      markAllAsRead(user?.userId);
-    }, []);
+  useEffect(() => {
+    markAllAsRead(user?.userId);
+  }, []);
 
   return (
-    <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+    <div className="md:p-8 p-4 bg-gray-50 dark:bg-gray-900 min-h-screen">
       <NotificationsHeader
         onMarkAll={() => markAllAsRead(user.userId)}
         isMarking={isMarking}

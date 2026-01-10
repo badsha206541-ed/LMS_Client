@@ -23,8 +23,8 @@ export function BookFilterDialog({
   });
 
   useEffect(() => {
-  setFilters(currentFilters);
-}, [currentFilters]);
+    setFilters(currentFilters);
+  }, [currentFilters]);
 
   const genres = [
     "FICTION",
@@ -77,20 +77,31 @@ export function BookFilterDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white dark:bg-gray-800 max-w-md">
+      <DialogContent
+        className="bg-white dark:bg-gray-800 
+    w-[95vw] max-w-md
+    sm:rounded-xl
+    max-h-[90vh]
+    flex flex-col"
+      >
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             Filter Books
           </DialogTitle>
         </DialogHeader>
 
-        <div className="py-4 space-y-6">
+        <div className="py-4 space-y-6 overflow-y-auto pr-1">
           {/* Genre */}
           <div>
             <Label className="text-gray-700 dark:text-gray-300 mb-3 block">
               Genre
             </Label>
-            <div className="space-y-3 max-h-48 overflow-y-auto">
+            <div
+              className="
+  grid grid-cols-1 sm:grid-cols-2 gap-3
+  max-h-56 overflow-y-auto
+"
+            >
               {genres.map((genre) => (
                 <div key={genre} className="flex items-center space-x-2">
                   <Checkbox
@@ -115,7 +126,7 @@ export function BookFilterDialog({
             <Label className="text-gray-700 dark:text-gray-300 mb-3 block">
               Status
             </Label>
-            <div className="space-y-3">
+            <div className="space-y-3 sm:space-y-2">
               {statuses.map((status) => (
                 <div key={status} className="flex items-center space-x-2">
                   <Checkbox
@@ -136,18 +147,19 @@ export function BookFilterDialog({
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-3">
           <Button
             type="button"
             variant="outline"
             onClick={handleReset}
-            className="border-gray-200 dark:border-gray-700"
+            className="w-full sm:w-auto border-gray-200 dark:border-gray-700"
           >
             Reset
           </Button>
+
           <Button
             onClick={handleApply}
-            className="bg-blue-600 hover:bg-blue-700"
+            className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700"
           >
             Apply Filters
           </Button>

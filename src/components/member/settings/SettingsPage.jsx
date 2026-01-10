@@ -19,7 +19,7 @@ export function SettingsPage() {
   const sections = SETTINGS_BY_ROLE[role];
 
   return (
-    <div className="p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+    <div className="md:p-8 p-4 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       <div className="mb-8">
         <h1 className="text-gray-900 dark:text-white mb-1">Settings</h1>
         <p className="text-gray-500 dark:text-gray-400">

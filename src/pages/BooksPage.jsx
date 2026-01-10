@@ -30,7 +30,9 @@ import { EditBookDialog } from "./EditBookDialog";
 import { BookDetailsDialog } from "./BookDetailsDialog";
 import { BookFilterDialog } from "./BookFilterDialog";
 import toast from "react-hot-toast";
-import BooksTableSkeleton from "../components/common/Shimmer";
+import BooksTableSkeleton, {
+  BooksMobileSkeleton,
+} from "../components/common/Shimmer";
 export function BooksPage() {
   const { data: books = [], isLoading } = useGetAllBooksQuery();
   const [searchQuery, setSearchQuery] = useState("");
@@ -294,7 +296,7 @@ export function BooksPage() {
         {/* Mobile Cards */}
         <div className="md:hidden space-y-4 p-4">
           {isLoading ? (
-            <BooksTableSkeleton rows={3} cols={1} />
+            <BooksMobileSkeleton />
           ) : !isLoading && filteredBooks.length > 0 ? (
             filteredBooks.map((book) => (
               <div
