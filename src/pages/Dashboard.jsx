@@ -15,15 +15,19 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { useNotificationBadges } from "../customHooks/useUnreadNotifications";
 
 import { Input } from "../components/ui/Input";
 import { Avatar, AvatarFallback } from "../components/ui/Avatar";
-import { useAppSelector } from "../redux/hooks";
+import { useAppSelector, useAppNavigate } from "../redux/hooks";
 import {
   useGetDashboardStatsQuery,
   useGetDueSoonListQuery,
+  useGetOverdueBooksQuery,
 } from "../redux/features/dashboard/dashboardApi";
-
+import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
+import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 /* Charts mock data */
 const borrowerActivityData = [
   { name: "Jan", value: 45 },
@@ -52,8 +56,22 @@ const dueWeekList = [
 export function Dashboard() {
   const user = useAppSelector((state) => state.auth.user);
   const { data } = useGetDashboardStatsQuery();
-  const { data: dueSoonData } = useGetDueSoonListQuery();
+  const {
+    data: overDueList,
+    isLoading: isOverDueLoading,
+    isError: isOverdueError,
+  } = useGetOverdueBooksQuery();
 
+  const {
+    data: dueSoonList,
+    isLoading: isDueSoonLoading,
+    isError: isDueSoonError,
+  } = useGetDueSoonListQuery();
+
+  const formattedOverDue = useNormalizeResponse(overDueList);
+  const formattedDueSoon = useNormalizeResponse(dueSoonList);
+  const { notificationCount } = useNotificationBadges();
+  const hasUnread = notificationCount > 0;
   const name = user?.name || "User";
   const avatarName = name
     .split(" ")
@@ -72,23 +90,11 @@ export function Dashboard() {
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              placeholder="Search"
-              className="pl-10 w-64 bg-white dark:bg-gray-800"
-            />
-          </div>
-
-          <button className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
-            <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-          </button>
-
-          <Avatar>
-            <AvatarFallback className="bg-blue-600 text-white">
-              {avatarName}
-            </AvatarFallback>
-          </Avatar>
+          <NotificationBell
+            hasUnread={hasUnread}
+            unreadCount={notificationCount}
+          />
+          <Profile avatarName={avatarName} />
         </div>
       </div>
 
@@ -133,7 +139,52 @@ export function Dashboard() {
           <h3 className="mb-4 text-gray-900 dark:text-white">Overdue List</h3>
 
           <div className="space-y-4">
-            {dueSoonData?.map((item) => (
+            {isOverdueError &&
+              toast.error("Something went wrong while getting overdue list")}
+            {!isOverDueLoading &&
+              formattedOverDue.length > 0 &&
+              formattedOverDue?.map((item) => (
+                <div
+                  key={item.transactionId}
+                  className="flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarFallback>
+                        {item?.borrowerName
+                          ?.split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <div>
+                      <p className="text-gray-900 dark:text-white">
+                        {item.borrowerName}
+                      </p>
+                      <p className="text-gray-500 dark:text-gray-400">
+                        {item.bookTitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="text-red-500 dark:text-red-400">
+                    {item.daysOverdue} days
+                  </span>
+                </div>
+              ))}
+          </div>
+        </div>
+
+        {/* Due in a Week */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border">
+          <h3 className="mb-4 text-gray-900 dark:text-white">Due in a Week</h3>
+
+          <div className="space-y-4">
+            {isDueSoonError &&
+              toast.error("Something went wrong while fetching Due in a Week")}
+            {isDueSoonError && <p className="red">Something went wrong</p>}
+            {formattedDueSoon.map((item) => (
               <div
                 key={item.borrowId}
                 className="flex items-center justify-between"
@@ -142,12 +193,11 @@ export function Dashboard() {
                   <Avatar>
                     <AvatarFallback>
                       {item.memberName
-                        .split(" ")
+                        ?.split(" ")
                         .map((n) => n[0])
                         .join("")}
                     </AvatarFallback>
                   </Avatar>
-
                   <div>
                     <p className="text-gray-900 dark:text-white">
                       {item.memberName}
@@ -160,34 +210,6 @@ export function Dashboard() {
 
                 <span className="text-gray-500 dark:text-gray-400">
                   {item.daysRemaining} days
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Due in a Week */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border">
-          <h3 className="mb-4 text-gray-900 dark:text-white">Due in a Week</h3>
-
-          <div className="space-y-4">
-            {dueWeekList.map((item) => (
-              <div key={item.id} className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarFallback>
-                      {item.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </AvatarFallback>
-                  </Avatar>
-
-                  <p className="text-gray-900 dark:text-white">{item.name}</p>
-                </div>
-
-                <span className="text-gray-500 dark:text-gray-400">
-                  {item.days}
                 </span>
               </div>
             ))}
@@ -234,5 +256,35 @@ function Chart({ title, data }) {
         </LineChart>
       </ResponsiveContainer>
     </div>
+  );
+}
+
+function NotificationBell({ hasUnread, unreadCount }) {
+  const navigate = useAppNavigate();
+
+  return (
+    <button
+      onClick={() => navigate("/admin/notifications")}
+      className="relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+    >
+      <Bell className="w-5 h-5" />
+      {hasUnread && (
+        <Badge className="absolute -top-3 -right-3 bg-red-600 text-white text-xs">
+          {unreadCount}
+        </Badge>
+      )}
+    </button>
+  );
+}
+
+function Profile({ avatarName }) {
+  const navigate = useAppNavigate();
+
+  return (
+    <Avatar onClick={() => useAppNavigate("/admin/settings")}>
+      <AvatarFallback className="bg-green-600 text-white">
+        {avatarName}
+      </AvatarFallback>
+    </Avatar>
   );
 }

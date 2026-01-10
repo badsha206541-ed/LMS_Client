@@ -56,19 +56,25 @@ export const dashboardApi = createApi({
         url: `/librarian/dashboard/pending-returns`,
         method: "GET",
       }),
-      providesTags: ["PendingReturns"]
+      providesTags: ["PendingReturns"],
     }),
 
-     sendReminderToReturn : builder.mutation({
-      query: (transactionId)=>({
-        url : `/transactions/${transactionId}/reminder`,
-        method : "POST",
+    sendReminderToReturn: builder.mutation({
+      query: (transactionId) => ({
+        url: `/transactions/${transactionId}/reminder`,
+        method: "POST",
       }),
-      invalidatesTags: ["PendingReturns"]
+      invalidatesTags: ["PendingReturns"],
     }),
     getRecommendedBooks: builder.query({
       query: (id) => ({
         url: `/member/dashboard/${id}/recommendedbooks`,
+        method: "GET",
+      }),
+    }),
+    getOverdueBooks: builder.query({
+      query: () => ({
+        url: `/admin/dashboard/overdue`,
         method: "GET",
       }),
     }),
@@ -83,5 +89,6 @@ export const {
   useGetLibrarianStatsQuery,
   useGetTodayActivityQuery,
   useGetPendingReturnsQuery,
-  useSendReminderToReturnMutation
+  useSendReminderToReturnMutation,
+  useGetOverdueBooksQuery,
 } = dashboardApi;

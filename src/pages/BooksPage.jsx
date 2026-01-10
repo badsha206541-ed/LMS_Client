@@ -284,7 +284,7 @@ export function BooksPage() {
               )}
             </tbody>
           </table>
-          {filteredBooks.length === 0 && (
+          {!isLoading && filteredBooks.length === 0 && (
             <div className="text-gray-500 dark:text-gray-400 text-center m-2">
               No Books found
             </div>
@@ -295,7 +295,7 @@ export function BooksPage() {
         <div className="md:hidden space-y-4 p-4">
           {isLoading ? (
             <BooksTableSkeleton rows={3} cols={1} />
-          ) : filteredBooks.length > 0 ? (
+          ) : !isLoading && filteredBooks.length > 0 ? (
             filteredBooks.map((book) => (
               <div
                 key={book.id}
