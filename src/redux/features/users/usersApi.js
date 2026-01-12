@@ -1,0 +1,131 @@
+import { createApi } from "@reduxjs/toolkit/query/react";
+
+import { axiosBaseQuery } from "../axiosBaseQuery";
+
+export const usersApi = createApi({
+  reducerPath: "usersApi",
+  baseQuery: axiosBaseQuery({
+    baseUrl: "/api",
+    prepareHeaders: (headers = {}, { getState }) => {
+      const token = getState().auth?.token;
+      const newHeaders = { ...headers };
+
+      if (token) newHeaders.Authorization = `Bearer ${token}`;
+      return newHeaders;
+    },
+  }),
+
+  endpoints: (builder) => ({
+    // correct
+    getAllUsers: builder.query({
+      query: () => ({
+        url: "/users",
+        method: "GET",
+      }),
+      providesTags: ["AllUsers"],
+    }),
+
+    activateUser: builder.mutation({
+      query: ({ userId, active }) => ({
+        url: `/users/activate/${userId}`,
+        method: "PUT",
+        params: { active },
+      }),
+      invalidatesTags: ["AllUsers"],
+    }),
+    // correct
+    addUser: builder.mutation({
+      query: (body) => ({
+        url: "/users",
+        method: "POST",
+        body,
+      }),
+    }),
+    // Notifications Page
+    getNotifications: builder.query({
+      query: (userId) => ({
+        url: `/notifications/${userId}`,
+        method: "GET",
+      }),
+      providesTags: ["Notifications"],
+    }),
+
+    // Mark all as read
+    markAllAsRead: builder.mutation({
+      query: (userId) => ({
+        url: `/notifications/read-all/${userId}`,
+        method: "POST",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
+
+    // extra
+    getMembers: builder.query({
+      query: () => "/users/members",
+    }),
+    getLibrarians: builder.query({
+      query: () => "/users/librarians",
+    }),
+
+    getAllmember: builder.query({
+      query: () => ({
+        url: `/librarian/sidebar/managemembers`,
+        method: "GET",
+      }),
+      providesTags: (result, error, id) => [{ type: "All Member" }],
+    }),
+
+    searchMembers: builder.query({
+      query: (keyword) => ({
+        url: "/librarian/searchMembers",
+        params: { keyword },
+      }),
+    }),
+
+    filterMembers: builder.query({
+      query: (status) => ({
+        url: "/librarian/filterMembers",
+        params: { status },
+      }),
+    }),
+
+    updateName: builder.mutation({
+      query: ({ userId, name }) => ({
+        url: `/member/sidebar/${userId}/name`,
+        method: "PUT",
+        data: { name },
+      }),
+    }),
+    changePassword: builder.mutation({
+      query: ({ userId, oldPassword, newPassword }) => ({
+        url: `/member/sidebar/${userId}/change-password`,
+        method: "PUT",
+        data: { oldPassword, newPassword },
+      }),
+    }),
+    getmemberInfo: builder.query({
+      query: (memberId) => ({
+        url: `/librarian/sidebar/memmberDetails/${memberId}`,
+        method: "GET",
+      }),
+    }),
+
+    // extra
+  }),
+});
+
+export const {
+  useGetAllUsersQuery,
+  useGetMembersQuery,
+  useGetLibrariansQuery,
+  useAddUserMutation,
+  useGetNotificationsQuery,
+  useMarkAllAsReadMutation,
+  useUpdateNameMutation,
+  useChangePasswordMutation,
+  useGetAllmemberQuery,
+  useGetmemberInfoQuery,
+  useSearchMembersQuery,
+  useFilterMembersQuery,
+  useActivateUserMutation,
+} = usersApi;

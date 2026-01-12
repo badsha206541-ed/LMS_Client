@@ -1,0 +1,157 @@
+import {
+  BookOpen,
+  LayoutDashboard,
+  Library,
+  BookMarked,
+  Users,
+  Bell,
+  Settings,
+  LogOut,
+  BarChart3,
+  Shield,
+  X,
+  Info
+} from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+
+import { Badge } from "../ui/Badge";
+import { useAppDispatch } from "../../redux/hooks";
+import { logout } from "../../redux/features/auth/authSlice";
+import { persistor } from "../../redux/store";
+
+export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    dispatch(logout());
+    await persistor.purge();
+    navigate("/login", { replace: true });
+  };
+
+  const menuItems = [
+    { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+    { to: "/admin/books", label: "Books", icon: Library },
+    { to: "/admin/borrowed", label: "Borrowed Books", icon: BookMarked },
+    { to: "/admin/users", label: "Users", icon: Users },
+    { to: "/admin/reports", label: "Reports", icon: BarChart3 },
+    {
+      to: "/admin/notifications",
+      label: "Notifications",
+      icon: Bell,
+      badge: 3,
+    },
+    { to: "/admin/settings", label: "Settings", icon: Settings },
+    //  { to: '/admin/teams', label: 'About Team', icon: Info },
+  ];
+
+  return (
+    <>
+      {/* Mobile Overlay */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`
+          fixed lg:static inset-y-0 left-0 z-50
+          w-64 bg-white dark:bg-gray-800
+          border-r border-gray-200 dark:border-gray-700
+          flex flex-col transition-all duration-300
+          ${
+            isMobileMenuOpen
+              ? "translate-x-0"
+              : "-translate-x-full lg:translate-x-0"
+          }
+        `}
+      >
+        {/* Mobile Close */}
+        <button
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="lg:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+        >
+          <X className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+        </button>
+
+        {/* Header */}
+        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                      <BookOpen className="w-6 h-6 text-white" />
+                    </div>
+        
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                          Library
+                        </h2>
+        
+                        <span
+                          className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
+                         rounded bg-yellow-100 text-yellow-800
+                         dark:bg-yellow-900/40 dark:text-yellow-300"
+                        >
+                          beta
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <Shield className="w-3 h-3 text-blue-600" />
+                <span className="text-blue-600 dark:text-blue-400">Admin</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+        
+
+        {/* Navigation */}
+        <nav className="flex-1 p-4 overflow-y-auto">
+          <ul className="space-y-1">
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <li key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    end={item.end}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
+                        isActive
+                          ? "bg-blue-600 text-white"
+                          : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                      }`
+                    }
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="flex-1">{item.label}</span>
+
+                    {item.badge && (
+                      <Badge className="bg-red-600 text-white px-1.5 py-0 min-w-5 h-5 flex items-center justify-center">
+                        {item.badge}
+                      </Badge>
+                    )}
+                  </NavLink>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {/* Logout */}
+        <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+          >
+            <LogOut className="w-5 h-5" />
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
