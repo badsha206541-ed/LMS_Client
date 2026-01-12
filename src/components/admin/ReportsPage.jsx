@@ -52,7 +52,7 @@ const revenueData = [
 ];
 
 export function ReportsPage() {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   return (
     <>
