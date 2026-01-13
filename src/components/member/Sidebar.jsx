@@ -9,11 +9,12 @@ import {
   UserCircle,
   Bell,
   X,
-  Info
+  Info,
+  GraduationCap
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Badge } from "../ui/Badge";
+import { Badge } from "../ui/badge";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
@@ -48,6 +49,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       icon: Bell,
       badge: notificationCount > 0 ? notificationCount : null,
     },
+    {to: "/member/learning", label: "Learning", icon: GraduationCap},
     { to: "/member/settings", label: "Settings", icon: Settings },
     { to: '/member/teams', label: 'About Team', icon: Info },
   ];

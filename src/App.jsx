@@ -37,6 +37,7 @@ import MascotLogin from "./components/login/MascotLogin.jsx";
 import { AboutTeamPage } from "./pages/AboutTeamPage.jsx";
 import { WelcomePage } from "./pages/WelcomePage";
 import { RegistrationInfoPage } from "./pages/RegistrationInfoPage";
+import { LearningPage } from "./components/member/LearningPage.jsx";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -90,6 +91,7 @@ export const router = createBrowserRouter(
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<NewSettings />} />
           <Route path="teams" element={<AboutTeamPage />} />
+          <Route path="learning" element={<LearningPage/>}/>
         </Route>
       </Route>
 
