@@ -122,9 +122,9 @@ export function TwoFactorAuth() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-6 transition-colors duration-500 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center px-4 py-6 sm:p-6 transition-colors duration-500 relative overflow-hidden">
       {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[500px] bg-blue-500/10 rounded-full blur-[80px] sm:blur-[120px] pointer-events-none" />
 
       {/* Theme Toggle */}
       <Button
@@ -167,7 +167,7 @@ export function TwoFactorAuth() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="flex gap-2 sm:gap-3 justify-center">
+          <div className="flex gap-1 sm:gap-2 justify-center">
             {code.map((digit, index) => (
               <input
                 key={index}
@@ -179,7 +179,7 @@ export function TwoFactorAuth() {
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 onPaste={handlePaste}
-                className="w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                className="w-10 h-12 text-xl sm:w-12 sm:h-14 sm:text-2xl md:w-14 md:h-16 text-center font-bold rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
               />
             ))}
           </div>
