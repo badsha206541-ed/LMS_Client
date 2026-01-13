@@ -7,23 +7,29 @@ import {
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { BookOpen, Calendar, Hash, Building, Clock, Star } from "lucide-react";
-
+import useGetImage from "../utils/useGetImage";
+import { ImageWithFallback } from "../components/common/SafeImage";
 export function BookDetailsDialog({
   open,
   onOpenChange,
   book,
   userRole = "member",
+  handleBorrow,
+  borrowingBookId,
 }) {
   if (!book) return null;
   const rating = +(Math.random() * (5 - 3) + 3).toFixed(1);
-  console.log(book);
+  const isRequesting = borrowingBookId === book.id;
+  const { BookImage, isLoading } = useGetImage(book.id);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className=" bg-white dark:bg-gray-800
+    <Dialog open={open} onOpenChange={isRequesting ? () => {} : onOpenChange}>
+      <DialogContent
+        className=" bg-white dark:bg-gray-800
     w-[95vw] max-w-2xl
     max-h-[90vh] overflow-y-auto
-    rounded-xl">
+    rounded-xl"
+      >
         <DialogHeader>
           <DialogTitle className="text-gray-900 dark:text-white">
             Book Details
@@ -31,11 +37,16 @@ export function BookDetailsDialog({
         </DialogHeader>
 
         <div className="py-4">
-         <div className="flex flex-col sm:flex-row gap-6 mb-6">
-
-            <div className=" w-full sm:w-48
-    h-48 sm:h-72 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center flex-shrink-0">
-              <BookOpen className="w-14 h-14 sm:w-16 sm:h-16 text-white" />
+          <div className="flex flex-col sm:flex-row gap-6 mb-6">
+            <div
+              className=" w-full sm:w-48
+    h-48 sm:h-72 rounded-lg flex items-center justify-center flex-shrink-0"
+            >
+              <ImageWithFallback
+                src={BookImage?.url}
+                alt={book.title}
+                className="w-full h-full object-cover rounded-lg"
+              />
             </div>
 
             <div className="flex-1">
@@ -106,17 +117,19 @@ export function BookDetailsDialog({
                 </div>
               )}
 
-              {book.publishedYear &&<div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
-                <div>
-                  <p className="text-gray-500 dark:text-gray-400">
-                    Publish Year
-                  </p>
-                  <p className="text-gray-900 dark:text-white">
-                    {book.publishedYear || "N/A"}
-                  </p>
+              {book.publishedYear && (
+                <div className="flex items-start gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                  <Calendar className="w-5 h-5 text-gray-400 mt-0.5" />
+                  <div>
+                    <p className="text-gray-500 dark:text-gray-400">
+                      Publish Year
+                    </p>
+                    <p className="text-gray-900 dark:text-white">
+                      {book.publishedYear || "N/A"}
+                    </p>
+                  </div>
                 </div>
-              </div>}
+              )}
 
               {book.availableCopies !== undefined &&
                 book.availableCopies !== null && (
@@ -174,19 +187,23 @@ export function BookDetailsDialog({
 
           <div className="flex gap-3">
             {userRole === "member" &&
-              (book.availableCopies > 0 &&
-                book.requestStatus === "NOT_REQUESTED") && (
-                <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
-                  Request Book
+              book.availableCopies > 0 &&
+              book.requestStatus === "NOT_REQUESTED" && (
+                <Button
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-70"
+                  onClick={() => handleBorrow(book)}
+                  disabled={isRequesting}
+                >
+                  {isRequesting ? (
+                    <span className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 animate-spin" />
+                      Requesting...
+                    </span>
+                  ) : (
+                    "Request Book"
+                  )}
                 </Button>
               )}
-
-            {userRole === "member" && book.requestStatus === "BORROWED" && (
-              <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
-                Renew
-              </Button>
-            )}
-
             <Button
               variant="outline"
               onClick={() => onOpenChange(false)}

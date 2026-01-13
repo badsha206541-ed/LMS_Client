@@ -106,7 +106,6 @@ export function UsersPage() {
                 className="pl-10"
               />
             </div>
-
           </div>
         </div>
 
@@ -119,7 +118,7 @@ export function UsersPage() {
                   <th className="px-6 py-3 text-left">User</th>
                   <th className="px-6 py-3 text-left">Email</th>
                   <th className="px-6 py-3 text-left">Role</th>
-                  <th className="px-6 py-3 text-left">Books Borrowed</th>
+                  <th className="px-6 py-3 text-left">Joining Date</th>
                   <th className="px-6 py-3 text-left">Status</th>
                   <th className="px-6 py-3 text-left">Actions</th>
                 </tr>
@@ -160,12 +159,14 @@ export function UsersPage() {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-gray-600">{user.userEmail}</td>
+                      <td className="px-6 py-4 text-gray-600">
+                        {user.userEmail}
+                      </td>
 
                       <td className="px-6 py-4 text-gray-600">{user.role}</td>
 
                       <td className="px-6 py-4 text-gray-600">
-                        {user?.totalBorrowedBooks}
+                        {user?.joinDate}
                       </td>
 
                       <td className="px-6 py-4">

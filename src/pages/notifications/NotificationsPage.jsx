@@ -11,18 +11,32 @@ import { useEffect } from "react";
 export function NotificationsPage() {
   const user = useAppSelector((state) => state.auth.user);
 
-  const { notifications, isLoading, markAllAsRead, isMarking } =
-    useNotifications(user?.userId);
+  const {
+    notifications,
+    isLoading,
+    markAllAsRead,
+    isMarking,
+    deleteAll,
+    isDeleting,
+  } = useNotifications(user?.userId);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
-    markAllAsRead(user?.userId);
-  }, []);
+    if (unreadCount > 0) {
+      markAllAsRead();
+    }
+  }, [unreadCount]);
+
+  console.log("rendered");
 
   return (
     <div className="md:p-8 p-4 bg-gray-50 dark:bg-gray-900 min-h-screen">
       <NotificationsHeader
-        onMarkAll={() => markAllAsRead(user.userId)}
+        onMarkAll={markAllAsRead}
         isMarking={isMarking}
+        onDeleteAll={deleteAll}
+        isDeleting={isDeleting}
       />
 
       {isLoading &&

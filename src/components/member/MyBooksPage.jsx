@@ -10,7 +10,7 @@ import {
 } from "../../redux/features/books/booksApi";
 import { MyBooksSkeletonCard } from "./MyBooksPage/skeleton/MyBooksPageSkeleton";
 import { useNormalizeResponse } from "../../customHooks/useNormalizeResponse";
-
+import { useAppNavigate } from "../../redux/hooks";
 const formatDate = (date) =>
   new Date(date).toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -19,12 +19,13 @@ const formatDate = (date) =>
   });
 
 export function MyBooksPage() {
+  const navigate = useAppNavigate();
   const user = useAppSelector((state) => state.auth?.user);
   const { data = [], isLoading: isMyBooksLoading } = useMyBooksQuery(
     user?.userId
   );
 
-const myBooks = useNormalizeResponse(data);
+  const myBooks = useNormalizeResponse(data);
 
   const [returnBook, { isLoading: isReturning }] = useReturnBookMutation();
 
@@ -34,7 +35,9 @@ const myBooks = useNormalizeResponse(data);
         userId: user.userId,
         bookId: book.bookId,
       }).unwrap();
-      toast.success(`A returned request has been sent succeddfully for "${book.title}"`);
+      toast.success(
+        `A returned request has been sent succeddfully for "${book.title}"`
+      );
     } catch (err) {
       toast.error("Failed to return the book. Please try again.");
       console.error(err);
@@ -139,7 +142,7 @@ const myBooks = useNormalizeResponse(data);
       </div>
 
       {/* Empty State */}
-      {myBooks.length === 0 && (
+      {!isMyBooksLoading && myBooks.length === 0 && (
         <div className="bg-white dark:bg-gray-800 rounded-xl p-10 border border-gray-200 dark:border-gray-700 text-center mt-12">
           <BookOpen className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h3 className="text-gray-900 dark:text-white mb-2">
@@ -148,7 +151,10 @@ const myBooks = useNormalizeResponse(data);
           <p className="text-gray-500 dark:text-gray-400 mb-4">
             Start exploring our collection
           </p>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+          <Button
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+            onClick={() => navigate("/member/browse")}
+          >
             Browse Books
           </Button>
         </div>

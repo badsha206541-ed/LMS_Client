@@ -24,12 +24,12 @@ export const usersApi = createApi({
       }),
     }),
 
-    getAllUsersByMember : builder.query({
-      query: ()=>({
+    getAllUsersByMember: builder.query({
+      query: () => ({
         url: `/admin/sidebar/manageUsers`,
         method: "GET",
       }),
-      providesTags: ["AllUsers"]
+      providesTags: ["AllUsers"],
     }),
     activateUser: builder.mutation({
       query: ({ userId, active }) => ({
@@ -64,7 +64,21 @@ export const usersApi = createApi({
       }),
       invalidatesTags: ["Notifications"],
     }),
+    deleteAllNotification: builder.mutation({
+      query: (userId) => ({
+        url: `/notifications/all/${userId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
 
+    deleteNotification: builder.mutation({
+      query: (userId) => ({
+        url: `/notifications/${userId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
     // extra
     getMembers: builder.query({
       query: () => "/users/members",
@@ -134,5 +148,7 @@ export const {
   useSearchMembersQuery,
   useFilterMembersQuery,
   useActivateUserMutation,
-  useGetAllUsersByMemberQuery
+  useGetAllUsersByMemberQuery,
+  useDeleteAllNotificationMutation,
+  useDeleteNotificationMutation,
 } = usersApi;

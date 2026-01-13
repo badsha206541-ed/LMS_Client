@@ -10,23 +10,34 @@ import {
   BarChart3,
   Shield,
   X,
-  Info
+  Info,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 
+import { motion } from "framer-motion";
 import { Badge } from "../ui/Badge";
 import { useAppDispatch } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
+import { useNotificationBadges } from "../../customHooks/useUnreadNotifications";
+import { useState } from "react";
 
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const { notificationCount } = useNotificationBadges();
 
-  const handleLogout = async () => {
+  const confirmLogout = async () => {
     dispatch(logout());
-    await persistor.purge();
-    navigate("/login", { replace: true });
+    try {
+      await persistor.purge();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Error purging persisted state:", error);
+    } finally {
+      setShowLogoutModal(false);
+    }
   };
 
   const menuItems = [
@@ -39,7 +50,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       to: "/admin/notifications",
       label: "Notifications",
       icon: Bell,
-      badge: 3,
+      badge: notificationCount > 0 ? notificationCount : null,
     },
     { to: "/admin/settings", label: "Settings", icon: Settings },
     //  { to: '/admin/teams', label: 'About Team', icon: Info },
@@ -78,42 +89,46 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
 
         {/* Header */}
         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                      <BookOpen className="w-6 h-6 text-white" />
-                    </div>
-        
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
-                          Library
-                        </h2>
-        
-                        <span
-                          className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+              <BookOpen className="w-6 h-6 text-white" />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  Library
+                </h2>
+
+                <span
+                  className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
                          rounded bg-yellow-100 text-yellow-800
                          dark:bg-yellow-900/40 dark:text-yellow-300"
-                        >
-                          beta
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-1">
-                        <Shield className="w-3 h-3 text-blue-600" />
+                >
+                  beta
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 mt-1">
+                <Shield className="w-3 h-3 text-blue-600" />
                 <span className="text-blue-600 dark:text-blue-400">Admin</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-        
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Navigation */}
         <nav className="flex-1 p-4 overflow-y-auto">
           <ul className="space-y-1">
-            {menuItems.map((item) => {
+            {menuItems.map((item, index) => {
               const Icon = item.icon;
 
               return (
-                <li key={item.to}>
+                <motion.li
+                  key={item.to}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.2, duration: 0.5 }}
+                >
                   <NavLink
                     to={item.to}
                     end={item.end}
@@ -135,7 +150,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
                       </Badge>
                     )}
                   </NavLink>
-                </li>
+                </motion.li>
               );
             })}
           </ul>
@@ -144,7 +159,7 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
         {/* Logout */}
         <div className="p-4 border-t border-gray-200 dark:border-gray-700">
           <button
-            onClick={handleLogout}
+            onClick={() => setShowLogoutModal(true)}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
           >
             <LogOut className="w-5 h-5" />
@@ -152,6 +167,36 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
           </button>
         </div>
       </aside>
+
+      {showLogoutModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-[90%] max-w-sm shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Confirm Logout
+            </h3>
+
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+              Are you sure you want to logout?
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowLogoutModal(false)}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={confirmLogout}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

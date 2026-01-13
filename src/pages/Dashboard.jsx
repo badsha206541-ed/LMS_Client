@@ -24,20 +24,13 @@ import {
   useGetDashboardStatsQuery,
   useGetDueSoonListQuery,
   useGetOverdueBooksQuery,
+  useGetBorrowerActivityQuery,
+  useGetMemberActivityQuery,
 } from "../redux/features/dashboard/dashboardApi";
 import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
 import { DashboardSkeleton } from "../components/common/skeleton/DashboardSkeleton";
 /* Charts mock data */
-const borrowerActivityData = [
-  { name: "Jan", value: 45 },
-  { name: "Feb", value: 52 },
-  { name: "Mar", value: 48 },
-  { name: "Apr", value: 61 },
-  { name: "May", value: 55 },
-  { name: "Jun", value: 67 },
-];
 
 const pageCarriersData = [
   { name: "Jan", value: 120 },
@@ -68,6 +61,13 @@ export function Dashboard() {
     isLoading: isDueSoonLoading,
     isError: isDueSoonError,
   } = useGetDueSoonListQuery();
+
+  const { data: borrowerActivityData, isLoading: isBorrowerActivityLoading } =
+    useGetBorrowerActivityQuery();
+
+  const { data: memberData } = useGetMemberActivityQuery();
+
+  console.log(memberData);
 
   const formattedOverDue = useNormalizeResponse(overDueList);
   const formattedDueSoon = useNormalizeResponse(dueSoonList);
@@ -144,6 +144,11 @@ export function Dashboard() {
             <div className="space-y-4">
               {isOverdueError &&
                 toast.error("Something went wrong while getting overdue list")}
+              {!isOverDueLoading && formattedOverDue.length === 0 && (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  No Overdue 🎉
+                </p>
+              )}
               {!isOverDueLoading &&
                 formattedOverDue.length > 0 &&
                 formattedOverDue?.map((item) => (
@@ -191,35 +196,41 @@ export function Dashboard() {
                   "Something went wrong while fetching Due in a Week"
                 )}
               {isDueSoonError && <p className="red">Something went wrong</p>}
-              {formattedDueSoon.map((item) => (
-                <div
-                  key={item.borrowId}
-                  className="flex items-center justify-between"
-                >
-                  <div className="flex items-center gap-3">
-                    <Avatar>
-                      <AvatarFallback>
-                        {item.memberName
-                          ?.split(" ")
-                          .map((n) => n[0])
-                          .join("")}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-gray-900 dark:text-white">
-                        {item.memberName}
-                      </p>
-                      <p className="text-gray-500 dark:text-gray-400">
-                        {item.bookTitle}
-                      </p>
+              {!isDueSoonLoading && formattedDueSoon.length > 0 ? (
+                formattedDueSoon.map((item) => (
+                  <div
+                    key={item.borrowId}
+                    className="flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Avatar>
+                        <AvatarFallback>
+                          {item.memberName
+                            ?.split(" ")
+                            .map((n) => n[0])
+                            .join("")}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-gray-900 dark:text-white">
+                          {item.memberName}
+                        </p>
+                        <p className="text-gray-500 dark:text-gray-400">
+                          {item.bookTitle}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <span className="text-gray-500 dark:text-gray-400">
-                    {item.daysRemaining} days
-                  </span>
-                </div>
-              ))}
+                    <span className="text-gray-500 dark:text-gray-400">
+                      {item.daysRemaining} days
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  No pending Due Soon 🎉
+                </p>
+              )}
             </div>
           </div>
         </div>

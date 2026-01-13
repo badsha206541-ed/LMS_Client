@@ -29,10 +29,6 @@ export function AddBookDialog({ open, onOpenChange, onAddBook }) {
     totalCopies: "",
   });
 
-
-  console.log(formData);
-  
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -45,7 +41,6 @@ export function AddBookDialog({ open, onOpenChange, onAddBook }) {
       publishedYear: Number(formData.publishedYear),
       totalCopies: Number(formData.totalCopies),
     });
-
 
     setFormData({
       title: "",

@@ -13,7 +13,6 @@ import {
   useFilterBooksByGenreQuery,
   useBorrowBookMutation,
   useGetAllBooksMemberQuery,
-
 } from "../../redux/features/books/booksApi";
 import toast from "react-hot-toast";
 
@@ -26,7 +25,6 @@ export function BrowseBooksPage() {
   const user = useAppSelector((state) => state.auth.user);
   const [borrowBook] = useBorrowBookMutation();
   const [borrowingBookId, setBorrowingBookId] = useState(null);
-
 
   const [filters, setFilters] = useState({
     genres: [],
@@ -48,7 +46,7 @@ export function BrowseBooksPage() {
   });
 
   const allBooksResult = useGetAllBooksMemberQuery(user.userId, {
-    skip: !user?.userId ||hasSearch || hasGenre,
+    skip: !user?.userId || hasSearch || hasGenre,
   });
 
   let books = [];
@@ -56,7 +54,8 @@ export function BrowseBooksPage() {
   const isAnyLoading =
     searchResult.isFetching ||
     genreResult.isFetching ||
-    allBooksResult.isFetching || allBooksResult.isLoading;
+    allBooksResult.isFetching ||
+    allBooksResult.isLoading;
 
   useEffect(() => {
     if (isAnyLoading) {
@@ -74,13 +73,11 @@ export function BrowseBooksPage() {
     books = normalizeBooks(allBooksResult.data);
   }
 
-
-
   const filteredBooks = books.filter((book) => {
     if (filters.statuses.length === 0) return true;
 
     const bookStatus = book.availableCopies > 0 ? "Available" : "Borrowed";
-      console.log(filters.statuses);
+    console.log(filters.statuses);
 
     return filters.statuses.includes(bookStatus);
   });
@@ -104,19 +101,20 @@ export function BrowseBooksPage() {
 
     try {
       setBorrowingBookId(book.id);
-
       await borrowBook({
         userId: user.userId,
         bookId: book.id,
       }).unwrap();
-      toast.success(`A Request to borrow "${book.title}" has been send successfully`)
+      toast.success(
+        `A Request to borrow "${book.title}" has been send successfully`
+      );
+      setShowDetailsDialog(false);
     } catch (error) {
       toast.error("Borrow failed:", error);
     } finally {
       setBorrowingBookId(null);
     }
   };
-
 
   /* ---------------- UI ---------------- */
 
@@ -239,17 +237,17 @@ export function BrowseBooksPage() {
                       Borrowed
                     </Badge>
                   )}
-                {!isRequested && !isBorrowed && (
-                  <Badge
-                    className={
-                      book.availableCopies > 0
-                        ? "bg-green-100 text-green-700"
-                        : "bg-red-100 text-red-700"
-                    }
-                  >
-                    {book.availableCopies > 0 ? "Available" : "Not Available"}
-                      
-                  </Badge> )}
+                  {!isRequested && !isBorrowed && (
+                    <Badge
+                      className={
+                        book.availableCopies > 0
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700"
+                      }
+                    >
+                      {book.availableCopies > 0 ? "Available" : "Not Available"}
+                    </Badge>
+                  )}
                 </div>
 
                 <Button
@@ -295,6 +293,8 @@ export function BrowseBooksPage() {
         onOpenChange={setShowDetailsDialog}
         book={selectedBook}
         userRole="member"
+        handleBorrow={handleBorrow}
+        borrowingBookId={borrowingBookId}
       />
 
       <BookFilterDialog
