@@ -22,9 +22,15 @@ export const usersApi = createApi({
         url: "/users",
         method: "GET",
       }),
-      providesTags: ["AllUsers"],
     }),
 
+    getAllUsersByMember : builder.query({
+      query: ()=>({
+        url: `/admin/sidebar/manageUsers`,
+        method: "GET",
+      }),
+      providesTags: ["AllUsers"]
+    }),
     activateUser: builder.mutation({
       query: ({ userId, active }) => ({
         url: `/users/activate/${userId}`,
@@ -128,4 +134,5 @@ export const {
   useSearchMembersQuery,
   useFilterMembersQuery,
   useActivateUserMutation,
+  useGetAllUsersByMemberQuery
 } = usersApi;

@@ -13,7 +13,7 @@ import {
 } from "../components/ui/Dropdown-Menu";
 
 import {
-  useGetAllUsersQuery,
+  useGetAllUsersByMemberQuery,
   useActivateUserMutation,
 } from "../redux/features/users/usersApi";
 import { AddUserDialog } from "./AddUserDialog";
@@ -25,11 +25,11 @@ export function UsersPage() {
     data: allUsers = [],
     isLoading: isAllUsersLoading,
     isError: isAllUsersError,
-  } = useGetAllUsersQuery();
+  } = useGetAllUsersByMemberQuery();
 
   const [activateUser] = useActivateUserMutation();
 
-  const formattedUser = useNormalizeResponse(allUsers);
+  const formattedUser = useNormalizeResponse(allUsers?.data);
 
   const [users, setUsers] = useState([]);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -67,8 +67,8 @@ export function UsersPage() {
 
   const filteredUsers = formattedUser?.filter(
     (user) =>
-      user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase())
+      user.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.userEmail.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   /* ---------------- UI ---------------- */
@@ -107,10 +107,6 @@ export function UsersPage() {
               />
             </div>
 
-            <Button variant="outline">
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </Button>
           </div>
         </div>
 
@@ -152,35 +148,35 @@ export function UsersPage() {
                         <div className="flex items-center gap-3">
                           <Avatar>
                             <AvatarFallback className="bg-blue-100 text-blue-700">
-                              {user.name
+                              {user.userName
                                 ?.split(" ")
                                 .map((n) => n[0])
                                 .join("")}
                             </AvatarFallback>
                           </Avatar>
                           <span className="text-gray-900 dark:text-white">
-                            {user.name}
+                            {user.userName}
                           </span>
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-gray-600">{user.email}</td>
+                      <td className="px-6 py-4 text-gray-600">{user.userEmail}</td>
 
                       <td className="px-6 py-4 text-gray-600">{user.role}</td>
 
                       <td className="px-6 py-4 text-gray-600">
-                        {user.totalBorrowedBooks}
+                        {user?.totalBorrowedBooks}
                       </td>
 
                       <td className="px-6 py-4">
                         <Badge
                           className={
-                            user.active
+                            user.status == "Active"
                               ? "bg-green-100 text-green-700"
                               : "bg-red-100 text-red-700"
                           }
                         >
-                          {user.active ? "Active" : "Suspended"}
+                          {user.status == "Active" ? "Active" : "Suspended"}
                         </Badge>
                       </td>
 
@@ -202,7 +198,7 @@ export function UsersPage() {
                                 handleToggleStatus(user.id, !user.active)
                               }
                             >
-                              {user.active ? "Suspend" : "Activate"}
+                              {user.status == "Active" ? "Suspend" : "Activate"}
                             </DropdownMenuItem>
 
                             <DropdownMenuItem
@@ -234,7 +230,7 @@ export function UsersPage() {
                 <div className="flex items-center gap-3">
                   <Avatar>
                     <AvatarFallback className="bg-blue-100 text-blue-700">
-                      {user.name
+                      {user.userName
                         ?.split(" ")
                         .map((n) => n[0])
                         .join("")}
@@ -243,9 +239,9 @@ export function UsersPage() {
 
                   <div className="flex-1">
                     <p className="font-medium text-gray-900 dark:text-white">
-                      {user.name}
+                      {user.userName}
                     </p>
-                    <p className="text-sm text-gray-500">{user.email}</p>
+                    <p className="text-sm text-gray-500">{user.userEmail}</p>
                   </div>
 
                   <DropdownMenu>
@@ -263,7 +259,7 @@ export function UsersPage() {
                           handleToggleStatus(user.id, !user.active)
                         }
                       >
-                        {user.active ? "Suspend" : "Activate"}
+                        {user.status == "Active" ? "Suspend" : "Activate"}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-red-600"
@@ -291,12 +287,12 @@ export function UsersPage() {
                   </Badge>
                   <Badge
                     className={
-                      user.active
+                      user.status == "Active"
                         ? "bg-green-100 text-green-700"
                         : "bg-red-100 text-red-700"
                     }
                   >
-                    {user.active ? "Active" : "Suspended"}
+                    {user.status == "Active" ? "Active" : "Suspended"}
                   </Badge>
                 </div>
               </div>
