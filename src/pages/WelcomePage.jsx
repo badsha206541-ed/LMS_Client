@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "../components/ui/Button";
+import { Button } from "../components/ui/button";
 import { useOutletContext } from "react-router-dom";
 import {
   BookOpen,
