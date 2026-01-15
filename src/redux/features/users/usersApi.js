@@ -16,6 +16,8 @@ export const usersApi = createApi({
   }),
 
   endpoints: (builder) => ({
+
+    
     // correct
     getAllUsers: builder.query({
       query: () => ({
@@ -39,13 +41,13 @@ export const usersApi = createApi({
       }),
       invalidatesTags: ["AllUsers"],
     }),
-    // correct
     addUser: builder.mutation({
-      query: (body) => ({
+      query: (newUser) => ({
         url: "/users",
         method: "POST",
-        body,
+        data: newUser,
       }),
+      invalidatesTags: ["AllUsers"]
     }),
     // Notifications Page
     getNotifications: builder.query({

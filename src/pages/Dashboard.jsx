@@ -65,12 +65,17 @@ export function Dashboard() {
   const { data: borrowerActivityData, isLoading: isBorrowerActivityLoading } =
     useGetBorrowerActivityQuery();
 
-  const { data: memberData } = useGetMemberActivityQuery();
+    console.log(borrowerActivityData);
+    
 
-  console.log(memberData);
+  const { data: memberData , isLoading: isMemberDataLoading} = useGetMemberActivityQuery();
+  console.log(memberData)
+
 
   const formattedOverDue = useNormalizeResponse(overDueList);
   const formattedDueSoon = useNormalizeResponse(dueSoonList);
+  const formattedBorrowerActivityData = useNormalizeResponse(borrowerActivityData?.data);
+  const formattedmemberData = useNormalizeResponse(memberData?.data);
   const { notificationCount } = useNotificationBadges();
   const hasUnread = notificationCount > 0;
   const name = user?.name || "User";
@@ -131,8 +136,8 @@ export function Dashboard() {
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <Chart title="Borrower Activity" data={borrowerActivityData} />
-          <Chart title="Page Carriers" data={pageCarriersData} />
+          {!isBorrowerActivityLoading && <Chart title="Borrower Activity" data={formattedBorrowerActivityData} />}
+          {!isMemberDataLoading && <Chart title="Member Carriers" data={formattedmemberData} />}
         </div>
 
         {/* Lists */}
@@ -263,12 +268,12 @@ function Chart({ title, data }) {
       <ResponsiveContainer width="100%" height={200}>
         <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
-          <XAxis dataKey="name" />
+          <XAxis dataKey="label" />
           <YAxis />
           <Tooltip />
           <Line
             type="monotone"
-            dataKey="value"
+            dataKey="count"
             stroke="#3B82F6"
             strokeWidth={2}
           />

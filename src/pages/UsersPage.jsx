@@ -17,15 +17,22 @@ import {
   useActivateUserMutation,
 } from "../redux/features/users/usersApi";
 import { AddUserDialog } from "./AddUserDialog";
+import { EditUserDialog } from "./EditUserDialog";
+import { ViewUserDialog } from "./ViewUserDialog";
 import UserShimmer, { BooksMobileSkeleton } from "../components/common/Shimmer";
 import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
 import toast from "react-hot-toast";
+import { useAddUserMutation } from "../redux/features/users/usersApi";
 export function UsersPage() {
   const {
     data: allUsers = [],
     isLoading: isAllUsersLoading,
     isError: isAllUsersError,
   } = useGetAllUsersByMemberQuery();
+
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [showViewDialog, setShowViewDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
 
   const [activateUser] = useActivateUserMutation();
 
@@ -34,6 +41,7 @@ export function UsersPage() {
   const [users, setUsers] = useState([]);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [addUser, {isLoading: isAddUserLoading, isError: isAddUserError}] = useAddUserMutation();
 
   /* Sync API data to local state */
   if (users.length === 0 && allUsers.length > 0) {
@@ -42,10 +50,19 @@ export function UsersPage() {
 
   /* ---------------- handlers ---------------- */
 
-  const handleAddUser = (newUser) => {
-    setUsers([...users, newUser]);
+ const handleAddUser = async (newUser) => {
+  try {
+    const response = await addUser(newUser).unwrap();
+    setUsers((prev) => [...prev, response.data || response]);
     toast.success("User added successfully");
-  };
+  } catch (error) {
+    console.error(error);
+    toast.error(
+      error?.data?.message || "Failed to add user"
+    );
+  }
+};
+
 
   const handleDeleteUser = (userId) => {
     setUsers(users.filter((user) => user.id !== userId));
@@ -63,18 +80,25 @@ export function UsersPage() {
     }
   };
 
+  const handleEditUser = (updatedUser) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+    );
+    toast.success("User updated successfully");
+  };
+
   /* ---------------- filtering ---------------- */
 
   const filteredUsers = formattedUser?.filter(
     (user) =>
-      user.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.userEmail.toLowerCase().includes(searchQuery.toLowerCase())
+      user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   /* ---------------- UI ---------------- */
 
   return (
-    <div className="md:p-8 p-4 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
+    <div className=" md:p-8 p-2 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
         <div>
@@ -147,20 +171,20 @@ export function UsersPage() {
                         <div className="flex items-center gap-3">
                           <Avatar>
                             <AvatarFallback className="bg-blue-100 text-blue-700">
-                              {user.userName
+                              {user.name
                                 ?.split(" ")
                                 .map((n) => n[0])
                                 .join("")}
                             </AvatarFallback>
                           </Avatar>
                           <span className="text-gray-900 dark:text-white">
-                            {user.userName}
+                            {user.name}
                           </span>
                         </div>
                       </td>
 
                       <td className="px-6 py-4 text-gray-600">
-                        {user.userEmail}
+                        {user.email}
                       </td>
 
                       <td className="px-6 py-4 text-gray-600">{user.role}</td>
@@ -190,9 +214,23 @@ export function UsersPage() {
                           </DropdownMenuTrigger>
 
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem>View Profile</DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setShowViewDialog(true);
+                              }}
+                            >
+                              View Profile
+                            </DropdownMenuItem>
 
-                            <DropdownMenuItem>Edit</DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedUser(user);
+                                setShowEditDialog(true);
+                              }}
+                            >
+                              Edit
+                            </DropdownMenuItem>
 
                             <DropdownMenuItem
                               onClick={() =>
@@ -231,7 +269,7 @@ export function UsersPage() {
                 <div className="flex items-center gap-3">
                   <Avatar>
                     <AvatarFallback className="bg-blue-100 text-blue-700">
-                      {user.userName
+                      {user.name
                         ?.split(" ")
                         .map((n) => n[0])
                         .join("")}
@@ -240,9 +278,9 @@ export function UsersPage() {
 
                   <div className="flex-1">
                     <p className="font-medium text-gray-900 dark:text-white">
-                      {user.userName}
+                      {user.name}
                     </p>
-                    <p className="text-sm text-gray-500">{user.userEmail}</p>
+                    <p className="text-sm text-gray-500">{user.email}</p>
                   </div>
 
                   <DropdownMenu>
@@ -253,8 +291,24 @@ export function UsersPage() {
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>View Profile</DropdownMenuItem>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setSelectedUser(user);
+                          setShowViewDialog(true);
+                        }}
+                      >
+                        View Profile
+                      </DropdownMenuItem>
+
+                      <DropdownMenuItem
+                        onClick={() => {
+                          setSelectedUser(user);
+                          setShowEditDialog(true);
+                        }}
+                      >
+                        Edit
+                      </DropdownMenuItem>
+
                       <DropdownMenuItem
                         onClick={() =>
                           handleToggleStatus(user.id, !user.active)
@@ -283,9 +337,6 @@ export function UsersPage() {
                   >
                     {user.role}
                   </Badge>
-                  <Badge variant="outline">
-                    Borrowed: {user.totalBorrowedBooks}
-                  </Badge>
                   <Badge
                     className={
                       user.status == "Active"
@@ -307,6 +358,20 @@ export function UsersPage() {
         open={showAddDialog}
         onOpenChange={setShowAddDialog}
         onAddUser={handleAddUser}
+        isAddUserLoading= {isAddUserLoading}
+      />
+
+      <ViewUserDialog
+        open={showViewDialog}
+        onOpenChange={setShowViewDialog}
+        user={selectedUser}
+      />
+
+      <EditUserDialog
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        user={selectedUser}
+        onUpdateUser={handleEditUser}
       />
     </div>
   );
