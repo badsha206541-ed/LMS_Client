@@ -5,7 +5,7 @@ const MOCK_USERS = [
     name: "M A Jaleel",
     role: "AEM Developer",
     points: 2450,
-    avatar: "https://i.pravatar.cc/150?u=2",
+    avatar: "https://media.licdn.com/dms/image/v2/D4D03AQEOEz8mgLKywQ/profile-displayphoto-shrink_400_400/B4DZZr9oT2GsAs-/0/1745568041151?e=1770249600&v=beta&t=lWVH_V_BUAMhevnuLK5h_xQqpPUF5exI8DsWAINu4zo",
   },
   {
     id: "2",
