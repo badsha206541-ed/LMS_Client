@@ -32,6 +32,7 @@ import {
   HeaderSkeleton,
 } from "./skeletons/index.js";
 import { useNormalizeResponse } from "../../../customHooks/useNormalizeResponse.js";
+import toast from "react-hot-toast";
 export function MemberHome() {
   const user = useAppSelector((state) => state.auth.user);
   const { data, isLoading: isMemberStatLoading } = useGetMemberStatsQuery(
@@ -44,6 +45,7 @@ export function MemberHome() {
   const {
     data: currentlyBorrowedBooks = [],
     isLoading: isCurrentlyBorrowedLoading,
+    refetch,
   } = useGetCurrentlyBorrowedQuery(user?.userId);
   const navigate = useNavigate();
   const [renewBooks, { isLoading, isSuccess }] = useRenewBooksMutation();
@@ -51,8 +53,8 @@ export function MemberHome() {
   let { data: books = [], isLoading: isRecommendedBooksLoading } =
     useGetRecommendedBooksQuery(user?.userId);
 
-    books = useNormalizeResponse(books);
-    const hasUnread = notificationCount.length > 0;
+  books = useNormalizeResponse(books);
+  const hasUnread = notificationCount.length > 0;
 
   const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort(
     (a, b) => {
@@ -88,7 +90,10 @@ export function MemberHome() {
     try {
       setRenewingBookId(bookId);
       await renewBooks({ userId: user.userId, bookId }).unwrap();
+      refetch();
+      toast.success("Book Renewed Successfully");
     } catch (err) {
+      toast.error("Failed to Renew", err?.msg);
       console.error(err);
     } finally {
       setRenewingBookId(null);

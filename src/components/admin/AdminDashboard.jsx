@@ -1,13 +1,20 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Sidebar } from "./AdminSideBar";
 import { toggleTheme, setTheme } from "../../redux/features/theme/themeSlice";
 import { Footer } from "../../pages/footer/Footer";
 import { useAppDispatch } from "../../redux/hooks";
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ onLogout }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const location = useLocation();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const handleNavigate = (path) => {
+    navigate(path);
+    setIsMobileMenuOpen(false);
+  };
 
   const themeActions = {
     toggleTheme: () => dispatch(toggleTheme()),
@@ -17,6 +24,9 @@ export default function AdminDashboard() {
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
       <Sidebar
+        currentPath={location.pathname}
+        onNavigate={handleNavigate}
+        onLogout={onLogout}
         isMobileMenuOpen={isMobileMenuOpen}
         setIsMobileMenuOpen={setIsMobileMenuOpen}
       />

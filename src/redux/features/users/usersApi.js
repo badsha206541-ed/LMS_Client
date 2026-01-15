@@ -22,9 +22,15 @@ export const usersApi = createApi({
         url: "/users",
         method: "GET",
       }),
-      providesTags: ["AllUsers"],
     }),
 
+    getAllUsersByMember: builder.query({
+      query: () => ({
+        url: `/admin/sidebar/manageUsers`,
+        method: "GET",
+      }),
+      providesTags: ["AllUsers"],
+    }),
     activateUser: builder.mutation({
       query: ({ userId, active }) => ({
         url: `/users/activate/${userId}`,
@@ -33,14 +39,32 @@ export const usersApi = createApi({
       }),
       invalidatesTags: ["AllUsers"],
     }),
-    // correct
     addUser: builder.mutation({
-      query: (body) => ({
+      query: (newUser) => ({
         url: "/users",
         method: "POST",
-        body,
+        data: newUser,
       }),
+      invalidatesTags: ["AllUsers"],
     }),
+
+    updateUser: builder.mutation({
+      query: ({ userId, data }) => ({
+        url: `/users/${userId}`,
+        method: "PUT",
+        data
+      }),
+      invalidatesTags: ["AllUsers"],
+    }),
+
+    deleteUser: builder.mutation({
+      query: (id) => ({
+        url: `/users/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["AllUsers"],
+    }),
+
     // Notifications Page
     getNotifications: builder.query({
       query: (userId) => ({
@@ -58,7 +82,21 @@ export const usersApi = createApi({
       }),
       invalidatesTags: ["Notifications"],
     }),
+    deleteAllNotification: builder.mutation({
+      query: (userId) => ({
+        url: `/notifications/all/${userId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
 
+    deleteNotification: builder.mutation({
+      query: (userId) => ({
+        url: `/notifications/${userId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
     // extra
     getMembers: builder.query({
       query: () => "/users/members",
@@ -117,6 +155,7 @@ export const usersApi = createApi({
 export const {
   useGetAllUsersQuery,
   useGetMembersQuery,
+  useUpdateUserMutation,
   useGetLibrariansQuery,
   useAddUserMutation,
   useGetNotificationsQuery,
@@ -128,4 +167,8 @@ export const {
   useSearchMembersQuery,
   useFilterMembersQuery,
   useActivateUserMutation,
+  useGetAllUsersByMemberQuery,
+  useDeleteAllNotificationMutation,
+  useDeleteNotificationMutation,
+  useDeleteUserMutation
 } = usersApi;

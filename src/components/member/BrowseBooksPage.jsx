@@ -56,6 +56,8 @@ export function BrowseBooksPage() {
     genreResult.isFetching ||
     allBooksResult.isFetching ||
     allBooksResult.isLoading;
+    allBooksResult.isFetching ||
+    allBooksResult.isLoading;
 
   useEffect(() => {
     if (isAnyLoading) {
@@ -101,7 +103,6 @@ export function BrowseBooksPage() {
 
     try {
       setBorrowingBookId(book.id);
-
       await borrowBook({
         userId: user.userId,
         bookId: book.id,
@@ -109,6 +110,7 @@ export function BrowseBooksPage() {
       toast.success(
         `A Request to borrow "${book.title}" has been send successfully`
       );
+      setShowDetailsDialog(false);
     } catch (error) {
       toast.error("Borrow failed:", error);
     } finally {
@@ -293,6 +295,8 @@ export function BrowseBooksPage() {
         onOpenChange={setShowDetailsDialog}
         book={selectedBook}
         userRole="member"
+        handleBorrow={handleBorrow}
+        borrowingBookId={borrowingBookId}
       />
 
       <BookFilterDialog
