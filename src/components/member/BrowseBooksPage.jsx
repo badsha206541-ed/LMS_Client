@@ -56,6 +56,8 @@ export function BrowseBooksPage() {
     genreResult.isFetching ||
     allBooksResult.isFetching ||
     allBooksResult.isLoading;
+    allBooksResult.isFetching ||
+    allBooksResult.isLoading;
 
   useEffect(() => {
     if (isAnyLoading) {
