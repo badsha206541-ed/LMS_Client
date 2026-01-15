@@ -15,6 +15,8 @@ import {
 import {
   useGetAllUsersByMemberQuery,
   useActivateUserMutation,
+  useUpdateUserMutation,
+  useDeleteUserMutation
 } from "../redux/features/users/usersApi";
 import { AddUserDialog } from "./AddUserDialog";
 import { EditUserDialog } from "./EditUserDialog";
@@ -30,6 +32,12 @@ export function UsersPage() {
     isError: isAllUsersError,
   } = useGetAllUsersByMemberQuery();
 
+  const [updateUser, { isLoading: isUpdateUserLoading }] =
+    useUpdateUserMutation();
+
+    const [deleteuser, { isLoading: isDeleteUserLoading }] =
+    useDeleteUserMutation();
+
   const [selectedUser, setSelectedUser] = useState(null);
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -41,7 +49,9 @@ export function UsersPage() {
   const [users, setUsers] = useState([]);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [addUser, {isLoading: isAddUserLoading, isError: isAddUserError}] = useAddUserMutation();
+  const [showConfirmModal, setShowConfirmModal] = useState(false)
+  const [addUser, { isLoading: isAddUserLoading, isError: isAddUserError }] =
+    useAddUserMutation();
 
   /* Sync API data to local state */
   if (users.length === 0 && allUsers.length > 0) {
@@ -50,23 +60,30 @@ export function UsersPage() {
 
   /* ---------------- handlers ---------------- */
 
- const handleAddUser = async (newUser) => {
-  try {
-    const response = await addUser(newUser).unwrap();
-    setUsers((prev) => [...prev, response.data || response]);
-    toast.success("User added successfully");
-  } catch (error) {
-    console.error(error);
-    toast.error(
-      error?.data?.message || "Failed to add user"
-    );
-  }
-};
+  const handleAddUser = async (newUser) => {
+    try {
+      const response = await addUser(newUser).unwrap();
+      setUsers((prev) => [...prev, response.data || response]);
+      toast.success("User added successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.data?.message || "Failed to add user");
+    }
+  };
 
+  const handleDeleteUser = async (userId) => {
 
-  const handleDeleteUser = (userId) => {
-    setUsers(users.filter((user) => user.id !== userId));
-    toast.success("User deleted successfully");
+     try {
+      const response = await deleteuser(userId).unwrap();
+      setUsers((prev) => [...prev, response.data || response]);
+      toast.success("User Deleted successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.data?.message || "Failed to delete user");
+    }
+    finally{
+      setShowConfirmModal(false)
+    }
   };
 
   const handleToggleStatus = async (userId, active) => {
@@ -80,11 +97,26 @@ export function UsersPage() {
     }
   };
 
-  const handleEditUser = (updatedUser) => {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-    );
-    toast.success("User updated successfully");
+  const handleUpdateUser = async (updatedUser) => {
+    try {
+      const payload = {
+        name: updatedUser.name,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        empId: updatedUser.empId,
+        active: updatedUser.active,
+      };
+
+      await updateUser({
+        userId: updatedUser.id,
+        data: payload,
+      }).unwrap();
+
+      toast.success("User updated successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.data?.message || "Failed to update user");
+    }
   };
 
   /* ---------------- filtering ---------------- */
@@ -183,9 +215,7 @@ export function UsersPage() {
                         </div>
                       </td>
 
-                      <td className="px-6 py-4 text-gray-600">
-                        {user.email}
-                      </td>
+                      <td className="px-6 py-4 text-gray-600">{user.email}</td>
 
                       <td className="px-6 py-4 text-gray-600">{user.role}</td>
 
@@ -234,7 +264,10 @@ export function UsersPage() {
 
                             <DropdownMenuItem
                               onClick={() =>
-                                handleToggleStatus(user.id, !user.active)
+                                handleToggleStatus(
+                                  user.id,
+                                  user.status !== "Active"
+                                )
                               }
                             >
                               {user.status == "Active" ? "Suspend" : "Activate"}
@@ -242,7 +275,11 @@ export function UsersPage() {
 
                             <DropdownMenuItem
                               className="text-red-600"
-                              onClick={() => handleDeleteUser(user.id)}
+                              onClick={() => {
+                                setSelectedUser(user)
+                                setShowConfirmModal(true)
+                              }
+                              }
                             >
                               Delete
                             </DropdownMenuItem>
@@ -311,7 +348,7 @@ export function UsersPage() {
 
                       <DropdownMenuItem
                         onClick={() =>
-                          handleToggleStatus(user.id, !user.active)
+                          handleToggleStatus(user.id, user.status !== "Active")
                         }
                       >
                         {user.status == "Active" ? "Suspend" : "Activate"}
@@ -358,7 +395,7 @@ export function UsersPage() {
         open={showAddDialog}
         onOpenChange={setShowAddDialog}
         onAddUser={handleAddUser}
-        isAddUserLoading= {isAddUserLoading}
+        isAddUserLoading={isAddUserLoading}
       />
 
       <ViewUserDialog
@@ -371,8 +408,43 @@ export function UsersPage() {
         open={showEditDialog}
         onOpenChange={setShowEditDialog}
         user={selectedUser}
-        onUpdateUser={handleEditUser}
+        onUpdateUser={handleUpdateUser}
+        isUpdateUserLoading={isUpdateUserLoading}
       />
+
+      {showConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 w-[90%] max-w-sm shadow-lg">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Confirm Delete
+            </h3>
+
+            <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">
+              Are you sure you want to Delete the User?
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setShowConfirmModal(false)}
+                className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={()=> handleDeleteUser(selectedUser.id)}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700"
+              >
+                Confirm
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
+
+    
   );
 }
+
+

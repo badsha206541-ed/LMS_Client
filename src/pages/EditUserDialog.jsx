@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 
-export function EditUserDialog({ open, onOpenChange, user, onUpdateUser }) {
+export function EditUserDialog({ open, onOpenChange, user, onUpdateUser , isUpdateUserLoading}) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -49,7 +49,6 @@ export function EditUserDialog({ open, onOpenChange, user, onUpdateUser }) {
 
     onOpenChange(false);
   };
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -142,8 +141,12 @@ export function EditUserDialog({ open, onOpenChange, user, onUpdateUser }) {
             >
               Cancel
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
-              Update User
+            <Button
+              type="submit"
+              className="bg-blue-600 hover:bg-blue-700"
+              disabled={isUpdateUserLoading}
+            >
+              {isUpdateUserLoading ? "Updating..." : "Update User"}
             </Button>
           </DialogFooter>
         </form>

@@ -16,8 +16,6 @@ export const usersApi = createApi({
   }),
 
   endpoints: (builder) => ({
-
-    
     // correct
     getAllUsers: builder.query({
       query: () => ({
@@ -47,8 +45,26 @@ export const usersApi = createApi({
         method: "POST",
         data: newUser,
       }),
-      invalidatesTags: ["AllUsers"]
+      invalidatesTags: ["AllUsers"],
     }),
+
+    updateUser: builder.mutation({
+      query: ({ userId, data }) => ({
+        url: `/users/${userId}`,
+        method: "PUT",
+        data
+      }),
+      invalidatesTags: ["AllUsers"],
+    }),
+
+    deleteUser: builder.mutation({
+      query: (id) => ({
+        url: `/users/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["AllUsers"],
+    }),
+
     // Notifications Page
     getNotifications: builder.query({
       query: (userId) => ({
@@ -139,6 +155,7 @@ export const usersApi = createApi({
 export const {
   useGetAllUsersQuery,
   useGetMembersQuery,
+  useUpdateUserMutation,
   useGetLibrariansQuery,
   useAddUserMutation,
   useGetNotificationsQuery,
@@ -153,4 +170,5 @@ export const {
   useGetAllUsersByMemberQuery,
   useDeleteAllNotificationMutation,
   useDeleteNotificationMutation,
+  useDeleteUserMutation
 } = usersApi;
