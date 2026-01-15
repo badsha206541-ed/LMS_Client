@@ -50,6 +50,7 @@ export const dashboardApi = createApi({
         url: `/member/${id}/mybooks`,
         method: "GET",
       }),
+      providesTags: ["CurrentlyBorrowedBooks"],
     }),
     getPendingReturns: builder.query({
       query: (id) => ({
@@ -78,6 +79,19 @@ export const dashboardApi = createApi({
         method: "GET",
       }),
     }),
+    getBorrowerActivity: builder.query({
+      query: () => ({
+        url: `/admin/dashboard/borrower-activity-graph`,
+        method: "GET",
+      }),
+    }),
+
+    getMemberActivity: builder.query({
+      query: () => ({
+        url: `/admin/dashboard/member-graph`,
+        method: "GET",
+      }),
+    }),
   }),
 });
 export const {
@@ -91,4 +105,6 @@ export const {
   useGetPendingReturnsQuery,
   useSendReminderToReturnMutation,
   useGetOverdueBooksQuery,
+  useGetBorrowerActivityQuery,
+  useGetMemberActivityQuery,
 } = dashboardApi;

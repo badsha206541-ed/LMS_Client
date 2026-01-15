@@ -45,10 +45,7 @@ export const booksApi = createApi({
         method: "POST",
         data,
       }),
-      invalidatesTags:  [
-       "MyBooks",
-        "MemberStats",
-      ],
+      invalidatesTags: ["MyBooks", "MemberStats"],
     }),
 
     getAllUsersBorrowedBooks: builder.query({
@@ -65,7 +62,7 @@ export const booksApi = createApi({
         method: "GET",
         params: { keyword },
       }),
-      invalidatesTags: ["MemberBooks"]
+      invalidatesTags: ["MemberBooks"],
     }),
 
     filterBooksByGenre: builder.query({
@@ -74,14 +71,14 @@ export const booksApi = createApi({
         method: "GET",
         params: { genre },
       }),
-      invalidatesTags: ["MemberBooks"]
+      invalidatesTags: ["MemberBooks"],
     }),
 
     updateBook: builder.mutation({
       query: ({ id, data }) => ({
         url: `/books/${id}`,
         method: "PUT",
-        data
+        data,
       }),
       invalidatesTags: ["Books"],
     }),
@@ -112,7 +109,7 @@ export const booksApi = createApi({
         method: "POST",
         data,
       }),
-      invalidatesTags: ["MyBooks", "MemberStats"]
+      invalidatesTags: ["MyBooks", "MemberStats", "CurrentlyBorrowedBooks"],
     }),
     markAsReturn: builder.mutation({
       query: (transactionId) => ({
@@ -167,6 +164,20 @@ export const booksApi = createApi({
       }),
       invalidatesTags: ["PendingRequests"],
     }),
+    getBookImage: builder.query({
+      query: (id) => ({
+        url: `/books/${id}/image`,
+        method: "GET",
+        responseType: "blob",
+      }),
+
+      transformResponse: (blob) => {
+        return {
+          blob,
+          url: URL.createObjectURL(blob),
+        };
+      },
+    }),
 
     borrowBook: builder.mutation({
       query: ({ userId, bookId }) => ({
@@ -192,16 +203,13 @@ export const booksApi = createApi({
         }
       },
 
-      invalidatesTags:  [
-         "MemberBooks", 
-         "Books" ,
-         "MemberStats",
-      ],
+      invalidatesTags: ["MemberBooks", "Books", "MemberStats"],
     }),
   }),
 });
 
 export const {
+  useGetBookImageQuery,
   useGetAllBooksMemberQuery,
   useGetAllBooksQuery,
   useAddBookMutation,
