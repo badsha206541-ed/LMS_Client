@@ -35,15 +35,21 @@ import { NotificationsPage } from "./pages/Notifications/NotificationsPage.jsx";
 import { GlobalAlert } from "./components/common/GlobalAlert";
 import MascotLogin from "./components/login/MascotLogin.jsx";
 import { AboutTeamPage } from "./pages/AboutTeamPage.jsx";
+import { WelcomePage } from "./pages/WelcomePage";
+import { RegistrationInfoPage } from "./pages/RegistrationInfoPage";
+import { LearningPage } from "./components/member/LearningPage.jsx";
+
 export const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<Layout />} errorElement={<RouterErrorPage />}>
       {/* Default Route */}
-      <Route index element={<Navigate to="/login" replace />} />
+      <Route index element={<Navigate to="/welcome" replace />} />
       {/* Public Routes */}
       <Route element={<GuestRoute />}>
         <Route path="login" element={<MascotLogin />} />
         <Route path="2fa" element={<TwoFactorAuth />} />
+        <Route path="welcome" element={<WelcomePage />} />
+        <Route path="register-info" element={<RegistrationInfoPage />} />
       </Route>
 
       {/* Admin Routes */}
@@ -85,6 +91,7 @@ export const router = createBrowserRouter(
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<NewSettings />} />
           <Route path="teams" element={<AboutTeamPage />} />
+          <Route path="learning" element={<LearningPage/>}/>
         </Route>
       </Route>
 
