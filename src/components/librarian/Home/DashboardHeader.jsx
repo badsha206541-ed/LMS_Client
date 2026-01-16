@@ -3,10 +3,13 @@ import { Avatar, AvatarFallback } from "../../ui/Avatar";
 import { Badge } from "../../ui/Badge";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import useGreeting from "../../../customHooks/useGreeting";
 
 export function DashboardHeader({ user, avatarName, hasUnread, unreadCount }) {
   useEffect(() => {
   }, [unreadCount]);
+
+  const greeting = useGreeting()
   return (
     <div className="mb-8">
       {/* Container: Row on all screens, but uses flex-wrap if things get too tight */}
@@ -14,7 +17,7 @@ export function DashboardHeader({ user, avatarName, hasUnread, unreadCount }) {
         {/* Left Side: Greeting */}
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white truncate">
-            Good Morning, {user?.name}!
+            {greeting}, {user?.name}!
           </h1>
           <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 truncate">
             Here's what's happening

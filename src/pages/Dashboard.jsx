@@ -32,6 +32,7 @@ import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
 import toast from "react-hot-toast";
 import { DashboardSkeleton } from "../components/common/skeleton/DashboardSkeleton";
 import { Badge } from "../components/ui";
+import useGreeting from "../customHooks/useGreeting";
 /* Charts mock data */
 
 const pageCarriersData = [
@@ -50,6 +51,7 @@ const dueWeekList = [
 ];
 
 export function Dashboard() {
+  const greeting = useGreeting()
   const user = useAppSelector((state) => state.auth.user);
   const { data, isLoading } = useGetDashboardStatsQuery();
   const {
@@ -95,7 +97,7 @@ export function Dashboard() {
           <div>
             <h1 className="text-gray-900 dark:text-white">Hello, {name}!</h1>
             <p className="text-gray-500 dark:text-gray-400">
-              Welcome back to your dashboard
+              {greeting}, Welcome back to your dashboard
             </p>
           </div>
 
