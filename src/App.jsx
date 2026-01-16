@@ -38,6 +38,7 @@ import { AboutTeamPage } from "./pages/AboutTeamPage.jsx";
 import { WelcomePage } from "./pages/WelcomePage";
 import { RegistrationInfoPage } from "./pages/RegistrationInfoPage";
 import { LearningPage } from "./components/member/LearningPage.jsx";
+import ForgotPassword from "./components/login/FogotPassword.jsx";
 
 export const router = createBrowserRouter(
   createRoutesFromElements(
@@ -48,6 +49,7 @@ export const router = createBrowserRouter(
       <Route element={<GuestRoute />}>
         <Route path="login" element={<MascotLogin />} />
         <Route path="2fa" element={<TwoFactorAuth />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="welcome" element={<WelcomePage />} />
         <Route path="register-info" element={<RegistrationInfoPage />} />
       </Route>
@@ -91,7 +93,7 @@ export const router = createBrowserRouter(
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<NewSettings />} />
           <Route path="teams" element={<AboutTeamPage />} />
-          <Route path="learning" element={<LearningPage/>}/>
+          <Route path="learning" element={<LearningPage />} />
         </Route>
       </Route>
 
