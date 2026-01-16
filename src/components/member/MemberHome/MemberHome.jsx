@@ -54,7 +54,7 @@ export function MemberHome() {
     useGetRecommendedBooksQuery(user?.userId);
 
   books = useNormalizeResponse(books);
-  const hasUnread = notificationCount.length > 0;
+  const hasUnread = notificationCount > 0;
 
   const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort(
     (a, b) => {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "../components/ui/button";
+import { Button } from "../components/ui/Button";
 import { useOutletContext } from "react-router-dom";
 import {
   BookOpen,
@@ -109,7 +109,7 @@ export function WelcomePage() {
             <BookOpen className="w-5 h-5 text-white" />
           </div>
           <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-white">
-            Libra<span className="text-blue-600">Flow</span>
+            Zistaro's <span className="text-blue-600">Castle</span>
           </span>
         </div>
 

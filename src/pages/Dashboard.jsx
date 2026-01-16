@@ -5,6 +5,7 @@ import {
   TrendingUp,
   Search,
   Bell,
+  
 } from "lucide-react";
 import {
   LineChart,
@@ -30,6 +31,7 @@ import {
 import { useNormalizeResponse } from "../customHooks/useNormalizeResponse";
 import toast from "react-hot-toast";
 import { DashboardSkeleton } from "../components/common/skeleton/DashboardSkeleton";
+import { Badge } from "../components/ui";
 /* Charts mock data */
 
 const pageCarriersData = [
@@ -102,7 +104,7 @@ export function Dashboard() {
               hasUnread={hasUnread}
               unreadCount={notificationCount}
             />
-            <Profile avatarName={avatarName} />
+            <Profile avatarName={avatarName}  />
           </div>
         </div>
 
@@ -291,9 +293,9 @@ function NotificationBell({ hasUnread, unreadCount }) {
       onClick={() => navigate("/admin/notifications")}
       className="relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
     >
-      <Bell className="w-5 h-5" />
+      <Bell className="w-5 h-5 text-gray-700 dark:text-gray-300" />
       {hasUnread && (
-        <Badge className="absolute -top-3 -right-3 bg-red-600 text-white text-xs">
+        <Badge className="relative -top-8 -right-3 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] bg-red-600 text-white rounded-full">
           {unreadCount}
         </Badge>
       )}
@@ -305,7 +307,7 @@ function Profile({ avatarName }) {
   const navigate = useAppNavigate();
 
   return (
-    <Avatar onClick={() => useAppNavigate("/admin/settings")}>
+    <Avatar onClick={() => navigate("/admin/settings")}>
       <AvatarFallback className="bg-green-600 text-white">
         {avatarName}
       </AvatarFallback>
