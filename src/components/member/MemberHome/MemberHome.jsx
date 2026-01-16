@@ -121,7 +121,7 @@ export function MemberHome() {
 
             {hasUnread && (
               <Badge className="relative -top-8 -right-3 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] bg-red-600 text-white rounded-full">
-                {unreadCount}
+                {notificationCount}
               </Badge>
             )}
           </button>
