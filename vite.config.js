@@ -1,21 +1,19 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig(({ mode }) => {
- 
-
+  process.env = { ...process.env, ...loadEnv(mode, process.cwd()) };
   return {
     plugins: [react(), tailwindcss()],
     server: {
       proxy: {
         "/api": {
-          target: "http://localhost:8090",
+          target: process.env.VITE_BACKEND_BASE_URL,
           changeOrigin: true,
-          secure: false,
         },
       },
-      port:  3000,
+      port: parseInt(process.env.VITE_APP_PORT),
     },
   };
 });

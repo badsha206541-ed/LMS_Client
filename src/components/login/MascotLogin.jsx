@@ -38,7 +38,7 @@ export default function Login() {
       const res = await login({ identifier: email, password }).unwrap();
       dispatch(setLoginPending2FA({ identifier: res.identifier }));
       dispatch(
-        showAlert({ message: "OTP sent successfully", type: "success" })
+        showAlert({ message: "OTP sent successfully", type: "success" }),
       );
       navigate("/2fa", { replace: true });
     } catch (err) {
@@ -46,12 +46,14 @@ export default function Login() {
         showAlert({
           message: err?.data?.error || "Invalid credentials",
           type: "error",
-        })
+        }),
       );
     } finally {
       dispatch(hideLoader());
     }
   };
+
+  console.log(import.meta.env.VITE_BACKEND_BASE_URL);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 transition-colors duration-500 overflow-hidden relative">

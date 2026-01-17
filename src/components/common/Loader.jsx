@@ -1,4 +1,4 @@
-import styled from 'styled-components';
+import styled from "styled-components";
 
 const Loader = () => {
   return (
@@ -8,7 +8,7 @@ const Loader = () => {
       </div>
     </StyledWrapper>
   );
-}
+};
 
 const StyledWrapper = styled.div`
   .loader {
@@ -23,7 +23,7 @@ const StyledWrapper = styled.div`
   .jimu-primary-loading:after {
     position: absolute;
     top: 0;
-    content: '';
+    content: "";
   }
 
   .jimu-primary-loading:before {
@@ -57,11 +57,10 @@ const StyledWrapper = styled.div`
   }
 
   @-webkit-keyframes loading-keys-app-loading {
-
     0%,
     80%,
     100% {
-      opacity: .75;
+      opacity: 0.75;
       box-shadow: 0 0 #076fe5;
       height: 32px;
     }
@@ -74,11 +73,10 @@ const StyledWrapper = styled.div`
   }
 
   @keyframes loading-keys-app-loading {
-
     0%,
     80%,
     100% {
-      opacity: .75;
+      opacity: 0.75;
       box-shadow: 0 0 #076fe5;
       height: 32px;
     }
@@ -88,6 +86,7 @@ const StyledWrapper = styled.div`
       box-shadow: 0 -8px #076fe5;
       height: 40px;
     }
-  }`;
+  }
+`;
 
 export default Loader;

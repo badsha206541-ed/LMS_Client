@@ -99,6 +99,6 @@ export const router = createBrowserRouter(
 
       {/* Catch-all */}
       <Route path="*" element={<Navigate to="/login" replace />} />
-    </Route>
-  )
+    </Route>,
+  ),
 );

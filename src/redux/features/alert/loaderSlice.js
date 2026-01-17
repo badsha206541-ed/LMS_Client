@@ -5,8 +5,12 @@ const loaderSlice = createSlice({
   initialState: { isLoading: false },
 
   reducers: {
-    showLoader: (state) => { state.isLoading = true; },
-    hideLoader: (state) => { state.isLoading = false; },
+    showLoader: (state) => {
+      state.isLoading = true;
+    },
+    hideLoader: (state) => {
+      state.isLoading = false;
+    },
   },
 
   extraReducers: (builder) => {
@@ -22,12 +26,12 @@ const loaderSlice = createSlice({
           !action.type.includes("booksApi/internal") &&
           !action.type.includes("issueApi/internal") &&
           !action.type.includes("executeQuery") && // RTK internal
-          !action.type.includes("prefetch") &&     // RTK internal
+          !action.type.includes("prefetch") && // RTK internal
           !action.type.includes("invalidateTags"), // RTK internal
 
         (state) => {
           state.isLoading = true;
-        }
+        },
       )
 
       // 🔥 Hide loader on *any* completed response
@@ -38,7 +42,7 @@ const loaderSlice = createSlice({
 
         (state) => {
           state.isLoading = false;
-        }
+        },
       );
   },
 });
