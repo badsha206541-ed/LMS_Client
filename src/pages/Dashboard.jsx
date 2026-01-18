@@ -16,7 +16,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useNotificationBadges } from "../customHooks/useUnreadNotifications";
-
+import { ChartSkeleton } from "../components/common/skeleton/ChartSkeleton";
 import { Input } from "../components/ui/Input";
 import { Avatar, AvatarFallback } from "../components/ui/Avatar";
 import { useAppSelector, useAppNavigate } from "../redux/hooks";
@@ -137,13 +137,17 @@ export function Dashboard() {
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {!isBorrowerActivityLoading && (
+          {isBorrowerActivityLoading ? (
+            <ChartSkeleton />
+          ) : (
             <Chart
               title="Borrower Activity"
               data={formattedBorrowerActivityData}
             />
           )}
-          {!isMemberDataLoading && (
+          {isMemberDataLoading ? (
+            <ChartSkeleton />
+          ) : (
             <Chart title="Member Carriers" data={formattedmemberData} />
           )}
         </div>

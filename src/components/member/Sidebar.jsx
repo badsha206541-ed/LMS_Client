@@ -57,8 +57,8 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       badge: notificationCount > 0 ? notificationCount : null,
     },
     { to: "/member/learning", label: "Learning", icon: GraduationCap },
-    { to: "/member/settings", label: "Settings", icon: Settings },
     { to: "/member/teams", label: "About Team", icon: Info },
+    { to: "/member/settings", label: "Settings", icon: Settings },
   ];
 
   const handlePrefetch = () => {
