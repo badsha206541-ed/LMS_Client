@@ -15,5 +15,8 @@ export default defineConfig(({ mode }) => {
       },
       port: parseInt(process.env.VITE_APP_PORT),
     },
+    esbuild: {
+      drop: mode === "production" ? ["console", "debugger"] : [],
+    },
   };
 });

@@ -28,8 +28,6 @@ export function NotificationsPage() {
     }
   }, [unreadCount]);
 
-  console.log("rendered");
-
   return (
     <div className="md:p-8 p-4 bg-gray-50 dark:bg-gray-900 min-h-screen">
       <NotificationsHeader
