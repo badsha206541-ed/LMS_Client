@@ -18,11 +18,87 @@ export const MODULES = [
         explanation:
           "By convention, Author instances run on 4502 and Publish instances run on 4503.",
       },
+       {
+      question: "What does AEM stand for?",
+      options: [
+        "Adobe Experience Manager",
+        "Advanced Enterprise Manager",
+        "Adobe Enterprise Middleware",
+        "Application Experience Manager",
+      ],
+      correctAnswer: 0,
+      explanation:
+        "AEM stands for Adobe Experience Manager, a content management solution by Adobe.",
+    },
+    {
+      question: "Which standard does AEM’s content repository implement?",
+      options: ["REST", "JPA", "JCR", "JMS"],
+      correctAnswer: 2,
+      explanation:
+        "AEM uses a JCR (Java Content Repository) compliant repository.",
+    },
+    {
+      question: "Which framework is used by AEM to map HTTP requests to content?",
+      options: ["Spring MVC", "Apache Sling", "Struts", "JSF"],
+      correctAnswer: 1,
+      explanation:
+        "Apache Sling maps incoming HTTP requests to content resources in the JCR.",
+    },
+    {
+      question: "What is the purpose of OSGi in AEM?",
+      options: [
+        "Content storage",
+        "Dependency management and modular services",
+        "Template rendering",
+        "User authentication",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "OSGi provides a modular architecture for managing services and dependencies in AEM.",
+    },
+    {
+      question: "Which scripting language is recommended for AEM components?",
+      options: ["JSP", "HTL (Sightly)", "Thymeleaf", "Velocity"],
+      correctAnswer: 1,
+      explanation:
+        "HTL (formerly Sightly) is recommended because it enforces separation of logic and presentation.",
+    },
+    {
+      question: "What is the primary role of an AEM Author instance?",
+      options: [
+        "Serving content to end users",
+        "Content creation and management",
+        "Caching content",
+        "Load balancing",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "The Author instance is used by content authors to create, edit, and manage content.",
+    },
+    {
+      question: "Which AEM instance typically serves live website content?",
+      options: ["Author", "Publish", "Dispatcher", "Preview"],
+      correctAnswer: 1,
+      explanation:
+        "The Publish instance delivers approved content to end users.",
+    },
+    {
+      question: "What is Dispatcher in AEM?",
+      options: [
+        "An AEM Author tool",
+        "A caching and load balancing layer",
+        "A content repository",
+        "An OSGi framework",
+      ],
+      correctAnswer: 1,
+      explanation:
+        "Dispatcher is a caching and load balancing tool that improves AEM performance and security.",
+    },
     ],
     description:
       "Master the basics of Adobe Experience Manager. Learn about architecture, components, templates, and core concepts.",
     difficulty: "Beginner",
-    duration: "6 hours",
+    duration: "1.2 hours",
     thumbnail:
       "https://images.unsplash.com/photo-1762330910399-95caa55acf04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxvbmxpbmUlMjBsZWFybmluZyUyMGVkdWNhdGlvbnxlbnwxfHx8fDE3NjgxOTI3NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
     objectives: [
