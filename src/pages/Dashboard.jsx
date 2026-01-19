@@ -5,7 +5,6 @@ import {
   TrendingUp,
   Search,
   Bell,
-  
 } from "lucide-react";
 import {
   LineChart,
@@ -17,7 +16,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useNotificationBadges } from "../customHooks/useUnreadNotifications";
-
+import { ChartSkeleton } from "../components/common/skeleton/ChartSkeleton";
 import { Input } from "../components/ui/Input";
 import { Avatar, AvatarFallback } from "../components/ui/Avatar";
 import { useAppSelector, useAppNavigate } from "../redux/hooks";
@@ -51,7 +50,7 @@ const dueWeekList = [
 ];
 
 export function Dashboard() {
-  const greeting = useGreeting()
+  const greeting = useGreeting();
   const user = useAppSelector((state) => state.auth.user);
   const { data, isLoading } = useGetDashboardStatsQuery();
   const {
@@ -69,16 +68,14 @@ export function Dashboard() {
   const { data: borrowerActivityData, isLoading: isBorrowerActivityLoading } =
     useGetBorrowerActivityQuery();
 
-    console.log(borrowerActivityData);
-    
-
-  const { data: memberData , isLoading: isMemberDataLoading} = useGetMemberActivityQuery();
-  console.log(memberData)
-
+  const { data: memberData, isLoading: isMemberDataLoading } =
+    useGetMemberActivityQuery();
 
   const formattedOverDue = useNormalizeResponse(overDueList);
   const formattedDueSoon = useNormalizeResponse(dueSoonList);
-  const formattedBorrowerActivityData = useNormalizeResponse(borrowerActivityData?.data);
+  const formattedBorrowerActivityData = useNormalizeResponse(
+    borrowerActivityData?.data,
+  );
   const formattedmemberData = useNormalizeResponse(memberData?.data);
   const { notificationCount } = useNotificationBadges();
   const hasUnread = notificationCount > 0;
@@ -106,7 +103,7 @@ export function Dashboard() {
               hasUnread={hasUnread}
               unreadCount={notificationCount}
             />
-            <Profile avatarName={avatarName}  />
+            <Profile avatarName={avatarName} />
           </div>
         </div>
 
@@ -140,8 +137,19 @@ export function Dashboard() {
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {!isBorrowerActivityLoading && <Chart title="Borrower Activity" data={formattedBorrowerActivityData} />}
-          {!isMemberDataLoading && <Chart title="Member Carriers" data={formattedmemberData} />}
+          {isBorrowerActivityLoading ? (
+            <ChartSkeleton />
+          ) : (
+            <Chart
+              title="Borrower Activity"
+              data={formattedBorrowerActivityData}
+            />
+          )}
+          {isMemberDataLoading ? (
+            <ChartSkeleton />
+          ) : (
+            <Chart title="Member Carriers" data={formattedmemberData} />
+          )}
         </div>
 
         {/* Lists */}
@@ -202,7 +210,7 @@ export function Dashboard() {
             <div className="space-y-4">
               {isDueSoonError &&
                 toast.error(
-                  "Something went wrong while fetching Due in a Week"
+                  "Something went wrong while fetching Due in a Week",
                 )}
               {isDueSoonError && <p className="red">Something went wrong</p>}
               {!isDueSoonLoading && formattedDueSoon.length > 0 ? (

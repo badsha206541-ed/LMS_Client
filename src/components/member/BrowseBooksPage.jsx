@@ -56,8 +56,7 @@ export function BrowseBooksPage() {
     genreResult.isFetching ||
     allBooksResult.isFetching ||
     allBooksResult.isLoading;
-    allBooksResult.isFetching ||
-    allBooksResult.isLoading;
+  allBooksResult.isFetching || allBooksResult.isLoading;
 
   useEffect(() => {
     if (isAnyLoading) {
@@ -108,7 +107,7 @@ export function BrowseBooksPage() {
         bookId: book.id,
       }).unwrap();
       toast.success(
-        `A Request to borrow "${book.title}" has been send successfully`
+        `A Request to borrow "${book.title}" has been send successfully`,
       );
       setShowDetailsDialog(false);
     } catch (error) {
@@ -117,8 +116,6 @@ export function BrowseBooksPage() {
       setBorrowingBookId(null);
     }
   };
-
-  /* ---------------- UI ---------------- */
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors">
@@ -276,12 +273,12 @@ export function BrowseBooksPage() {
                   {borrowingBookId === book.id
                     ? "Requesting..."
                     : isBorrowed
-                    ? "Borrowed"
-                    : isRequested
-                    ? "Requested"
-                    : book.availableCopies > 0
-                    ? "Request"
-                    : "Waitlist"}
+                      ? "Borrowed"
+                      : isRequested
+                        ? "Requested"
+                        : book.availableCopies > 0
+                          ? "Request"
+                          : "Waitlist"}
                 </Button>
               </motion.div>
             );

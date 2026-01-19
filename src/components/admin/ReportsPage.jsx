@@ -10,6 +10,7 @@ import {
   ActivityIcon,
 } from "lucide-react";
 import { Button } from "../ui/Button";
+import { ChartSkeleton } from "../common/skeleton/ChartSkeleton";
 import {
   BarChart,
   Bar,
@@ -44,9 +45,9 @@ const monthlyData = [
 ];
 
 const categoryData = [
-  {  color: "#3B82F6" },
+  { color: "#3B82F6" },
   { color: "#10B981" },
-  {  color: "#F59E0B" },
+  { color: "#F59E0B" },
   { color: "#EF4444" },
   { color: "#8B5CF6" },
 ];
@@ -68,13 +69,10 @@ export function ReportsPage() {
   const { data: monthlyActivity, isLoading: isMonthlyActivityLoading } =
     useGetMonthlyActivityQuery();
 
-    const { data: booksByCategory, isLoading: isBooksByCategoryLoading } =
+  const { data: booksByCategory, isLoading: isBooksByCategoryLoading } =
     useGetBooksByCategoryQuery();
   const formattedMonthlyActivity = monthlyActivity?.data;
   const formattedBooksByCategory = useNormalizeResponse(booksByCategory?.data);
-  
-
-  
 
   const formattedReportsOverview = reportsOverview?.data;
 
@@ -93,19 +91,19 @@ export function ReportsPage() {
               </p>
             </div>
             <ComingSoonWrapper message="Reports Export are coming soon 🚀">
-                      <div
-                        className="
+              <div
+                className="
       w-full flex items-center gap-3 px-4 py-3 rounded-lg
       text-gray-400 dark:text-gray-500
       cursor-not-allowed
     "
-                        title="Coming soon"
-                      >
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Download className="w-4 h-4 mr-2" />
-               Export Report
-            </Button>
-            </div>
+                title="Coming soon"
+              >
+                <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Report
+                </Button>
+              </div>
             </ComingSoonWrapper>
           </div>
 
@@ -186,64 +184,22 @@ export function ReportsPage() {
 
           {/* Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-              <h3 className="text-gray-900 dark:text-white mb-4">
-                Monthly Activity
-              </h3>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={formattedMonthlyActivity}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#374151"
-                    opacity={0.1}
-                  />
-                  <XAxis dataKey="label" stroke="#9CA3AF" />
-                  <YAxis stroke="#9CA3AF" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#1F2937",
-                      border: "none",
-                      borderRadius: "8px",
-                      color: "#fff",
-                    }}
-                  />
-                  <Bar
-                    dataKey="borrowCount"
-                    fill="#3B82F6"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="returnCount"
-                    fill="#10B981"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-              <h3 className="text-gray-900 dark:text-white mb-4">
-                Books by Category
-              </h3>
-              <div className="flex items-center justify-center">
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={formattedBooksByCategory}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ genre, percent }) =>
-                        `${genre} ${(percent * 100).toFixed(0)}%`
-                      }
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="count"
-                    >
-                      {formattedBooksByCategory.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={'#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0')} />
-                      ))}
-                    </Pie>
+            {isMonthlyActivityLoading ? (
+              <ChartSkeleton />
+            ) : (
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+                <h3 className="text-gray-900 dark:text-white mb-4">
+                  Monthly Activity
+                </h3>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={formattedMonthlyActivity}>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#374151"
+                      opacity={0.1}
+                    />
+                    <XAxis dataKey="label" stroke="#9CA3AF" />
+                    <YAxis stroke="#9CA3AF" />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#1F2937",
@@ -252,10 +208,67 @@ export function ReportsPage() {
                         color: "#fff",
                       }}
                     />
-                  </PieChart>
+                    <Bar
+                      dataKey="borrowCount"
+                      fill="#3B82F6"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="returnCount"
+                      fill="#10B981"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            )}
+            {isBooksByCategoryLoading ? (
+              <ChartSkeleton />
+            ) : (
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 transition-colors">
+                <h3 className="text-gray-900 dark:text-white mb-4">
+                  Books by Category
+                </h3>
+                <div className="flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={formattedBooksByCategory}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ genre, percent }) =>
+                          `${genre} ${(percent * 100).toFixed(0)}%`
+                        }
+                        outerRadius={100}
+                        fill="#8884d8"
+                        dataKey="count"
+                      >
+                        {formattedBooksByCategory.map((entry, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={
+                              "#" +
+                              Math.floor(Math.random() * 0xffffff)
+                                .toString(16)
+                                .padStart(6, "0")
+                            }
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#1F2937",
+                          border: "none",
+                          borderRadius: "8px",
+                          color: "#fff",
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">

@@ -154,7 +154,7 @@ export function RegistrationInfoPage() {
                   Office Line
                 </p>
                 <p className="text-sm font-medium text-slate-900 dark:text-white">
-                  +1 (234) 567-890
+                  +91 (234) 567-89
                 </p>
               </div>
             </div>

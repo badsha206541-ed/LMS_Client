@@ -43,7 +43,7 @@ export function LearningPage() {
   });
 
   const [badges, setBadges] = useState(
-    JSON.parse(localStorage.getItem("badges")) || []
+    JSON.parse(localStorage.getItem("badges")) || [],
   );
 
   const unlockBadge = (badgeId) => {
@@ -56,7 +56,7 @@ export function LearningPage() {
 
   const [quizActive, setQuizActive] = useState(false);
   const [streak, setStreak] = useState(
-    Number(localStorage.getItem("streak")) || 0
+    Number(localStorage.getItem("streak")) || 0,
   );
 
   const quizzesPassed = Number(localStorage.getItem("quizzesPassed")) || 0;
@@ -85,7 +85,7 @@ export function LearningPage() {
   };
 
   const lastModuleEntry = Object.entries(progress).sort(
-    (a, b) => new Date(b[1].lastAccessed) - new Date(a[1].lastAccessed)
+    (a, b) => new Date(b[1].lastAccessed) - new Date(a[1].lastAccessed),
   )[0];
 
   const lastModule = lastModuleEntry
@@ -126,7 +126,7 @@ export function LearningPage() {
     }
   };
 
-  const level = Math.floor(xp / 100);
+  const level = 1 + Math.floor(xp / 100);
   const nextLevelXp = (level + 1) * 100;
 
   const toggleDocumentComplete = (moduleId, documentId) => {
@@ -183,13 +183,13 @@ export function LearningPage() {
   };
 
   const completedModules = MODULES.filter(
-    (m) => getModuleProgress(m) === 100
+    (m) => getModuleProgress(m) === 100,
   ).length;
 
   const getOverallProgress = () => {
     const totalModules = MODULES.length;
     const completedModules = MODULES.filter(
-      (module) => getModuleProgress(module) === 100
+      (module) => getModuleProgress(module) === 100,
     ).length;
     return totalModules > 0 ? (completedModules / totalModules) * 100 : 0;
   };
@@ -197,14 +197,14 @@ export function LearningPage() {
   const getTotalCompletedVideos = () => {
     return Object.values(progress).reduce(
       (sum, p) => sum + p.completedVideos.length,
-      0
+      0,
     );
   };
 
   const getTotalCompletedDocuments = () => {
     return Object.values(progress).reduce(
       (sum, p) => sum + p.completedDocuments.length,
-      0
+      0,
     );
   };
 
@@ -470,7 +470,7 @@ export function LearningPage() {
                           <div className="flex flex-wrap items-center gap-2 mb-3">
                             <Badge
                               className={getDifficultyColor(
-                                selectedModule.difficulty
+                                selectedModule.difficulty,
                               )}
                             >
                               {selectedModule.difficulty}
@@ -594,7 +594,7 @@ export function LearningPage() {
                             onClick={() =>
                               toggleDocumentComplete(
                                 selectedModule.id,
-                                document.id
+                                document.id,
                               )
                             }
                             className="flex-shrink-0"
