@@ -91,12 +91,12 @@ export function TodayActivity({ activities = [], isLoading, isError }) {
               <Badge
                 variant="secondary"
                 className={`whitespace-nowrap text-[10px] sm:text-xs font-semibold ${
-                  activity.Type === "issued"
+                  activity?.Type?.toLowerCase() === "issue"
                     ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400"
                     : "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                 }`}
               >
-                {activity.Type === "issued" ? "Issued" : "Returned"}
+                {activity?.Type?.toLowerCase() === "issue" ? "Issued" : "Returned"}
               </Badge>
 
               <p className="text-[10px] sm:text-sm text-gray-400 dark:text-gray-500 whitespace-nowrap">

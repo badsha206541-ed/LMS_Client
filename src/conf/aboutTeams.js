@@ -3,7 +3,7 @@ const teamMembers = [
     id: 1,
     name: "Sk Badsha",
     role: "AEM Developer",
-    speciality: "AEM and Javascript",
+    speciality: "Java and Javascript",
     avatar: "SB",
     urls: "",
     color:

@@ -6,22 +6,23 @@ const Leaderboard = ({ users, currentUserProgress }) => {
   // Logic to sort users by points/completion
   const sortedUsers = [...users].sort((a, b) => b.points - a.points);
 
-  const getRankIcon = (index) => {
-    switch (index) {
-      case 0:
-        return <Trophy className="w-5 h-5 text-yellow-500" />;
-      case 1:
-        return <Medal className="w-5 h-5 text-gray-400" />;
-      case 2:
-        return <Medal className="w-5 h-5 text-amber-600" />;
-      default:
-        return (
-          <span className="text-sm font-bold text-gray-500 w-5 text-center">
-            {index + 1}
-          </span>
-        );
-    }
-  };
+  const rankIcons = [
+  <Trophy className="w-5 h-5 text-yellow-500" />, // 🥇
+  <Medal className="w-5 h-5 text-gray-400" />,  // 🥈
+  <Medal className="w-5 h-5 text-orange-600" />, // 🥉
+  <Medal className="w-5 h-5 text-blue-500" />
+];
+
+const getRankIcon = (index) => {
+  return (
+    rankIcons[index] || (
+      <span className="drop-shadow-sm text-sm font-bold text-gray-500 w-5 text-center hover:scale-110 transition-transform">
+        {index + 1}
+      </span>
+    )
+  );
+};
+
 
   return (
     <Card className="overflow-hidden border-none shadow-xl bg-white dark:bg-gray-900">

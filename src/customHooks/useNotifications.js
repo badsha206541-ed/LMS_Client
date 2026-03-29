@@ -18,7 +18,7 @@ export function useNotifications(userId) {
   const markAllAsRead = async () => {
     try {
       await markAllAsReadMutation(userId).unwrap();
-      toast.success("Marked all as read");
+      //   toast.success("Marked all as read");
     } catch (error) {
       toast.error("Failed to update notifications");
     }
@@ -43,7 +43,7 @@ export function useNotifications(userId) {
         time: timeAgo(n.createdAt),
         read: n.read,
       })),
-    [data]
+    [data],
   );
 
   return {

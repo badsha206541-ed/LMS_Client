@@ -10,22 +10,24 @@ import {
   Bell,
   X,
   Info,
-  GraduationCap
+  GraduationCap,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Badge } from "../ui/badge";
-import { useAppDispatch } from "../../redux/hooks";
+import { Badge } from "../ui/Badge";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { logout } from "../../redux/features/auth/authSlice";
 import { persistor } from "../../redux/store";
 import { useState } from "react";
 import { useNotificationBadges } from "../../customHooks/useUnreadNotifications";
-
+import { booksApi } from "../../redux/features/books/booksApi";
 export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const {notificationCount} = useNotificationBadges();
+  const { notificationCount } = useNotificationBadges();
+  const prefetchBooks = booksApi.usePrefetch("getAllBooksMember");
+  const user = useAppSelector((state) => state.auth.user);
 
   const confirmLogout = async () => {
     dispatch(logout());
@@ -40,8 +42,13 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   };
   const menuItems = [
     { to: "/member", label: "Home", icon: Home, end: true },
-    { to: "/member/browse", label: "Browse Books", icon: Library },
-    { to: "/member/my-books", label: "My Books", icon: BookMarked},
+    {
+      to: "/member/browse",
+      label: "Browse Books",
+      icon: Library,
+      prefetch: true,
+    },
+    { to: "/member/my-books", label: "My Books", icon: BookMarked },
     { to: "/member/history", label: "History", icon: History },
     {
       to: "/member/notifications",
@@ -49,11 +56,16 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
       icon: Bell,
       badge: notificationCount > 0 ? notificationCount : null,
     },
-    {to: "/member/learning", label: "Learning", icon: GraduationCap},
+    { to: "/member/learning", label: "Learning", icon: GraduationCap },
+    { to: "/member/teams", label: "About Team", icon: Info },
     { to: "/member/settings", label: "Settings", icon: Settings },
-    { to: '/member/teams', label: 'About Team', icon: Info },
   ];
 
+  const handlePrefetch = () => {
+    if (user?.userId) {
+      prefetchBooks(user.userId, { force: false });
+    }
+  };
   return (
     <>
       {/* Mobile Overlay */}
@@ -86,35 +98,35 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
         </button>
 
         {/* Header */}
-         <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                      <BookOpen className="w-6 h-6 text-white" />
-                    </div>
-        
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
-                          Library
-                        </h2>
-        
-                        <span
-                          className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
+        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+              <BookOpen className="w-6 h-6 text-white" />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-gray-900 dark:text-white">
+                  Library
+                </h2>
+
+                <span
+                  className="px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide
                          rounded bg-yellow-100 text-yellow-800
                          dark:bg-yellow-900/40 dark:text-yellow-300"
-                        >
-                          beta
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5 mt-1">
-                       <UserCircle className="w-3 h-3 text-purple-600" />
+                >
+                  beta
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 mt-1">
+                <UserCircle className="w-3 h-3 text-purple-600" />
                 <span className="text-purple-600 dark:text-purple-400">
                   Member
                 </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         {/* Navigation */}
         <nav className="flex-1 p-4 overflow-y-auto">
@@ -133,6 +145,8 @@ export function Sidebar({ isMobileMenuOpen, setIsMobileMenuOpen }) {
                     to={item.to}
                     end={item.end}
                     onClick={() => setIsMobileMenuOpen(false)}
+                    onMouseEnter={item.prefetch ? handlePrefetch : undefined}
+                    onFocus={item.prefetch ? handlePrefetch : undefined}
                     className={({ isActive }) =>
                       `w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors relative ${
                         isActive

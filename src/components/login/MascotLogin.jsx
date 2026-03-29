@@ -38,7 +38,7 @@ export default function Login() {
       const res = await login({ identifier: email, password }).unwrap();
       dispatch(setLoginPending2FA({ identifier: res.identifier }));
       dispatch(
-        showAlert({ message: "OTP sent successfully", type: "success" })
+        showAlert({ message: "OTP sent successfully", type: "success" }),
       );
       navigate("/2fa", { replace: true });
     } catch (err) {
@@ -46,12 +46,14 @@ export default function Login() {
         showAlert({
           message: err?.data?.error || "Invalid credentials",
           type: "error",
-        })
+        }),
       );
     } finally {
       dispatch(hideLoader());
     }
   };
+
+  console.log(import.meta.env.VITE_BACKEND_BASE_URL);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 transition-colors duration-500 overflow-hidden relative">
@@ -73,10 +75,10 @@ export default function Login() {
       <Button
         variant="outline"
         size="icon"
-        className="fixed top-6 right-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-slate-200 dark:border-slate-800 z-50"
+        className="absolute top-6 right-6 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-slate-200 dark:border-slate-800 z-50"
         onClick={toggleTheme}
       >
-        {isDarkMode ? (
+        {!isDarkMode ? (
           <Sun className="text-yellow-500" />
         ) : (
           <Moon className="text-slate-600" />
@@ -181,6 +183,13 @@ export default function Login() {
                 <Label className="text-slate-700 dark:text-slate-300 font-medium">
                   Password
                 </Label>
+                <button
+                  type="button"
+                  onClick={() => navigate("/forgot-password")}
+                  className="text-sm font-semibold text-blue-600 cursor-pointer dark:text-blue-400 hover:text-blue-700 transition-colors"
+                >
+                  Forgot password?
+                </button>
               </div>
               <div className="relative group">
                 <Lock
@@ -202,7 +211,7 @@ export default function Login() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {!showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
             </div>

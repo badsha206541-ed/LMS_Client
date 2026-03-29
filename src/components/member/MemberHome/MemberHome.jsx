@@ -16,6 +16,7 @@ import {
 } from "../../ui/index.js";
 // Image Fallback
 import { useAppSelector } from "../../../redux/hooks.js";
+import useGreeting from "../../../customHooks/useGreeting.js";
 import {
   useGetMemberStatsQuery,
   useGetCurrentlyBorrowedQuery,
@@ -41,10 +42,12 @@ export function MemberHome() {
   const [renewingBookId, setRenewingBookId] = useState(null);
   const [visibleCount, setVisibleCount] = useState(2);
   const { notificationCount } = useNotificationBadges();
+  const greeting = useGreeting()
 
   const {
     data: currentlyBorrowedBooks = [],
     isLoading: isCurrentlyBorrowedLoading,
+    isError: isCurrentlyBorrowedError,
     refetch,
   } = useGetCurrentlyBorrowedQuery(user?.userId);
   const navigate = useNavigate();
@@ -54,7 +57,7 @@ export function MemberHome() {
     useGetRecommendedBooksQuery(user?.userId);
 
   books = useNormalizeResponse(books);
-  const hasUnread = notificationCount.length > 0;
+  const hasUnread = notificationCount > 0;
 
   const currentlyBorrowedBooksSorted = [...currentlyBorrowedBooks].sort(
     (a, b) => {
@@ -105,7 +108,7 @@ export function MemberHome() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
           <h1 className="text-gray-900 dark:text-white mb-1">
-            Welcome back, {name}!
+           {greeting}, {name}!
           </h1>
           <p className="text-gray-500 dark:text-gray-400">
             Discover your next great read
@@ -121,7 +124,7 @@ export function MemberHome() {
 
             {hasUnread && (
               <Badge className="relative -top-8 -right-3 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] bg-red-600 text-white rounded-full">
-                {unreadCount}
+                {notificationCount}
               </Badge>
             )}
           </button>
@@ -200,7 +203,7 @@ export function MemberHome() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Borrowed */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors">
+        <div className={`bg-white dark:bg-gray-800 rounded-xl p-6 border transition-colors ${currentlyBorrowedBooks.length === 0 ? 'h-fit': ''}`}>
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-gray-900 dark:text-white">Due Soon Books</h3>
             <button
@@ -212,6 +215,11 @@ export function MemberHome() {
           </div>
 
           <div className="space-y-4">
+            {!isCurrentlyBorrowedLoading && !isCurrentlyBorrowedError && currentlyBorrowedBooks.length === 0 && (
+        <p className="text-sm text-gray-500 dark:text-gray-400">
+          No Books Borrowed yet
+        </p>
+      )}
             {isCurrentlyBorrowedLoading &&
               Array.from({ length: 4 }).map((_, i) => (
                 <BorrowedBookSkeleton key={i} />

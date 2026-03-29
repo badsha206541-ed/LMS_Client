@@ -52,7 +52,7 @@ export const usersApi = createApi({
       query: ({ userId, data }) => ({
         url: `/users/${userId}`,
         method: "PUT",
-        data
+        data,
       }),
       invalidatesTags: ["AllUsers"],
     }),
@@ -148,11 +148,31 @@ export const usersApi = createApi({
       }),
     }),
 
+    getReportsOverview: builder.query({
+      query: () => ({
+        url: `/admin/sidebar/reports/overview`,
+        method: "GET",
+      }),
+    }),
+    getMonthlyActivity: builder.query({
+      query: () => ({
+        url: `/admin/reports/monthly-activity`,
+        method: "GET",
+      }),
+    }),
+    getBooksByCategory: builder.query({
+      query: () => ({
+        url: `/admin/reports/book-category`,
+        method: "GET",
+      }),
+    }),
     // extra
   }),
 });
 
 export const {
+  useGetBooksByCategoryQuery,
+  useGetMonthlyActivityQuery,
   useGetAllUsersQuery,
   useGetMembersQuery,
   useUpdateUserMutation,
@@ -170,5 +190,6 @@ export const {
   useGetAllUsersByMemberQuery,
   useDeleteAllNotificationMutation,
   useDeleteNotificationMutation,
-  useDeleteUserMutation
+  useDeleteUserMutation,
+  useGetReportsOverviewQuery,
 } = usersApi;

@@ -193,7 +193,7 @@ export const booksApi = createApi({
             if (book && book.availableCopies > 0) {
               book.availableCopies -= 1;
             }
-          })
+          }),
         );
 
         try {

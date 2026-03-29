@@ -6,8 +6,11 @@ import {
   Users,
   BookOpen,
   DollarSign,
+  UserRoundX,
+  ActivityIcon,
 } from "lucide-react";
 import { Button } from "../ui/Button";
+import { ChartSkeleton } from "../common/skeleton/ChartSkeleton";
 import {
   BarChart,
   Bar,
@@ -24,6 +27,13 @@ import {
 } from "recharts";
 import { useEffect } from "react";
 import ReportsPageSkeleton from "../common/skeleton/ReportsPageSkeleton";
+import { ComingSoonWrapper } from "../common/ComingSoonWrapper";
+import {
+  useGetBooksByCategoryQuery,
+  useGetMonthlyActivityQuery,
+  useGetReportsOverviewQuery,
+} from "../../redux/features/users/usersApi";
+import { useNormalizeResponse } from "../../customHooks/useNormalizeResponse";
 
 const monthlyData = [
   { month: "Jan", borrowed: 145, returned: 132, newMembers: 23 },
@@ -35,11 +45,11 @@ const monthlyData = [
 ];
 
 const categoryData = [
-  { name: "Fiction", value: 432, color: "#3B82F6" },
-  { name: "Non-Fiction", value: 287, color: "#10B981" },
-  { name: "Science", value: 198, color: "#F59E0B" },
-  { name: "History", value: 156, color: "#EF4444" },
-  { name: "Biography", value: 124, color: "#8B5CF6" },
+  { color: "#3B82F6" },
+  { color: "#10B981" },
+  { color: "#F59E0B" },
+  { color: "#EF4444" },
+  { color: "#8B5CF6" },
 ];
 
 const revenueData = [
@@ -53,6 +63,18 @@ const revenueData = [
 
 export function ReportsPage() {
   const [loading, setLoading] = useState(false);
+
+  const { data: reportsOverview, isLoading: isReportsLoading } =
+    useGetReportsOverviewQuery();
+  const { data: monthlyActivity, isLoading: isMonthlyActivityLoading } =
+    useGetMonthlyActivityQuery();
+
+  const { data: booksByCategory, isLoading: isBooksByCategoryLoading } =
+    useGetBooksByCategoryQuery();
+  const formattedMonthlyActivity = monthlyActivity?.data;
+  const formattedBooksByCategory = useNormalizeResponse(booksByCategory?.data);
+
+  const formattedReportsOverview = reportsOverview?.data;
 
   return (
     <>
@@ -68,10 +90,21 @@ export function ReportsPage() {
                 Comprehensive library insights
               </p>
             </div>
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Download className="w-4 h-4 mr-2" />
-              Export Report
-            </Button>
+            <ComingSoonWrapper message="Reports Export are coming soon 🚀">
+              <div
+                className="
+      w-full flex items-center gap-3 px-4 py-3 rounded-lg
+      text-gray-400 dark:text-gray-500
+      cursor-not-allowed
+    "
+                title="Coming soon"
+              >
+                <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Report
+                </Button>
+              </div>
+            </ComingSoonWrapper>
           </div>
 
           {/* KPI Cards */}
@@ -79,13 +112,15 @@ export function ReportsPage() {
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-gray-500 dark:text-gray-400">
-                  Total Revenue
+                  In-Active Users
                 </span>
                 <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-                  <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
+                  <UserRoundX className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
               </div>
-              <p className="text-gray-900 dark:text-white mb-1">$19,600</p>
+              <p className="text-gray-900 dark:text-white mb-1">
+                {formattedReportsOverview?.inActiveUsers}
+              </p>
               <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
                 <TrendingUp className="w-4 h-4" />
                 <span>+12.5%</span>
@@ -101,7 +136,9 @@ export function ReportsPage() {
                   <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                 </div>
               </div>
-              <p className="text-gray-900 dark:text-white mb-1">1,192</p>
+              <p className="text-gray-900 dark:text-white mb-1">
+                {formattedReportsOverview?.booksBorrowed}
+              </p>
               <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
                 <TrendingUp className="w-4 h-4" />
                 <span>+8.2%</span>
@@ -117,7 +154,9 @@ export function ReportsPage() {
                   <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
               </div>
-              <p className="text-gray-900 dark:text-white mb-1">197</p>
+              <p className="text-gray-900 dark:text-white mb-1">
+                {formattedReportsOverview?.newMembers}
+              </p>
               <div className="flex items-center gap-1 text-green-600 dark:text-green-400">
                 <TrendingUp className="w-4 h-4" />
                 <span>+15.3%</span>
@@ -127,13 +166,15 @@ export function ReportsPage() {
             <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-gray-500 dark:text-gray-400">
-                  Return Rate
+                  Re-Stock
                 </span>
                 <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-                  <TrendingDown className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  <ActivityIcon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                 </div>
               </div>
-              <p className="text-gray-900 dark:text-white mb-1">92.8%</p>
+              <p className="text-gray-900 dark:text-white mb-1">
+                {formattedReportsOverview?.lessBooks}
+              </p>
               <div className="flex items-center gap-1 text-red-600 dark:text-red-400">
                 <TrendingDown className="w-4 h-4" />
                 <span>-2.1%</span>
@@ -143,64 +184,22 @@ export function ReportsPage() {
 
           {/* Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-              <h3 className="text-gray-900 dark:text-white mb-4">
-                Monthly Activity
-              </h3>
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={monthlyData}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    stroke="#374151"
-                    opacity={0.1}
-                  />
-                  <XAxis dataKey="month" stroke="#9CA3AF" />
-                  <YAxis stroke="#9CA3AF" />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#1F2937",
-                      border: "none",
-                      borderRadius: "8px",
-                      color: "#fff",
-                    }}
-                  />
-                  <Bar
-                    dataKey="borrowed"
-                    fill="#3B82F6"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="returned"
-                    fill="#10B981"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
-              <h3 className="text-gray-900 dark:text-white mb-4">
-                Books by Category
-              </h3>
-              <div className="flex items-center justify-center">
-                <ResponsiveContainer width="100%" height={300}>
-                  <PieChart>
-                    <Pie
-                      data={categoryData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) =>
-                        `${name} ${(percent * 100).toFixed(0)}%`
-                      }
-                      outerRadius={100}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {categoryData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
+            {isMonthlyActivityLoading ? (
+              <ChartSkeleton />
+            ) : (
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+                <h3 className="text-gray-900 dark:text-white mb-4">
+                  Monthly Activity
+                </h3>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={formattedMonthlyActivity}>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="#374151"
+                      opacity={0.1}
+                    />
+                    <XAxis dataKey="label" stroke="#9CA3AF" />
+                    <YAxis stroke="#9CA3AF" />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#1F2937",
@@ -209,13 +208,70 @@ export function ReportsPage() {
                         color: "#fff",
                       }}
                     />
-                  </PieChart>
+                    <Bar
+                      dataKey="borrowCount"
+                      fill="#3B82F6"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="returnCount"
+                      fill="#10B981"
+                      radius={[4, 4, 0, 0]}
+                    />
+                  </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            )}
+            {isBooksByCategoryLoading ? (
+              <ChartSkeleton />
+            ) : (
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 transition-colors">
+                <h3 className="text-gray-900 dark:text-white mb-4">
+                  Books by Category
+                </h3>
+                <div className="flex items-center justify-center">
+                  <ResponsiveContainer width="100%" height={300}>
+                    <PieChart>
+                      <Pie
+                        data={formattedBooksByCategory}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ genre, percent }) =>
+                          `${genre} ${(percent * 100).toFixed(0)}%`
+                        }
+                        outerRadius={100}
+                        fill="#8884d8"
+                        dataKey="count"
+                      >
+                        {formattedBooksByCategory.map((entry, index) => (
+                          <Cell
+                            key={`cell-${index}`}
+                            fill={
+                              "#" +
+                              Math.floor(Math.random() * 0xffffff)
+                                .toString(16)
+                                .padStart(6, "0")
+                            }
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#1F2937",
+                          border: "none",
+                          borderRadius: "8px",
+                          color: "#fff",
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
+          {/* <div className="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700 transition-colors">
             <h3 className="text-gray-900 dark:text-white mb-4">
               Revenue Trend
             </h3>
@@ -245,7 +301,7 @@ export function ReportsPage() {
                 />
               </LineChart>
             </ResponsiveContainer>
-          </div>
+          </div> */}
         </div>
       )}
     </>
